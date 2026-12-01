@@ -8,17 +8,17 @@ export default function Document() {
         {/* JSON-LD entreprise locale — identité Google + rich snippets */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
-          '@type': ['AutoRental', 'LocalBusiness'],
+          '@type': ['AutoRental', 'RealEstateAgent', 'LocalBusiness'],
           '@id': 'https://fikconciergerie.com/#organization',
           name: 'Fik Conciergerie',
-          alternateName: ['Fikconciergerie', 'Fik Conciergerie Oran'],
+          alternateName: ['FK Location', 'FK Location Oran', 'Fikconciergerie', 'Fik Conciergerie Oran'],
           description: 'Conciergerie premium à Oran : location et vente de véhicules, immobilier, packs séjour, importation de véhicules. Sans caution, 7j/7.',
           slogan: 'Conciergerie Premium à Oran',
           url: 'https://fikconciergerie.com',
           logo: 'https://fikconciergerie.com/logo.png',
           image: 'https://fikconciergerie.com/logo.png',
           telephone: '+32466311469',
-          email: 'Fikconciergerie@gmail.com',
+          email: 'contact@fikconciergerie.com',
           areaServed: [
             { '@type': 'City', name: 'Oran' },
             { '@type': 'Country', name: 'Algérie' },

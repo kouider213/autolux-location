@@ -63,6 +63,20 @@ export default function CarsPage({ cars: initialCars }) {
         <title>Location voiture Oran — toutes nos voitures et prix | FK Location</title>
         <meta name="description" content="Toutes nos voitures à louer à Oran avec le prix par jour : citadines, SUV, 9 places et premium. Sans caution, kilométrage illimité, livraison à l'aéroport." />
         <link rel="canonical" href="https://fikconciergerie.com/cars" key="canonical" />
+        {/* Liste des voitures lisible par Google et les IA (Aperçu IA, ChatGPT…) — jamais de « disponible » */}
+        {(initialCars || []).length > 0 && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: 'Voitures à louer à Oran — FK Location (Fik Conciergerie)',
+            itemListElement: (initialCars || []).filter(c => c.available !== false).map((c, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              url: 'https://fikconciergerie.com' + carHref(c),
+              name: `${c.name} — location à Oran${c.resale_price ? `, ${Number(c.resale_price)} ${c.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}, sans caution`,
+            })),
+          }) }} />
+        )}
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">
@@ -283,4 +297,15 @@ function CarCard({ car, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
       </div>
     </div>
   );
+}
+
+// Rendu serveur de la liste (avant : vide pour Google et les robots IA, chargée seulement par le navigateur)
+export async function getStaticProps() {
+  try {
+    if (!supabase) return { props: { cars: [] }, revalidate: 30 };
+    const { data } = await supabase.from('cars').select('*').order('resale_price');
+    return { props: { cars: data || [] }, revalidate: 30 };
+  } catch {
+    return { props: { cars: [] }, revalidate: 30 };
+  }
 }

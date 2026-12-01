@@ -124,25 +124,7 @@ export default function App({ Component, pageProps }) {
               <meta name="twitter:title"       content="Fik Conciergerie Oran — Tout Oran sous une clé" />
               <meta name="twitter:description" content="Conciergerie premium à Oran : voiture, immobilier, import, packs séjour & services sur-mesure. Sans caution, 7j/7." />
               <meta name="twitter:image"       content="https://fikconciergerie.com/api/og" key="tw-image" />
-              {/* JSON-LD — Google comprend que c'est une entreprise locale */}
-              <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-                '@context': 'https://schema.org',
-                '@type': ['LocalBusiness', 'AutoRental', 'RealEstateAgent'],
-                name: 'Fik Conciergerie',
-                alternateName: ['FK Location', 'Fik', 'FK Location Oran'],
-                description: 'Conciergerie premium à Oran : location et vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure.',
-                url: 'https://fikconciergerie.com',
-                logo: 'https://fikconciergerie.com/logo.png',
-                image: 'https://fikconciergerie.com/logo.png',
-                telephone: '+32466311469',
-                priceRange: '€€',
-                address: { '@type': 'PostalAddress', streetAddress: 'Rue Derbouz Draoua Houari, Hay Badr', addressLocality: 'Oran', postalCode: '31300', addressRegion: 'Oran', addressCountry: 'DZ' },
-                geo: { '@type': 'GeoCoordinates', latitude: 35.6976, longitude: -0.6369 },
-                areaServed: { '@type': 'City', name: 'Oran' },
-                openingHours: 'Mo-Su 00:00-23:59',
-                email: 'contact@fikconciergerie.com',
-                sameAs: ['https://www.instagram.com/fik_conciergerie', 'https://www.facebook.com/share/1KLWrMo7GW/', 'https://www.tiktok.com/@fik_conciergerie', 'https://maps.app.goo.gl/RGrRY3mUDy8MfQNv5'],
-              }) }} />
+              {/* JSON-LD entreprise : un SEUL bloc, dans _document.js (@id #organization) */}
               <title>Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main</title>
       </Head>
         <Analytics />

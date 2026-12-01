@@ -445,8 +445,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         {reviewStats?.count > 0 && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             '@context': 'https://schema.org',
-            '@type': 'LocalBusiness',
-            '@id': 'https://fikconciergerie.com/#business',
+            '@type': ['AutoRental', 'RealEstateAgent', 'LocalBusiness'],
+            '@id': 'https://fikconciergerie.com/#organization',
             name: 'Fik Conciergerie',
             image: 'https://fikconciergerie.com/logo.png',
             url: 'https://fikconciergerie.com',
