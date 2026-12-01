@@ -79,7 +79,8 @@ export default function CarDetail({ car, photos: initialPhotos }) {
       <Head>
         {/* 13/11 : titre en UN seul texte (avant « {car.name} — … » = 2 morceaux → React ne rendait AUCUN titre) + mots que les gens tapent */}
         <title>{`Location ${car.name} à Oran${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}, sans caution | Fik`}</title>
-        <meta name="description" content={`Louez le ${car.name} à Oran. ${car.resale_price ? Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : 'Prix sur demande'}. Sans caution.`} />
+        {/* 01/12 : description Google trop courte (~50 car.) → prix, caractéristiques, aéroport, sans caution (~150 car.) */}
+        <meta name="description" content={`Louez le ${car.name} à Oran ${car.resale_price ? 'dès ' + Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : '(prix sur demande)'}, sans caution. ${car.seats || 5} places, ${String(car.fuel || 'essence').toLowerCase()}, boîte ${String(car.transmission || 'manuelle').toLowerCase()}. Remise à l'aéroport d'Oran, réservation en ligne.`} />
         {((photos && photos[0]) || car.image_url) && <meta property="og:image" key="og-image" content={(photos && photos[0]) || car.image_url} />}
         {((photos && photos[0]) || car.image_url) && <meta name="twitter:image" key="tw-image" content={(photos && photos[0]) || car.image_url} />}
         <meta property="og:title" content={`${car.name} — Location à Oran`} />
