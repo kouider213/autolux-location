@@ -359,18 +359,6 @@ function ShowcaseCarousel({ items, render }) {
 }
 
 /* ── Coming soon block ── */
-function ComingSoon({ icon, title, desc, cta, href }) {
-  return (
-    <Link href={href} className="group flex md:flex-col gap-4 rounded-2xl border border-white/[0.07] hover:border-gold-500/25 bg-gradient-to-b from-[#141414] to-[#0d0d0d] p-5 transition-colors">
-      <div className="w-11 h-11 flex-shrink-0 bg-gold-500/[0.08] border border-gold-500/20 rounded-xl flex items-center justify-center">{icon}</div>
-      <div className="flex-1 min-w-0">
-        <h3 className="font-display text-lg font-bold text-white mb-1">{title}</h3>
-        <p className="text-white/40 text-sm leading-relaxed mb-3">{desc}</p>
-        <span className="inline-flex items-center gap-1.5 text-gold-400 text-sm font-semibold group-hover:gap-2.5 transition-all">{cta}<ArrowRight size={13} /></span>
-      </div>
-    </Link>
-  );
-}
 
 /* ── Main ── */
 export default function Home({ cars: initialCars, reviews: initialReviews, vehiclesSale: initialSale, properties: initialProps, packs: initialPacks, reviewStats }) {
@@ -864,26 +852,6 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
             ) : null}
           </div>
         </section>}
-
-        {/* ══ BIENTÔT CHEZ FIK ══ — une seule bande compacte pour les rubriques encore vides */}
-        {(saleAvailable.length === 0 || immoAvailable.length === 0 || packsAvailable.length === 0) && (
-          <section className="py-14 md:py-16 px-5 relative bg-[#050505]">
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/15 to-transparent" />
-            <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-8">
-                <span className="section-badge mb-4 inline-block">{lang === 'ar' ? 'قادم' : lang === 'en' ? 'Up next' : 'À venir'}</span>
-                <h2 className="font-display text-3xl md:text-4xl font-bold text-white mt-3">
-                  {lang === 'ar' ? 'قريباً عند' : lang === 'en' ? 'Coming soon at' : 'Bientôt chez'} <span className="text-gold-gradient italic">Fik</span>
-                </h2>
-              </div>
-              <div className="grid gap-3 md:grid-cols-3">
-                {saleAvailable.length === 0 && <ComingSoon icon={<Tag size={20} className="text-gold-400" />} title={t('home.sale_t1') + ' ' + t('home.sale_t2')} desc={t('home.sale_soon_d')} cta={t('sale.sell_cta')} href="/vente-voitures" />}
-                {immoAvailable.length === 0 && <ComingSoon icon={<Building2 size={20} className="text-gold-400" />} title={t('home.immo_t1') + ' ' + t('home.immo_t2')} desc={t('home.immo_soon_d')} cta={t('immo.propose')} href="/immo" />}
-                {packsAvailable.length === 0 && <ComingSoon icon={<Package size={20} className="text-gold-400" />} title={lang === 'ar' ? 'باقات الإقامة' : lang === 'en' ? 'Stay packs' : 'Packs séjour'} desc={lang === 'ar' ? 'سيارة + سكن + جت سكي + سائق في باقة واحدة.' : lang === 'en' ? 'Car, villa, jet ski, driver — all in one turnkey pack.' : 'Voiture, villa, jet ski, chauffeur — réunis dans un seul pack clé en main.'} cta={lang === 'ar' ? 'اكتشف' : lang === 'en' ? 'Discover' : 'Découvrir'} href="/packs" />}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* ══ STATS ══ */}
         <section ref={statsRef} className="relative py-16 md:py-24 px-5 overflow-hidden bg-[#050505]">

@@ -17,7 +17,7 @@ const STEPS = [
 const OFFERS = [
   { icon: Home,        title: 'Immobilier locatif', desc: 'Achetez un bien à Oran, nous le louons et le gérons pour vous. Revenu passif, zéro souci.' },
   { icon: TrendingUp,  title: 'Achat / Revente',    desc: 'Accompagnement complet à l\'achat ou à la vente d\'un bien : estimation, papiers, sécurité.' },
-  { icon: Car,         title: 'Véhicules',          desc: 'Location à votre arrivée ou achat d\'un véhicule — livré et prêt, sans caution.' },
+  { icon: Car,         title: 'Véhicules',          desc: 'Location à votre arrivée ou achat d\'un véhicule — prêt à l\'aéroport d\'Oran, sans caution.' },
   { icon: Plane,       title: 'Conciergerie séjour', desc: 'Vous venez en vacances ? Logement, voiture, services : tout est prêt avant votre atterrissage.' },
 ];
 

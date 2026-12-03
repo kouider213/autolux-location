@@ -561,10 +561,10 @@ export default function ReservationPage({ cars: initialCars }) {
       <Head>
         <title>{lang === 'ar' ? 'حجز سيارة في وهران — فيك كونسيرجري' : lang === 'en' ? 'Book a Car in Oran — Fik Conciergerie' : 'Réserver une voiture à Oran — Fik Conciergerie'}</title>
         <meta name="description" content={lang === 'ar'
-          ? 'احجز سيارتك في وهران بدون كفالة. اختر السيارة والتواريخ، التوصيل والاستلام يُدبَّران لك. 7/7.'
+          ? 'احجز سيارتك في وهران بدون كفالة. اختر السيارة والتواريخ، التسليم والإرجاع في مطار وهران أو الوكالة. 7/7.'
           : lang === 'en'
-          ? 'Book your car in Oran without a deposit. Pick your vehicle and dates — delivery and return handled for you. 7/7, fast WhatsApp reply.'
-          : 'Réservez votre voiture à Oran sans caution. Choisissez le véhicule et les dates, livraison et retour gérés pour vous. 7j/7, réponse rapide sur WhatsApp.'} />
+          ? 'Book your car in Oran without a deposit. Pick your vehicle and dates — handover and return at Oran airport or our agency. 7/7, fast WhatsApp reply.'
+          : 'Réservez votre voiture à Oran sans caution. Choisissez le véhicule et les dates, remise et retour à l\'aéroport d\'Oran ou à l\'agence. 7j/7, réponse rapide sur WhatsApp.'} />
         <link rel="canonical" href="https://fikconciergerie.com/reservation" />
         <meta property="og:title" content="Réserver une voiture à Oran — Fik Conciergerie" />
         <meta property="og:description" content="Réservation simple, sans caution. Véhicule + dates, on s'occupe du reste." />
@@ -586,7 +586,7 @@ export default function ReservationPage({ cars: initialCars }) {
                 {[
                   L('Sans caution', 'No deposit', 'بدون كفالة'),
                   L('7j/7', '7/7', '7/7'),
-                  L('Livraison & retour', 'Delivery & return', 'توصيل واستلام'),
+                  L('Aéroport d\'Oran ou agence', 'Oran airport or agency', 'مطار وهران أو الوكالة'),
                   L('Réponse rapide WhatsApp', 'Fast WhatsApp reply', 'ردّ سريع واتساب'),
                 ].map((txt) => (
                   <span key={txt} className="inline-flex items-center gap-1.5 text-white/60 text-xs px-3 py-1.5 rounded-full border border-gold-500/15 bg-gold-500/[0.04]">

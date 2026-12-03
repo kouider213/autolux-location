@@ -8,6 +8,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useSettings, waNumber, siteEmails, DEFAULT_SETTINGS, phoneInfo } from '../lib/settings';
 import { useLang } from '../lib/i18n';
+import { formatIntl } from '../lib/format';
 import { useTranslated } from '../lib/autoTranslate';
 import { getLegal } from '../lib/legal';
 
@@ -37,7 +38,7 @@ export default function AProposPage() {
     { icon: Clock, h: '7j/7', p: L('Une équipe qui répond', 'فريق يردّ عليك', 'A team that answers') },
   ];
   const SERVICES = [
-    { icon: Car, href: '/cars', h: L('Location de voiture', 'كراء السيارات', 'Car rental'), p: L('Assurance tous risques, kilométrage illimité, livraison possible.', 'تأمين شامل، كيلومترات غير محدودة، توصيل ممكن.', 'Fully insured, unlimited mileage, delivery available.'), big: true },
+    { icon: Car, href: '/cars', h: L('Location de voiture', 'كراء السيارات', 'Car rental'), p: L('Assurance tous risques, kilométrage illimité, remise à l\'aéroport d\'Oran ou à l\'agence.', 'تأمين شامل، كيلومترات غير محدودة، التسليم في مطار وهران أو في الوكالة.', 'Fully insured, unlimited mileage, handover at Oran airport or our agency.'), big: true },
     { icon: Tag, href: '/vente-voitures', h: L('Vente de véhicules', 'بيع السيارات', 'Car sales'), p: L('Voitures vérifiées, prix et papiers confirmés.', 'سيارات مفحوصة، السعر والوثائق مؤكدة.', 'Checked cars, price and papers confirmed.') },
     { icon: Building2, href: '/immo', h: L('Immobilier', 'العقار', 'Real estate'), p: L('Location et vente à Oran, de A à Z.', 'كراء وبيع في وهران من الألف إلى الياء.', 'Rent and sale in Oran, A to Z.') },
     { icon: Ship, href: '/importation-voiture-algerie', h: L('Importation', 'الاستيراد', 'Import'), p: L('On trouve, achète et importe votre voiture.', 'نبحث، نشتري ونستورد سيارتك.', 'We find, buy and import your car.') },
@@ -143,7 +144,7 @@ export default function AProposPage() {
                 <MapPin size={18} className="text-gold-400 mt-0.5 flex-shrink-0" /><span className="text-sm text-white/80">{address}</span>
               </a>
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="glass rounded-2xl p-4 flex items-center gap-3 hover:border-gold-500/40 transition-colors">
-                <MessageCircle size={18} className="text-gold-400 flex-shrink-0" /><span className="text-sm text-white/80" dir="ltr">+{wa}</span>
+                <MessageCircle size={18} className="text-gold-400 flex-shrink-0" /><span className="text-sm text-white/80" dir="ltr">{formatIntl(wa)}</span>
               </a>
               {phoneInfo(s) && (
                 <a href={`tel:${phoneInfo(s).tel}`} className="glass rounded-2xl p-4 flex items-center gap-3 hover:border-gold-500/40 transition-colors">

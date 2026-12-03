@@ -11,7 +11,7 @@ export default function ConciergerieOran() {
       h1a="Conciergerie à Oran" h1b="clé en main"
       intro="Fik Conciergerie est votre interlocuteur unique à Oran : location et vente de véhicules, immobilier, packs séjour. Nous gérons tout sur place pendant que vous pilotez à distance, depuis l'étranger ou en Algérie."
       bullets={[
-        "Location de voitures sans caution, livrées prêtes à rouler",
+        "Location de voitures sans caution, prêtes à l'aéroport d'Oran ou à l'agence",
         "Vente et achat de véhicules avec accompagnement complet",
         "Immobilier locatif et achat/revente gérés pour vous",
         "Packs séjour : voiture + logement + services avant votre arrivée",

@@ -20,7 +20,7 @@ const PACKS = [
     name: { fr: 'Essentiel', ar: 'أساسي', en: 'Essential' },
     tagline: { fr: 'Mobilité + logement pour vos équipes', ar: 'تنقّل + سكن لفرقكم', en: 'Mobility + housing for your teams' },
     items: [
-      { icon: Car,  fr: 'Voiture de location fiable, livrée prête', ar: 'سيارة كراء موثوقة، تُسلَّم جاهزة', en: 'Reliable rental car, delivered ready' },
+      { icon: Car,  fr: 'Voiture de location fiable, prête à l\'aéroport d\'Oran', ar: 'سيارة كراء موثوقة، جاهزة في مطار وهران', en: 'Reliable rental car, ready at Oran airport' },
       { icon: Home, fr: 'Appartement équipé proche du lieu de mission', ar: 'شقة مجهّزة قرب مكان المهمّة', en: 'Equipped apartment near the work site' },
       { icon: ShieldCheck, fr: 'Facturation société + contrat clair', ar: 'فاتورة للشركة + عقد واضح', en: 'Company invoicing + clear contract' },
     ],
