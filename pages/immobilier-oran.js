@@ -27,6 +27,8 @@ export default function ImmobilierOran() {
         { q: "Puis-je acheter un bien depuis l'étranger ?", a: "Oui. On vous envoie vidéos et localisation réelle, on gère visites et papiers, et on sécurise toute la transaction." },
         { q: "Faites-vous l'estimation de mon bien ?", a: "Oui, estimation gratuite et honnête au prix réel du marché d'Oran." },
       ]}
+      ctaTitle="Un projet immobilier à Oran ?"
+      ctaText="Achat, location ou gestion : décrivez-nous votre projet sur WhatsApp, réponse 7j/7. Estimation gratuite."
       ctaPrimary={{ href: "/immo", label: "Voir les biens" }}
       ctaSecondary={{ wa: "Bonjour, je suis intéressé(e) par l'immobilier à Oran (location / achat / gestion)." }}
     />

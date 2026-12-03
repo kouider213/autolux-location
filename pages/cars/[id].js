@@ -120,7 +120,7 @@ export default function CarDetail({ car, photos: initialPhotos }) {
           <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-4 flex items-center justify-between gap-4">
             <div>
               <p className="text-white/40 text-xs font-body">{t("b.from")}</p>
-              <p className="font-display font-black text-gold-400 text-xl leading-none tabular-nums">
+              <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums">
                 {Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-sm font-body text-white/25 ml-1">{t('d.perday')}</span>
               </p>
             </div>

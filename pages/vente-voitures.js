@@ -120,7 +120,7 @@ function VehicleCard({ v }) {
       </Link>
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-baseline gap-1">
-          <span className="font-display font-black text-2xl text-gold-400 leading-none tabular-nums">{v.price ? Number(v.price).toLocaleString() : '—'}</span>
+          <span className="font-body font-bold tracking-tight text-2xl text-gold-400 leading-none tabular-nums">{v.price ? Number(v.price).toLocaleString() : '—'}</span>
           {v.price && <span className="text-gold-500/50 text-sm">{cur(v.currency)}</span>}
         </div>
         <div className="flex items-center gap-2">

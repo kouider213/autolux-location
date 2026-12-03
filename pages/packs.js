@@ -179,7 +179,7 @@ function PackCard({ p, lang }) {
 
         <div className="flex items-center justify-between mt-auto pt-1">
           <div className="flex items-baseline gap-1">
-            <span className="font-display font-black text-xl text-gold-400 leading-none tabular-nums">{priceLabel(p, lang)}</span>
+            <span className="font-body font-bold tracking-tight text-xl text-gold-400 leading-none tabular-nums">{priceLabel(p, lang)}</span>
           </div>
           <div className="flex items-center gap-2">
             <Link href={`/packs/${p.id}`} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/[0.05] hover:bg-white/10 text-white/30 hover:text-white transition-all"><ArrowRight size={14} /></Link>

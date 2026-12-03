@@ -17,6 +17,7 @@ export default function SeoLanding({
   slug, metaTitle, metaDesc, h1a, h1b, intro, bullets = [], why = [], faq = [],
   ctaPrimary, ctaSecondary, breadcrumbName, serviceType = 'Service',
   guide = [], cars = [], carsTitle, related = [],
+  ctaTitle = 'Prêt à réserver ?', ctaText = 'Réponse rapide sur WhatsApp, 7j/7. Sans caution, papiers gérés sur place.',
 }) {
   const { lang } = useLang();
   const settings = useSettings();
@@ -162,8 +163,8 @@ export default function SeoLanding({
 
             {/* CTA final */}
             <div className="bg-gradient-to-br from-gold-500/[0.08] to-transparent border border-gold-500/15 rounded-3xl p-8 md:p-10 text-center">
-              <h2 className="font-display text-2xl font-bold text-white mb-3"><T>Prêt à réserver ?</T></h2>
-              <p className="text-white/45 text-sm mb-6"><T>Réponse rapide sur WhatsApp, 7j/7. Sans caution, papiers gérés sur place.</T></p>
+              <h2 className="font-display text-2xl font-bold text-white mb-3"><T>{ctaTitle}</T></h2>
+              <p className="text-white/45 text-sm mb-6"><T>{ctaText}</T></p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {ctaPrimary && <Link href={ctaPrimary.href} className="inline-flex items-center gap-2 btn-gold py-3 px-6"><T>{ctaPrimary.label}</T></Link>}
                 {ctaSecondary && <a href={wa(ctaSecondary.wa)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white font-bold py-3 px-6 rounded-xl"><MessageCircle size={15} /> WhatsApp</a>}

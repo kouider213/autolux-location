@@ -45,7 +45,7 @@ function ImmoFinder({ lang, whatsapp }) {
       <div className="lg:col-span-7 gold-frame rounded-3xl p-6 md:p-9">
         <div className="text-gold-400 text-[11px] font-semibold uppercase tracking-[0.25em] mb-3">{L('Recherche sur mesure', 'بحث مخصّص', 'Tailored search')}</div>
         <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-2">{L('Je cherche ', 'أبحث عن ', "I'm looking for ")}<span className="text-gold-gradient">{L('un bien', 'عقار', 'a property')}</span></h2>
-        <p className="text-white/50 text-sm md:text-base mb-7">{L('Nos premiers biens arrivent. Dites-nous ce que vous cherchez, on vous prévient en priorité.', 'عقاراتنا الأولى قادمة. أخبرنا بما تبحث عنه ونُعلمك أولاً.', 'Our first listings are on the way. Tell us what you need and we will tell you first.')}</p>
+        <p className="text-white/50 text-sm md:text-base mb-7">{L('Sélection sur demande : dites-nous ce que vous cherchez, on vous envoie des biens vérifiés à Oran.', 'اختيار حسب الطلب: أخبرنا بما تبحث عنه ونرسل لك عقارات موثوقة في وهران.', 'Hand-picked on request: tell us what you need, we send you verified properties in Oran.')}</p>
         {/* Louer / Acheter */}
         <div className="inline-flex p-1 rounded-full bg-white/[0.04] border border-white/[0.08] mb-5">
           {TXN.map(([k, lbl]) => (
@@ -68,19 +68,26 @@ function ImmoFinder({ lang, whatsapp }) {
         </div>
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className="btn-gold w-full py-4 text-sm justify-center mt-6"><Search size={16} />{L('Envoyer ma recherche', 'أرسل بحثي', 'Send my search')}</a>
       </div>
-      <a href="#proprietaires" className="lg:col-span-5 lux-card p-6 md:p-9 flex flex-col justify-between group min-h-[220px]">
-        <div>
-          <div className="w-14 h-14 rounded-2xl bg-gold-500/10 border border-gold-500/25 flex items-center justify-center text-gold-400 mb-6"><Key size={24} /></div>
-          <div className="text-white/45 text-[11px] font-semibold uppercase tracking-[0.25em] mb-3">{L('Propriétaires', 'المُلّاك', 'Owners')}</div>
-          <h3 className="font-display text-2xl md:text-3xl font-bold text-white mb-3">{L('Vous avez un bien à louer ou vendre ?', 'لديك عقار للكراء أو البيع؟', 'Have a property to rent or sell?')}</h3>
-          <ul className="space-y-2 text-white/55 text-sm">
-            {[L('Mise en ligne et photos', 'النشر والصور', 'Listing & photos'), L('Visites et contacts gérés', 'إدارة المعاينات والاتصالات', 'Viewings & contacts handled'), L('Estimation gratuite', 'تقدير مجاني', 'Free valuation')].map((x) => (
-              <li key={x} className="flex items-center gap-2"><Check size={14} className="text-gold-400" />{x}</li>
-            ))}
-          </ul>
-        </div>
-        <span className="mt-8 inline-flex items-center gap-2 text-gold-400 text-sm font-semibold">{L('Découvrir nos offres', 'اكتشف عروضنا', 'See our offers')} <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" /></span>
-      </a>
+      <div className="lg:col-span-5 lux-card p-6 md:p-9 flex flex-col">
+        <div className="text-gold-400 text-[11px] font-semibold uppercase tracking-[0.25em] mb-3">{L('Comment ça marche', 'كيف يعمل', 'How it works')}</div>
+        <h3 className="font-display text-2xl md:text-3xl font-bold text-white mb-7">{L('Trois étapes, ', 'ثلاث خطوات، ', 'Three steps, ')}<span className="text-gold-gradient italic">{L('zéro déplacement', 'بدون تنقّل', 'no travel')}</span></h3>
+        <ol className="space-y-6 flex-1">
+          {[
+            [L('Vous décrivez le bien', 'تصف العقار', 'You describe the property'), L('Type, quartier, budget : 30 secondes sur WhatsApp.', 'النوع، الحي، الميزانية: 30 ثانية على واتساب.', 'Type, area, budget: 30 seconds on WhatsApp.')],
+            [L('On cherche et on vérifie', 'نبحث ونتحقق', 'We search and verify'), L('Photos, vidéo et emplacement réel envoyés avant toute visite.', 'صور، فيديو والموقع الحقيقي قبل أي معاينة.', 'Photos, video and real location before any viewing.')],
+            [L('Visite et papiers accompagnés', 'معاينة ووثائق بمرافقة', 'Viewing & paperwork handled'), L('Sur place ou en vidéo, on vous suit jusqu’à la signature.', 'حضوريا أو بالفيديو، نرافقك حتى التوقيع.', 'In person or by video, we stay with you until signing.')],
+          ].map(([h, d], i) => (
+            <li key={i} className="flex gap-4">
+              <span className="w-9 h-9 flex-shrink-0 rounded-full border border-gold-500/40 bg-gold-500/10 text-gold-400 font-body font-bold text-sm flex items-center justify-center">{i + 1}</span>
+              <div>
+                <div className="text-white font-semibold text-[15px] mb-0.5">{h}</div>
+                <p className="text-white/45 text-sm leading-relaxed">{d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <a href="#proprietaires" className="mt-8 pt-5 border-t border-white/[0.06] inline-flex items-center gap-2 text-white/55 hover:text-gold-400 text-sm font-semibold group transition-colors"><Key size={15} className="text-gold-400" />{L('Vous êtes propriétaire ?', 'أنت مالك؟', 'Are you an owner?')} <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" /></a>
+      </div>
     </div>
   );
 }
@@ -136,7 +143,7 @@ function PropertyCard({ property: p }) {
         <div>
           {p.price ? (
             <div className="flex items-baseline gap-1">
-              <span className="font-display font-black text-xl text-gold-400 leading-none tabular-nums">{Number(p.price).toLocaleString()}</span>
+              <span className="font-body font-bold tracking-tight text-xl text-gold-400 leading-none tabular-nums">{Number(p.price).toLocaleString()}</span>
               <span className="text-gold-500/50 text-sm">{cur(p.currency)}</span>
               {!isSale && <span className="text-white/25 text-[10px]">{t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}</span>}
             </div>
@@ -203,14 +210,25 @@ export default function ImmoPage({ properties }) {
         <Navbar />
 
         {/* Hero */}
-        <div className="relative pt-32 pb-16 px-5 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0f0f0f] to-[#0a0a0a]" />
+        <div className="relative pt-36 pb-20 md:pb-24 px-5 overflow-hidden">
+          <img src="/hero-home.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-[50%_30%] opacity-35" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/70 via-[#0a0a0a]/75 to-[#0a0a0a]" />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/25 to-transparent" />
           <div className="absolute top-20 right-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-7xl mx-auto text-center">
             <div className="section-badge mb-6"><Building2 size={11} /> {t('immo.badge')}</div>
             <h1 className="font-display text-5xl md:text-7xl font-bold text-white leading-none mb-5">{t('immo.title1')} <span className="text-gold-gradient italic">{t('immo.title2')}</span></h1>
-            <p className="text-white/55 max-w-lg mx-auto text-base md:text-lg leading-relaxed">{t('immo.subtitle')}</p>
+            <p className="text-white/65 max-w-lg mx-auto text-base md:text-lg leading-relaxed">{t('immo.subtitle')}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-2">
+              {[
+                [lang === 'ar' ? 'عقارات موثوقة' : lang === 'en' ? 'Verified properties' : 'Biens vérifiés'],
+                [lang === 'ar' ? 'معاينة بالفيديو' : lang === 'en' ? 'Video viewing' : 'Visite vidéo à distance'],
+                [lang === 'ar' ? 'مرافقة في الوثائق' : lang === 'en' ? 'Paperwork handled' : 'Papiers accompagnés'],
+                [lang === 'ar' ? 'تقدير مجاني' : lang === 'en' ? 'Free valuation' : 'Estimation gratuite'],
+              ].map(([x]) => (
+                <span key={x} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/[0.12] bg-black/30 backdrop-blur-md text-white/75 text-xs md:text-sm"><Check size={13} className="text-gold-400" />{x}</span>
+              ))}
+            </div>
           </div>
         </div>
 

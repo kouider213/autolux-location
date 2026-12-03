@@ -28,6 +28,8 @@ export default function ImportationVoitureAlgerie() {
         { q: "Comment suivre ma commande ?", a: "À la demande, vous recevez un numéro de commande (IMP-XXXXX) et un lien de suivi qui se met à jour à chaque étape." },
         { q: "Comment lancer une demande ?", a: "Remplissez le formulaire de commande de véhicule. Notre équipe étudie votre demande et revient vers vous rapidement." },
       ]}
+      ctaTitle="Votre véhicule, importé pour vous"
+      ctaText="Décrivez le modèle voulu sur WhatsApp, réponse 7j/7. Suivi de A à Z jusqu’à Oran."
       ctaPrimary={{ href: "/commande-vehicule", label: "Lancer ma demande d'importation" }}
       ctaSecondary={{ wa: "Bonjour, je souhaite importer un véhicule en Algérie. Pouvez-vous m'aider ?" }}
     />

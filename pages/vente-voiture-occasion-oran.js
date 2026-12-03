@@ -55,6 +55,8 @@ export default function VenteVoitureOccasionOran() {
         { href: '/vente-voiture-oran', label: 'Vente de voiture à Oran' },
         { href: '/location-voiture-oran', label: 'Location de voiture à Oran' },
       ]}
+      ctaTitle="Une voiture vous intéresse ?"
+      ctaText="Posez vos questions sur WhatsApp, réponse 7j/7. Essai et papiers accompagnés sur place."
       ctaPrimary={{ href: "/vente-voitures", label: "Voir les véhicules à vendre" }}
       ctaSecondary={{ wa: "Bonjour, je cherche une voiture d'occasion à Oran. Pouvez-vous m'aider ?" }}
     />

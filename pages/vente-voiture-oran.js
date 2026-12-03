@@ -27,6 +27,8 @@ export default function VenteVoitureOran() {
         { q: "Puis-je acheter depuis l'étranger ?", a: "Oui. On gère l'inspection, les papiers et la sécurisation du paiement pour la diaspora." },
         { q: "Pouvez-vous m'aider à vendre ma voiture ?", a: "Oui, de l'estimation à la signature, on s'occupe de tout pour une vente rapide et sûre." },
       ]}
+      ctaTitle="Une voiture vous intéresse ?"
+      ctaText="Posez vos questions sur WhatsApp, réponse 7j/7. Essai et papiers accompagnés sur place."
       ctaPrimary={{ href: "/vente-voitures", label: "Voir les véhicules" }}
       ctaSecondary={{ wa: "Bonjour, je suis intéressé(e) par l'achat / la vente d'un véhicule à Oran." }}
     />

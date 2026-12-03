@@ -120,7 +120,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
           <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-4 flex items-center justify-between gap-4">
             <div>
               <p className="text-white/40 text-xs">{t('res.total')}</p>
-              <p className="font-display font-black text-gold-400 text-xl leading-none tabular-nums">{vehicle.price ? `${Number(vehicle.price).toLocaleString()} ${cur(vehicle.currency)}` : t('b.price_request')}</p>
+              <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums">{vehicle.price ? `${Number(vehicle.price).toLocaleString()} ${cur(vehicle.currency)}` : t('b.price_request')}</p>
             </div>
             <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-gold py-3 px-6 text-sm flex-1 justify-center max-w-[200px]"><MessageCircle size={15} /> {t('d.contact_short')}</a>
           </div>

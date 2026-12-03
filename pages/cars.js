@@ -272,7 +272,7 @@ function CarCard({ car, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
         <div className="mt-2 mb-3">{specs}</div>
         <div className="mt-auto flex items-end justify-between gap-2">
           <div className="leading-none">
-            <span className="font-display font-black text-2xl text-gold-gradient tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>
+            <span className="font-body font-bold tracking-tight text-2xl text-gold-gradient tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>
             <span className="text-gold-500/60 text-xs ml-0.5">{cur}</span>
             <span className="block text-white/30 text-[10px] mt-1">{t('b.per_day')}</span>
           </div>
@@ -283,7 +283,7 @@ function CarCard({ car, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
       {/* Prix + action — tablette/PC */}
       <div className="hidden sm:flex p-4 items-center justify-between gap-2 border-t border-white/[0.05]">
         <div className="flex items-baseline gap-1">
-          <span className="font-display font-black text-3xl text-gold-gradient leading-none tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>
+          <span className="font-body font-bold tracking-tight text-3xl text-gold-gradient leading-none tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>
           <span className="text-gold-500/60 text-sm">{cur}</span>
           <span className="text-white/30 text-xs">{t('b.per_day')}</span>
         </div>
