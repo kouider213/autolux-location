@@ -38,18 +38,15 @@ export default function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-[70] p-3 sm:p-4" dir={ar ? 'rtl' : 'ltr'}>
-      <div className="max-w-3xl mx-auto bg-[#141414] border border-white/[0.1] rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.6)] p-4 flex flex-col sm:flex-row items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center flex-shrink-0">
-          <Cookie size={17} className="text-gold-400" />
-        </div>
-        <p className="text-white/55 text-xs sm:text-sm leading-relaxed flex-1 text-center sm:text-start">
-          {t('cookie.text')}{' '}
-          <Link href="/confidentialite" className="text-gold-400 underline hover:text-gold-300">{t('cookie.privacy')}</Link>
+    <div className={`fixed z-[70] bottom-2 inset-x-2 sm:inset-x-auto sm:bottom-5 ${ar ? 'sm:right-5' : 'sm:left-5'} sm:max-w-[360px]`} dir={ar ? 'rtl' : 'ltr'}>
+      <div className="bg-[#141414]/95 backdrop-blur-md border border-white/[0.1] rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.6)] px-3.5 py-3 sm:p-4">
+        <p className="text-white/55 text-[11px] sm:text-xs leading-snug mb-2.5 flex gap-2">
+          <Cookie size={14} className="text-gold-400 flex-shrink-0 mt-px" />
+          <span>{t('cookie.text')}{' '}<Link href="/confidentialite" className="text-gold-400 underline hover:text-gold-300">{t('cookie.privacy')}</Link></span>
         </p>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button onClick={() => decide(false)} className="flex-1 sm:flex-none border border-white/12 text-white/60 hover:text-white rounded-xl px-5 py-2.5 text-sm whitespace-nowrap">{t('cookie.refuse')}</button>
-          <button onClick={() => decide(true)} className="btn-gold flex-1 sm:flex-none px-6 py-2.5 text-sm whitespace-nowrap justify-center">{t('cookie.accept')}</button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => decide(false)} className="flex-1 border border-white/12 text-white/60 hover:text-white rounded-lg px-3 py-1.5 text-xs whitespace-nowrap">{t('cookie.refuse')}</button>
+          <button onClick={() => decide(true)} className="btn-gold flex-1 px-3 py-1.5 text-xs whitespace-nowrap justify-center rounded-lg">{t('cookie.accept')}</button>
         </div>
       </div>
     </div>

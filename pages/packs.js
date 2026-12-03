@@ -31,7 +31,7 @@ const INCLUSIONS = [
   { key: 'inc_driver',    icon: UserCheck,  label: 'Chauffeur',   ar: 'سائق', en: 'Driver' },
 ];
 const INC_DESC = {
-  inc_car:       { fr: 'Livrée prête, sans caution', ar: 'تُسلَّم جاهزة، بدون ضمان', en: 'Delivered ready, no deposit' },
+  inc_car:       { fr: 'Prête à l’aéroport d’Oran, sans caution', ar: 'جاهزة في مطار وهران، بدون ضمان', en: 'Ready at Oran airport, no deposit' },
   inc_apartment: { fr: 'Équipé, bien situé', ar: 'مجهّزة وفي موقع جيد', en: 'Equipped, well located' },
   inc_villa:     { fr: 'Pour la famille ou un groupe', ar: 'للعائلة أو المجموعة', en: 'For family or groups' },
   inc_jetski:    { fr: 'Sensations sur la côte oranaise', ar: 'متعة على ساحل وهران', en: 'Thrills on the Oran coast' },
