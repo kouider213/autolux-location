@@ -106,7 +106,7 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin size={13} className="text-gold-500 mt-0.5 flex-shrink-0" />
                 <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="text-white/55 text-sm font-body leading-relaxed hover:text-gold-400 transition-colors">
-                  {settings.address || t('foot.addr')}<br /><span className="text-gold-500/60 text-xs">{lang === 'ar' ? 'عرض على خرائط Google ←' : lang === 'en' ? 'View on Google Maps →' : 'Voir sur Google Maps →'}</span>
+                  {settings.address || t('foot.addr')}<br /><span className="text-gold-500/90 text-xs">{lang === 'ar' ? 'عرض على خرائط Google ←' : lang === 'en' ? 'View on Google Maps →' : 'Voir sur Google Maps →'}</span>
                 </a>
               </li>
               <li className="flex items-center gap-3">
@@ -144,7 +144,7 @@ export default function Footer() {
             { h: '/importation-voiture-algerie', l: 'Importation véhicule' },
             { h: '/immobilier-oran', l: 'Immobilier Oran' },
           ].map(x => (
-            <Link key={x.h} href={x.h} className="text-white/30 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
+            <Link key={x.h} href={x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
           ))}
         </div>
 
@@ -161,13 +161,13 @@ export default function Footer() {
             { h: '/mentions-legales', l: lang === 'ar' ? 'إشعارات قانونية' : lang === 'en' ? 'Legal notice' : 'Mentions légales' },
             { h: '/confidentialite', l: lang === 'ar' ? 'الخصوصية' : lang === 'en' ? 'Privacy' : 'Confidentialité' },
           ].map(x => (
-            <Link key={x.h} href={x.h} className="text-white/30 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
+            <Link key={x.h} href={x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
           ))}
         </div>
 
         <div className="border-t border-white/[0.05] pt-6 flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="text-white/15 text-xs font-body">© {new Date().getFullYear()} {companyName(settings)} — {t('foot.rights')}{legalIds(settings) && <span dir="ltr"> · {legalIds(settings)}</span>}</p>
-          <span className="text-white/15 text-xs font-body">{t('foot.perks')}</span>
+          <p className="text-white/50 text-xs font-body">© {new Date().getFullYear()} {companyName(settings)} — {t('foot.rights')}{legalIds(settings) && <span dir="ltr"> · {legalIds(settings)}</span>}</p>
+          <span className="text-white/50 text-xs font-body">{t('foot.perks')}</span>
         </div>
 
         {/* Signature géante en contour or */}

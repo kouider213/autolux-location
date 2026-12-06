@@ -660,7 +660,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
               <h2 className="font-display text-4xl md:text-5xl font-bold text-white mt-4">
                 {cText(settings, 'home_services_title', lang, t('poles.title1'))} <span className="text-gold-gradient italic">{t('poles.title2')}</span>
               </h2>
-              <p className="text-white/35 mt-4 max-w-lg mx-auto font-body">
+              <p className="text-white/60 mt-4 max-w-lg mx-auto font-body">
                 {t('poles.subtitle')}
               </p>
             </div>
@@ -717,7 +717,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
               <h2 className="font-display text-4xl md:text-5xl font-bold text-white mt-4">
                 {t('home.steps_t1')} <span className="text-gold-gradient italic">{t('home.steps_t2')}</span>
               </h2>
-              <p className="text-white/35 mt-4 max-w-md mx-auto font-body">{t('home.steps_sub')}</p>
+              <p className="text-white/60 mt-4 max-w-md mx-auto font-body">{t('home.steps_sub')}</p>
             </div>
 
             {/* Téléphone : frise verticale ; tablette/PC : 3 colonnes reliées par une ligne or */}

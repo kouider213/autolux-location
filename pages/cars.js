@@ -254,7 +254,7 @@ function CarCard({ car, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
           {status}
         </div>
         <div className="hidden sm:block absolute inset-x-0 bottom-0 p-4 pr-14">
-          <h3 className="font-body text-white font-semibold text-xl tracking-tight leading-tight mb-2">{car.name}</h3>
+          <h2 className="font-body text-white font-semibold text-xl tracking-tight leading-tight mb-2">{car.name}</h2>
           {specs}
         </div>
         <div className="hidden sm:block [&>button]:bottom-4 [&>button]:right-4">{fav}</div>
@@ -265,7 +265,7 @@ function CarCard({ car, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-gold-500/80 text-[10px] font-bold uppercase tracking-wider capitalize">{localizeValue(car.category, lang)}</p>
-            <Link href={carHref(car)}><h3 className="font-body text-white font-semibold text-lg tracking-tight leading-tight truncate">{car.name}</h3></Link>
+            <Link href={carHref(car)}><h2 className="font-body text-white font-semibold text-lg tracking-tight leading-tight truncate">{car.name}</h2></Link>
           </div>
           <div className="relative w-9 h-9 flex-shrink-0 [&>button]:inset-0">{fav}</div>
         </div>

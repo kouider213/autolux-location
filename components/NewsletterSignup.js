@@ -35,7 +35,7 @@ export default function NewsletterSignup() {
         <Mail size={15} className="text-gold-500" />
         <h3 className="text-white font-bold text-sm">{T.title}</h3>
       </div>
-      <p className="text-white/35 text-xs mb-3 leading-relaxed">{T.sub}</p>
+      <p className="text-white/60 text-xs mb-3 leading-relaxed">{T.sub}</p>
       {state === 'done' ? (
         <div className="flex items-center gap-2 text-green-400 text-sm font-semibold"><Check size={15} />{T.done}</div>
       ) : (
