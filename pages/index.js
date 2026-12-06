@@ -404,7 +404,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   const curSym = (c) => (c === 'EUR' ? '€' : 'DA');
   const photoOf = (rows, fallback) => {
     const sorted = (rows || []).slice().sort((a, b) => a.position - b.position);
-    return sorted[0]?.url || fallback || null;
+    return thumb(sorted[0]?.url || fallback || null, 1000);
   };
 
   const avgRating = reviews.length > 0
@@ -428,6 +428,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   return (
     <>
       <Head>
+        {!settings.hero_media_url && <link rel="preload" as="image" type="image/webp" imageSrcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" imageSizes="100vw" fetchPriority="high" />}
         <title>Fik Conciergerie (FK Location) Oran — Location voiture sans caution, Immobilier, Import</title>
         <meta name="description" content="Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Tout Oran sous une clé. Sans caution, 7j/7, FR/AR/EN." />
         {reviewStats?.count > 0 && (
@@ -470,10 +471,13 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
               ) : (
                 /* Photo hero par défaut : Mercedes S580 FIK (remplace l'ancienne).
                    Surchargée si settings.hero_media_url est défini en admin. */
-                <img src="/hero-home.jpg" alt="Fik Conciergerie — Mercedes premium à Oran"
-                  className="absolute inset-0 w-full h-full object-cover object-center"
-                  loading="eager" fetchPriority="high" decoding="async"
-                  style={{ display: 'block' }} />
+                <picture>
+                  <source type="image/webp" srcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" sizes="100vw" />
+                  <img src="/hero-home.jpg" alt="Fik Conciergerie — Mercedes premium à Oran"
+                    className="absolute inset-0 w-full h-full object-cover object-center"
+                    loading="eager" fetchPriority="high" decoding="async"
+                    style={{ display: 'block' }} />
+                </picture>
               )}
             </div>
 
@@ -492,7 +496,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
               {/* Brand badge — center, CSS animated (masqué si l'écran est trop bas, ex. téléphone en paysage) */}
               <div className="hero-css-brand flex-1 min-h-[150px] flex items-center justify-center flex-col gap-3 pointer-events-none [@media(max-height:560px)]:hidden">
                 <img
-                  src="/logo.png"
+                  src="/logo-170.webp"
+                  width={40} height={80}
                   alt="Fik Conciergerie"
                   className="w-16 h-16 md:w-20 md:h-20 object-contain drop-shadow-[0_0_30px_rgba(226,182,20,0.7)] animate-float"
                 />
