@@ -153,7 +153,9 @@ export default function AdminSettingsPage() {
     const { data: cur } = await supabase.from('site_settings').select('content').eq('id', 1).single();
     const payload = {
       id: 1,
-      content: { ...(cur?.content || {}), email2: (form.email2 || '').trim(), rc: (form.rc || '').trim(), nif: (form.nif || '').trim(), extras: { ...getExtras(cur), ...(form.extras || {}) } },
+      content: { ...(cur?.content || {}), email2: (form.email2 || '').trim(), rc: (form.rc || '').trim(), nif: (form.nif || '').trim(),
+        // 06/12 : la fiche « Ma société » de Dzaryx reste la même source (sinon l'ancienne valeur gagnait)
+        company: { ...((cur?.content || {}).company || {}), rc: (form.rc || '').trim() || undefined, nif: (form.nif || '').trim() || undefined }, extras: { ...getExtras(cur), ...(form.extras || {}) } },
       // Numéros WhatsApp : modifiables uniquement par l'admin suprême (sinon non inclus → valeurs gardées)
       ...(isSuper ? { whatsapp: cleanWa(form.whatsapp), whatsapp2: cleanWa(form.whatsapp2), whatsapp3: cleanWa(form.whatsapp3) } : {}),
       logo_url: form.logo_url || '',
