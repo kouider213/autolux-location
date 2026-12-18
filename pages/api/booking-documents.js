@@ -3,6 +3,7 @@
 // (photos + dégâts), contrat (statut signature). Branché sur les tables réelles :
 //   payments · vehicle_states · contract_signatures
 import { supabaseAdmin } from '../../lib/supabase';
+import { isAdminRequest } from '../../lib/adminAuth';
 
 export default async function handler(req, res) {
   const id = req.query.id;
@@ -70,13 +71,22 @@ export default async function handler(req, res) {
   const BACKEND = (process.env.IBRAHIM_BACKEND_URL || 'https://ibrahim-backend-production.up.railway.app').replace(/\/$/, '');
   const sig = (sigs && sigs[0]) || null;
   const det = sig?.details || {};
+  // Passeport et permis : fichiers privés → lien signé 1 h, seulement pour l'admin connecté (jamais sur la page de suivi publique)
+  const idLink = async (u) => {
+    const x = /\/object\/(?:public|sign)\/client-documents\/([^?]+)/.exec(u || '');
+    if (!x) return u || null;
+    const { data } = await admin.storage.from('client-documents').createSignedUrl(decodeURIComponent(x[1]), 3600);
+    return data?.signedUrl || null;
+  };
+  const [passportUrl, permitUrl] = (det.passport_url || det.permit_url) && await isAdminRequest(req)
+    ? await Promise.all([idLink(det.passport_url), idLink(det.permit_url)]) : [null, null];
   const contract = sig ? {
     status:        sig.status,                    // 'pending' | 'signed'
     signed:        sig.status === 'signed',
     token:         sig.token || null,
     signatureUrl:  sig.signature_url || null,
-    passportUrl:   det.passport_url || null,
-    permitUrl:     det.permit_url || null,
+    passportUrl,
+    permitUrl,
     signedAt:      sig.signed_at || null,
     pdfLink:       sig.token ? `${BACKEND}/sign/${sig.token}/pdf` : null,
     signLink:      sig.status === 'signed' ? null : (sig.token ? `${BACKEND}/sign/${sig.token}` : null),

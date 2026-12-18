@@ -185,7 +185,7 @@ export default function BookingsPage() {
       setEdit({ start: selected.start_date || '', end: selected.end_date || '', price: selected.final_price ?? '' });
       setLink('');
       setBDocs(null);
-      fetch(`/api/booking-documents?id=${selected.id}`)
+      adminFetch(`/api/booking-documents?id=${selected.id}`)
         .then(r => r.json()).then(d => { if (d?.ok) setBDocs(d); }).catch(() => {});
     }
   }, [selected?.id]);
