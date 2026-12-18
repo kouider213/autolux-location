@@ -1,3 +1,4 @@
+import { cleanRules, exceptionLines, ruleText } from '../../lib/rules';
 import { supabase } from '../../lib/supabase';
 import { DEFAULT_SETTINGS, fixAddress } from '../../lib/settings';
 import { DEFAULT_FAQ } from '../../lib/faq';
@@ -40,6 +41,8 @@ export default async function handler(req, res) {
     }
   } catch { /* fallback defaults */ }
 
+  const rules = cleanRules(settings.content?.rules);
+  if (conditions) conditions = conditions.map(c => ({ ...c, text_fr: ruleText(c.text_fr, rules), text_ar: ruleText(c.text_ar, rules) }));
   const wa = (settings.whatsapp || '').replace(/\D/g, '');
 
   // ---- format JSON ----
@@ -49,7 +52,7 @@ export default async function handler(req, res) {
       whatsapp: wa, address: settings.address, maps: settings.maps_url,
       rental_rules: {
         caution: false, acompte: '3 jours', km: 'illimité (toute l\'Algérie)',
-        assurance: true, clim: true, age_min: 35,
+        assurance: true, clim: true, age_min: rules.min_age, passeport_conserve: rules.passport, exceptions: exceptionLines(rules),
         livraison: 'aéroport d\'Oran offerte ou retrait à l\'agence de Hay Badr',
       },
       cars, vehicles_for_sale: sale, properties: immo, conditions, faq,
@@ -71,7 +74,8 @@ export default async function handler(req, res) {
   L.push('- Acompte de 3 jours pour bloquer un véhicule.');
   L.push('- Kilométrage illimité sur toute l\'Algérie.');
   L.push('- Assurance incluse, climatisation et chauffage inclus.');
-  L.push('- Âge minimum : 35 ans (exigence assurance, non négociable).');
+  L.push(`- Âge minimum : ${rules.min_age} ans (exigence assurance, non négociable). Passeport ${rules.passport ? 'conservé pendant la location' : 'vérifié puis rendu'}.`);
+  exceptionLines(rules).forEach(x => L.push(`- Exception : ${x}`));
   L.push('- Prise et retour : agence de Hay Badr, rue Derbouz Draoua Houari (Oran), ou aéroport d\'Oran (le client donne son n° de vol : on suit le vol, en cas de retard on l\'attend). PAS de livraison à une adresse (hôtel, domicile) : le client vient à l\'agence ou choisit l\'aéroport.');
   L.push('- Option à cocher à l\'étape 2 de la réservation : siège bébé / enfant GRATUIT (âge de l\'enfant → coque, siège ou rehausseur, jusqu\'à 3). Prise/retour à l\'agence ou à l\'aéroport. On ne propose PAS de 2e conducteur, de Wi-Fi, de carte SIM ni de « rendre sans faire le plein » : si le client demande, réponds que ce n\'est pas proposé.');
   L.push('');

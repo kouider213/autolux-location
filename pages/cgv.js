@@ -4,12 +4,13 @@ import { useState, useEffect } from 'react';
 import { useSettings, waNumber, phoneInfo, legalIds } from '../lib/settings';
 import { useLang } from '../lib/i18n';
 import { useTranslated } from '../lib/autoTranslate';
+import { exceptionLines, getRules, ruleText } from '../lib/rules';
 import { getLegal } from '../lib/legal';
 
 export default function CGV() {
   const s = useSettings();
   const wa = waNumber(s);
-  const { lang } = useLang();
+  const { lang, rules } = useLang();
   const [ov, setOv] = useState(null);
   useEffect(() => { getLegal('cgv').then(setOv); }, []);
 
@@ -18,16 +19,16 @@ export default function CGV() {
 
   if (ov && ov.body_fr && ov.body_fr.trim()) {
     const oTitle = (lang === 'ar' ? ov.title_ar : lang === 'en' ? ov.title_en : ov.title_fr) || ov.title_fr || 'Conditions générales';
-    return <LegalPage title={oTitle}><LegalBody bodyFr={ov.body_fr} bodyLang={ov['body_' + lang]} /></LegalPage>;
+    return <LegalPage title={oTitle}><LegalBody bodyFr={ruleText(ov.body_fr, rules)} bodyLang={ruleText(ov['body_' + lang], rules)} /></LegalPage>;
   }
 
   const bodyFr = `Les présentes conditions régissent les prestations proposées par Fik Conciergerie (Oran). Toute réservation ou commande implique leur acceptation.
 
 ## 1. Location de véhicule
-- Âge minimum : 35 ans (exigence de nos assurances).
+- Âge minimum : ${rules.min_age} ans (exigence de nos assurances).${exceptionLines(rules).map(x => `\n- ${x}`).join('')}
 - Aucune caution — zéro dépôt de garantie.
 - Acompte équivalent à 3 jours de location pour confirmer, déduit du total.
-- Documents : passeport et permis valides ; le passeport est conservé durant la location.
+- Documents : passeport et permis valides ; le passeport est ${rules.passport ? 'conservé durant la location' : 'vérifié puis rendu tout de suite'}.
 - Inclus : kilométrage illimité, assurance tous risques, circulation dans toute l'Algérie.
 - Le véhicule est remis propre et plein de carburant, et doit être rendu dans le même état.
 - Un état des lieux photographié est établi au départ et au retour ; tout dégât hors usure normale est à la charge du locataire.
@@ -71,4 +72,8 @@ WhatsApp +${wa}${phoneInfo(s) ? ` — téléphone ${phoneInfo(s).display}` : ''}
       <LegalBody bodyFr={bodyFr} />
     </LegalPage>
   );
+}
+
+export async function getStaticProps() {
+  return { props: { rules: await getRules() }, revalidate: 300 };
 }

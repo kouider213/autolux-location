@@ -128,7 +128,7 @@ export default function App({ Component, pageProps }) {
               <title>Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main</title>
       </Head>
         <Analytics />
-        <LangProvider>
+        <LangProvider initialRules={pageProps.rules}>
           {!router.pathname.startsWith('/admin') && <AnnouncementBanner />}
           <Component {...pageProps} />
           {!router.pathname.startsWith('/admin') && <CookieBanner />}

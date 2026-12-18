@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CalendarCheck, Clock, TrendingUp, Banknote, AlertCircle, ArrowRight, ChevronUp, ChevronDown, ArrowRightCircle, ArrowLeftCircle, Car, Phone, AlertTriangle } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
+import { adminFetch } from '../../lib/adminFetch';
 import { supabase } from '../../lib/supabase';
 import { toYMD, rentalDays } from '../../lib/date';
 
@@ -172,7 +173,8 @@ export default function AdminDashboard() {
   const [recentBookings, setRecent] = useState([]);
   const [allBookings, setAll]       = useState([]);
   const [loading, setLoading]       = useState(true);
-  // 13/11 Kouider : bénéfice réel par location (en DA ou €) + « déjà récupéré » — gardé dans site_settings.content.profit
+  // 13/11 Kouider : bénéfice réel par location (en DA ou €) + « déjà récupéré » — gardé à part (/api/admin-profit), jamais dans les réglages publics
+  const [profitOk, setProfitOk]     = useState(false);
   const [pcfg, setPcfg]             = useState({ rate: 275, cutoff: PROFIT_CUTOFF, items: {} });
 
   useEffect(() => {
@@ -195,8 +197,8 @@ export default function AdminDashboard() {
     if (!bookings) { setLoading(false); return; }
     setAll(bookings);
     setRecent(bookings.slice(0, 8));
-    const { data: st } = await supabase.from('site_settings').select('content').eq('id', 1).single();
-    const pr = st?.content?.profit;
+    const pr = await adminFetch('/api/admin-profit').then(r => (r.ok ? r.json() : null)).then(j => j?.profit).catch(() => null);
+    setProfitOk(!!pr);
     if (pr) setPcfg({ rate: Number(pr.rate) || 275, cutoff: pr.cutoff || PROFIT_CUTOFF, items: pr.items || {} });
     setLoading(false);
   };
@@ -236,11 +238,11 @@ export default function AdminDashboard() {
   const collectedSum  = kouiderProfit - toCollectSum;
 
   const saveProfit = async (patch) => {
+    if (!profitOk) { alert('Les bénéfices n\'ont pas pu être lus. Recharge la page avant de modifier.'); return; }
     const next = { ...pcfg, ...patch, items: { ...pcfg.items, ...(patch.items || {}) } };
     setPcfg(next);
-    const { data: cur } = await supabase.from('site_settings').select('content').eq('id', 1).single();
-    const { error } = await supabase.from('site_settings').update({ content: { ...(cur?.content || {}), profit: next } }).eq('id', 1);
-    if (error) alert('Erreur : ' + error.message);
+    const r = await adminFetch('/api/admin-profit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ profit: next }) }).catch(() => null);
+    if (!r?.ok) alert('Erreur : pas enregistré, réessaie.');
   };
   const editProfit = (b) => {
     const o = pcfg.items[b.id] || {};

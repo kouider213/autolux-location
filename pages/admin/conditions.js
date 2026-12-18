@@ -77,6 +77,7 @@ export default function AdminConditionsPage() {
     <>
       <Head><title>Conditions — Fik Admin</title></Head>
       <AdminLayout title="Conditions du site">
+        <p className="text-gold-400 text-sm mb-5">L'âge minimum et le passeport se changent dans Dzaryx (PARC › Conditions de location) : laisse « 35 ans » et « conservé » dans ces textes, ils s'adaptent tout seuls sur le site.</p>
         {loading ? (
           <div className="flex justify-center py-16"><div className="w-7 h-7 border-2 border-gold-500 border-t-transparent rounded-full animate-spin" /></div>
         ) : (

@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../../lib/supabase';
 import { sendEmail, bookingReceivedEmail } from '../../lib/email';
+import { getRules, minAgeFor } from '../../lib/rules';
 import { rentalDays } from '../../lib/date';
 
 export default async function handler(req, res) {
@@ -9,11 +10,11 @@ export default async function handler(req, res) {
   const { carId, userId, userRole, clientName, clientPhone, clientEmail,
           clientAge, clientPassport, notes, startDate, endDate } = req.body;
 
-  if (!clientAge || Number(clientAge) < 35) {
-    return res.status(400).json({ error: "Nous sommes désolés, nos assurances exigent un âge minimum de 35 ans." });
-  }
-
   const admin = supabaseAdmin();
+  const minAge = minAgeFor(await getRules(admin), carId);
+  if (!clientAge || Number(clientAge) < minAge) {
+    return res.status(400).json({ error: `Nous sommes désolés, nos assurances exigent un âge minimum de ${minAge} ans pour cette voiture.` });
+  }
 
   const { data: car, error: carErr } = await admin.from('cars').select('*').eq('id', carId).single();
   if (carErr || !car) return res.status(404).json({ error: 'Véhicule introuvable' });

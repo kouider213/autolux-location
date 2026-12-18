@@ -1,4 +1,7 @@
-# Fik Conciergerie (FK Location) — Oran, Algérie
+// Fiche lue par les IA (ChatGPT, Claude…). 18/12 : page vivante → l'âge et le passeport suivent le réglage unique.
+import { exceptionLines, getRules, ruleText } from '../lib/rules';
+
+const TEXT = `# Fik Conciergerie (FK Location) — Oran, Algérie
 
 > Conciergerie à Oran : location de voitures sans caution, vente de voitures, immobilier (location et vente), importation de véhicules et packs séjour. Réservation en ligne ou par WhatsApp, 7j/7, en français, arabe et anglais.
 
@@ -32,3 +35,15 @@
 - [Blog](https://fikconciergerie.com/blog)
 - [À propos](https://fikconciergerie.com/a-propos)
 - [Conditions générales](https://fikconciergerie.com/cgv)
+`;
+
+export async function getServerSideProps({ res }) {
+  const r = await getRules(), x = exceptionLines(r);
+  const line = `- Passeport : ${r.passport ? 'conservé pendant la location, rendu au retour' : 'vérifié puis rendu tout de suite'}.${x.map((l) => `\n- Exception : ${l}`).join('')}`;
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+  res.end(ruleText(TEXT, r).replace(/(- Durée minimum[^\n]*)/, `$1\n${line}`));
+  return { props: {} };
+}
+
+export default function Llms() { return null; }

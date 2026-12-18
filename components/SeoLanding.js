@@ -7,6 +7,7 @@ import Footer from './Footer';
 import { useLang } from '../lib/i18n';
 import { T } from '../lib/autoTranslate';
 import { useSettings, waLink } from '../lib/settings';
+import { ruleText } from '../lib/rules';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
 
@@ -19,7 +20,9 @@ export default function SeoLanding({
   guide = [], cars = [], carsTitle, related = [],
   ctaTitle = 'Prêt à réserver ?', ctaText = 'Réponse rapide sur WhatsApp, 7j/7. Sans caution, papiers gérés sur place.',
 }) {
-  const { lang } = useLang();
+  const { lang, rules } = useLang();
+  const R = (o) => (typeof o === 'string' ? ruleText(o, rules) : Array.isArray(o) ? o.map(R) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, R(v)])) : o);
+  intro = R(intro); bullets = R(bullets); why = R(why); faq = R(faq); guide = R(guide);
   const settings = useSettings();
   const wa = (msg) => waLink(settings, msg);
   const [open, setOpen] = useState(0);

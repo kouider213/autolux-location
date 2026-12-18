@@ -7,6 +7,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import Lightbox from '../../components/Lightbox';
 import ShareButtons from '../../components/ShareButtons';
+import { getRules, minAgeFor, passportFor } from '../../lib/rules';
 import { trackPageView } from '../../lib/tracker';
 import { useLang, localizeValue } from '../../lib/i18n';
 import { useTranslated } from '../../lib/autoTranslate';
@@ -15,7 +16,7 @@ import { carHref, carIdFromParam } from '../../lib/carUrl';
 import { thumb } from '../../lib/img';
 
 export default function CarDetail({ car, photos: initialPhotos }) {
-  const { t, lang } = useLang();
+  const { t, lang, rules } = useLang();
   const descTr = useTranslated(car?.description || '');
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
@@ -278,6 +279,10 @@ export default function CarDetail({ car, photos: initialPhotos }) {
                 </a>
               </div>
 
+              <p className="text-white/55 text-sm font-body text-center mb-2">{lang === 'ar'
+                ? `السائق: ${minAgeFor(rules, car.id)} سنة على الأقل · ${passportFor(rules, car.id) ? 'يُحفظ الجواز خلال الكراء' : 'يُرجع الجواز بعد التحقق'}`
+                : lang === 'en' ? `Driver aged ${minAgeFor(rules, car.id)} or over · passport ${passportFor(rules, car.id) ? 'kept during the rental' : 'checked and returned'}`
+                : `Conducteur : ${minAgeFor(rules, car.id)} ans minimum · passeport ${passportFor(rules, car.id) ? 'conservé pendant la location' : 'vérifié puis rendu'}`}</p>
               <p className="text-white/20 text-xs font-body text-center">
                 {t("d.perks_note")}
               </p>
@@ -308,7 +313,7 @@ export async function getServerSideProps({ params, resolvedUrl }) {
       const qs = (resolvedUrl || '').split('?')[1];
       return { redirect: { destination: qs ? `${want}?${qs}` : want, permanent: true } };
     }
-    return { props: { car: car || null } };
+    return { props: { car: car || null, rules: await getRules(supabaseClient) } };
   } catch {
     return { props: { car: null } };
   }

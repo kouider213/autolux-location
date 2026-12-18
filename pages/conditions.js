@@ -6,6 +6,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useLang } from '../lib/i18n';
 import { useTranslated } from '../lib/autoTranslate';
+import { exceptionLines, getRules, ruleText } from '../lib/rules';
 import { getConditions, DEFAULT_CONDITIONS } from '../lib/conditions';
 
 const SECS = ['rental', 'sale', 'immo', 'owner'];
@@ -18,17 +19,20 @@ const SECTION_STYLE = {
 };
 
 export default function ConditionsPage() {
-  const { t, lang } = useLang();
+  const { t, lang, rules } = useLang();
   const [cond, setCond] = useState(DEFAULT_CONDITIONS);
 
   useEffect(() => { getConditions().then(setCond); }, []);
 
   // Source : arabe humain si présent, sinon français → traduit auto vers la langue courante
   const pickSrc = (item) => (lang === 'ar' ? (item.text_ar || item.text_fr) : (item.text_fr || item.text_ar)) || '';
+  // Exceptions par voiture : ajoutées à la suite des conditions de location
+  const rental = [...(cond.rental || []), ...exceptionLines(rules, 'fr').map((text_fr, i) => ({ text_fr, text_ar: exceptionLines(rules, 'ar')[i], exact: true }))];
+  const items4 = (s) => (s === 'rental' ? rental : cond[s] || []);
   const introSrc = (cond.intro && cond.intro[0]) ? pickSrc(cond.intro[0]) : t('cd.intro_d');
   const flat = [introSrc];
   const offsets = {};
-  SECS.forEach((s) => { offsets[s] = flat.length; (cond[s] || []).forEach((it) => flat.push(pickSrc(it))); });
+  SECS.forEach((s) => { offsets[s] = flat.length; items4(s).forEach((it) => flat.push(it.exact ? pickSrc(it) : ruleText(pickSrc(it), rules))); });
   const tr = useTranslated(flat);
   const intro = tr[0] ?? introSrc;
   const condText = (secKey, i) => tr[offsets[secKey] + i] ?? '';
@@ -76,7 +80,7 @@ export default function ConditionsPage() {
 
             {/* Sections (éditables depuis l'admin) */}
             {SECS.map(secKey => {
-              const items = cond[secKey] || [];
+              const items = items4(secKey);
               if (items.length === 0) return null;
               const st = SECTION_STYLE[secKey];
               return (
@@ -130,4 +134,8 @@ export default function ConditionsPage() {
       </div>
     </>
   );
+}
+
+export async function getStaticProps() {
+  return { props: { rules: await getRules() }, revalidate: 300 };
 }

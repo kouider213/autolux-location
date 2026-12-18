@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { Car, User, Check, MessageCircle, ChevronLeft, ChevronRight, AlertCircle, Phone, FileText, Loader2, Home, CalendarDays, Info, Search, RefreshCw } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { carsForAge, minAgeFor, passportFor, ruleText } from '../lib/rules';
 import { supabase } from '../lib/supabase';
 import { useLang } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
@@ -140,7 +141,7 @@ function buildWhatsAppUrl(form, car, days, total, bookingId, lang = 'fr', wa = W
 }
 
 export default function ReservationPage({ cars: initialCars }) {
-  const { lang, t } = useLang();
+  const { lang, t, rules } = useLang();
   const settings = useSettings();
   const wa = waNumber(settings);
   const router = useRouter();
@@ -303,19 +304,22 @@ export default function ReservationPage({ cars: initialCars }) {
   // Validation step 2
   const [err2, setErr2] = useState('');
   const ageNum = Number(form.age);
-  const ageTooYoung = form.age && ageNum < 35;
+  const minAge = minAgeFor(rules, form.carId);
+  const ageTooYoung = form.age && ageNum < minAge;
+  // Trop jeune pour cette voiture mais pas pour d'autres → on les propose (sans promettre leurs dates)
+  const otherCars = ageTooYoung ? carsForAge(rules, ageNum).filter(c => c.id !== form.carId && cars.some(x => x.id === c.id)) : [];
 
   const validateStep2 = () => {
     const E = lang === 'en'
-      ? { name: 'Enter your full name.', phone: 'Enter your phone number.', age: 'Enter your date of birth.', ageInv: 'Invalid age.', ageMin: 'Minimum age 35 required (insurance requirement).' }
+      ? { name: 'Enter your full name.', phone: 'Enter your phone number.', age: 'Enter your date of birth.', ageInv: 'Invalid age.', ageMin: `Minimum age ${minAge} required for this car (insurance requirement).` }
       : ar
-      ? { name: 'أدخل اسمك الكامل.', phone: 'أدخل رقم هاتفك.', age: 'أدخل تاريخ ميلادك.', ageInv: 'عمر غير صحيح.', ageMin: 'السن الأدنى المطلوب 35 سنة (شرط التأمين).' }
-      : { name: 'Entrez votre nom complet.', phone: 'Entrez votre numéro de téléphone.', age: 'Entrez votre date de naissance.', ageInv: 'Âge invalide.', ageMin: 'Âge minimum 35 ans requis (exigence assurance).' };
+      ? { name: 'أدخل اسمك الكامل.', phone: 'أدخل رقم هاتفك.', age: 'أدخل تاريخ ميلادك.', ageInv: 'عمر غير صحيح.', ageMin: `السن الأدنى المطلوب لهذه السيارة ${minAge} سنة (شرط التأمين).` }
+      : { name: 'Entrez votre nom complet.', phone: 'Entrez votre numéro de téléphone.', age: 'Entrez votre date de naissance.', ageInv: 'Âge invalide.', ageMin: `Âge minimum ${minAge} ans requis pour cette voiture (exigence assurance).` };
     if (!form.name.trim()) { setErr2(E.name); return false; }
     if (!form.phone.trim()){ setErr2(E.phone); return false; }
     if (!form.age)         { setErr2(E.age); return false; }
     if (isNaN(ageNum) || ageNum <= 0) { setErr2(E.ageInv); return false; }
-    if (ageNum < 35)       { setErr2(E.ageMin); return false; }
+    if (ageNum < minAge)   { setErr2(E.ageMin); return false; }
     if (!idPhoto) {
       setErr2(L3(lang, 'Ajoutez la photo de votre passeport ou carte d\'identité (la date de naissance doit être lisible).', 'Add a photo of your passport or ID card (the date of birth must be readable).', 'أضف صورة جواز السفر أو بطاقة التعريف (يجب أن يكون تاريخ الميلاد واضحاً).'));
       return false;
@@ -333,7 +337,7 @@ export default function ReservationPage({ cars: initialCars }) {
   // 21/11 panier abandonné : nom + téléphone remplis à l'étape 2 → demande gardée (Dzaryx propose une relance à Kouider)
   useEffect(() => {
     if (step !== 2 || done || form.name.trim().length < 2 || form.phone.replace(/\D/g, '').length < 8) return;
-    if (form.age && Number(form.age) < 35) return;
+    if (form.age && Number(form.age) < minAge) return;
     const t = setTimeout(() => {
       fetch('/api/cart-draft', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.name, phone: form.phone, age: form.age, car_id: form.carId, car: selectedCar?.name || '',
@@ -830,8 +834,10 @@ export default function ReservationPage({ cars: initialCars }) {
                       <div className="flex items-start gap-3 bg-red-500/[0.07] border border-red-500/20 rounded-xl p-4">
                         <AlertCircle size={15} className="text-red-400 flex-shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-red-400 font-semibold text-sm mb-1.5">{t('res.agemin')}</p>
-                          <p className="text-red-400/70 text-xs leading-relaxed">{t('res.age_expl')}</p>
+                          <p className="text-red-400 font-semibold text-sm mb-1.5">{ruleText(L('Âge minimum requis : 35 ans', 'Minimum age required: 35', 'السن الأدنى المطلوب: 35 سنة'), rules, form.carId)}</p>
+                          <p className="text-red-400/70 text-xs leading-relaxed">{otherCars.length
+                            ? L(`Pour cette voiture, c'est ${minAge} ans. À votre âge, vous pouvez demander : ${otherCars.map(c => c.name).join(', ')}.`, `This car requires age ${minAge}. At your age you can request: ${otherCars.map(c => c.name).join(', ')}.`, `هذه السيارة تتطلب ${minAge} سنة. في عمرك يمكنك طلب: ${otherCars.map(c => c.name).join('، ')}.`)
+                            : t('res.age_expl')}</p>
                           <p className="text-red-400/45 text-xs mt-2">{t('res.agemin_d')}</p>
                         </div>
                       </div>
@@ -859,10 +865,13 @@ export default function ReservationPage({ cars: initialCars }) {
                     <div className="rounded-2xl border border-gold-500/25 bg-gold-500/[0.04] p-4">
                       <label className="label-dark">{L('Photo du passeport ou de la carte d\'identité *', 'Photo of your passport or ID card *', 'صورة جواز السفر أو بطاقة التعريف *')}</label>
                       <p className="text-white/45 text-xs leading-relaxed mb-3">
-                        {L('La page avec votre photo et votre date de naissance, bien lisible. Elle sert uniquement à vérifier l\'âge minimum de 35 ans (assurance) et reste privée.',
-                           'The page with your photo and date of birth, clearly readable. It is only used to check the 35-year minimum age (insurance) and stays private.',
-                           'الصفحة التي فيها صورتك وتاريخ ميلادك، واضحة. تُستعمل فقط للتحقق من السن الأدنى 35 سنة (التأمين) وتبقى سرية.')}
+                        {L(`La page avec votre photo et votre date de naissance, bien lisible. Elle sert uniquement à vérifier l'âge minimum (${minAge} ans, assurance) et reste privée.`,
+                           `The page with your photo and date of birth, clearly readable. It is only used to check the minimum age (${minAge}, insurance) and stays private.`,
+                           `الصفحة التي فيها صورتك وتاريخ ميلادك، واضحة. تُستعمل فقط للتحقق من السن الأدنى ${minAge} سنة (التأمين) وتبقى سرية.`)}
                       </p>
+                      <p className="text-white/45 text-xs leading-relaxed mb-3">{passportFor(rules, form.carId)
+                        ? L('Pour cette voiture, votre passeport est conservé pendant la location et rendu au retour.', 'For this car, your passport is kept during the rental and returned at the end.', 'لهذه السيارة، يُحفظ جواز سفرك خلال الكراء ويُرجع عند الإرجاع.')
+                        : L('Votre passeport est vérifié à la remise puis rendu tout de suite.', 'Your passport is checked at handover and returned right away.', 'يُتحقق من جواز سفرك عند التسليم ويُرجع مباشرة.')}</p>
                       <label className="flex items-center gap-3 cursor-pointer">
                         {idPhoto
                           ? <img src={idPhoto} alt="" className="w-20 h-14 object-cover rounded-lg border border-white/15" />
