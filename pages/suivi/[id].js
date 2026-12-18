@@ -5,7 +5,6 @@ import { useRouter } from 'next/router';
 import { Car, Calendar, Check, Clock, X, MessageCircle, Home, Phone, FileSignature, Camera, Wallet, ShieldCheck, AlertTriangle, Download, PenLine } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import { supabase } from '../../lib/supabase';
 import { useSettings, waNumber } from '../../lib/settings';
 import { useLang } from '../../lib/i18n';
 import { rentalDays } from '../../lib/date';
@@ -53,22 +52,15 @@ export default function SuiviPage() {
   }, [id]);
 
   useEffect(() => {
-    if (!id || !supabase) return;
-    supabase.from('bookings')
-      .select('*, cars(name, image_url, category, seats, fuel)')
-      .eq('id', id).single()
-      .then(({ data, error }) => {
-        if (error || !data) { setNotFound(true); }
-        else setBooking(data);
-        setLoading(false);
-      });
-
-    // Live update
-    const sub = supabase.channel(`suivi-${id}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${id}` },
-        (payload) => setBooking(prev => ({ ...prev, ...payload.new }))
-      ).subscribe();
-    return () => supabase.removeChannel(sub);
+    if (!id) return;
+    let on = true;
+    const load = () => fetch(`/api/suivi?id=${encodeURIComponent(id)}`).then(async r => {
+      if (!on) return;
+      if (r.ok) { setBooking(await r.json()); setLoading(false); } else if (r.status === 404) { setNotFound(true); setLoading(false); }
+    }).catch(() => {});   // réseau coupé : on réessaie au prochain passage
+    load();
+    const t = setInterval(() => { if (!document.hidden) load(); }, 30000);   // le statut se met à jour tout seul
+    return () => { on = false; clearInterval(t); };
   }, [id]);
 
   if (loading) return (

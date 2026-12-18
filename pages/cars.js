@@ -5,6 +5,7 @@ import { Car, Fuel, Users, Search, ArrowRight, X, Heart } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
+import { PUBLIC_CAR } from '../lib/publicCar';
 import { useLang, localizeValue } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
@@ -29,24 +30,13 @@ export default function CarsPage({ cars: initialCars }) {
   // pattern que la home. Garde le SSR/ISR pour le SEO + 1er rendu.
   useEffect(() => {
     if (!supabase) return;
-    supabase.from('cars').select('*').order('resale_price').then(({ data }) => {
+    supabase.from('cars').select(PUBLIC_CAR).order('resale_price').then(({ data }) => {
       if (data && data.length > 0) setCars(data);
     });
   }, []);
 
   useEffect(() => {
-    if (!supabase) return;
-    const today = new Date().toISOString().split('T')[0];
-    supabase.from('bookings')
-      .select('car_id, start_date, end_date, status')
-      .in('status', ['ACCEPTED', 'CONFIRMED', 'ACTIVE'])
-      .lte('start_date', today)
-      .gte('end_date', today)
-      .then(({ data }) => {
-        const map = {};
-        (data || []).forEach(b => { map[b.car_id] = b.end_date; });
-        setBookedCarIds(map);
-      });
+    fetch('/api/busy').then(r => (r.ok ? r.json() : {})).then(setBookedCarIds).catch(() => {});
   }, []);
 
   const filtered = cars.filter(car => {
@@ -303,7 +293,7 @@ function CarCard({ car, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
 export async function getStaticProps() {
   try {
     if (!supabase) return { props: { cars: [] }, revalidate: 30 };
-    const { data } = await supabase.from('cars').select('*').order('resale_price');
+    const { data } = await supabase.from('cars').select(PUBLIC_CAR).order('resale_price');
     return { props: { cars: data || [] }, revalidate: 30 };
   } catch {
     return { props: { cars: [] }, revalidate: 30 };

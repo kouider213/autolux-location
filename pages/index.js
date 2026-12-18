@@ -64,6 +64,7 @@ function SocialIcons() {
   );
 }
 import { supabase } from '../lib/supabase';
+import { PUBLIC_CAR } from '../lib/publicCar';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
 
@@ -380,7 +381,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   // Client refresh: bypass ISR cache, get fresh Supabase data on mount
   useEffect(() => {
     if (!supabase) return;
-    supabase.from('cars').select('*').order('resale_price').then(({ data }) => {
+    supabase.from('cars').select(PUBLIC_CAR).order('resale_price').then(({ data }) => {
       if (data && data.length > 0) setCars(data);
     }).catch(() => {});
     supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(6).then(({ data }) => {
@@ -994,7 +995,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
 export async function getStaticProps() {
   try {
-    const { data: cars }    = await supabase.from('cars').select('*').order('resale_price');
+    const { data: cars }    = await supabase.from('cars').select(PUBLIC_CAR).order('resale_price');
     const { data: reviews } = await supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(6);
     // Stats avis réelles (toutes les notes approuvées) pour le schema AggregateRating
     let reviewStats = { count: 0, avg: 5 };

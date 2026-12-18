@@ -6,7 +6,6 @@ import toast from 'react-hot-toast';
 import { Star, Check, Loader2, Home, ShieldCheck } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import { supabase } from '../../lib/supabase';
 import { useLang } from '../../lib/i18n';
 import { GOOGLE_REVIEW_URL } from '../../lib/google';
 
@@ -24,9 +23,8 @@ export default function AvisBooking() {
   const [done, setDone]         = useState(false);
 
   useEffect(() => {
-    if (!id || !supabase) return;
-    supabase.from('bookings').select('client_name, cars(name)').eq('id', id).maybeSingle()
-      .then(({ data }) => setBooking(data));
+    if (!id) return;
+    fetch(`/api/suivi?id=${encodeURIComponent(id)}`).then(r => (r.ok ? r.json() : null)).then(setBooking).catch(() => {});
   }, [id]);
 
   const submit = async () => {

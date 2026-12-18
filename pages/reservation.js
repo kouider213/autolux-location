@@ -8,6 +8,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { carsForAge, minAgeFor, passportFor, ruleText } from '../lib/rules';
 import { supabase } from '../lib/supabase';
+import { PUBLIC_CAR } from '../lib/publicCar';
 import { useLang } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { trackEvent } from '../lib/tracker';
@@ -176,7 +177,7 @@ export default function ReservationPage({ cars: initialCars }) {
   // Refresh cars
   useEffect(() => {
     if (!supabase) return;
-    supabase.from('cars').select('*').eq('available', true).order('resale_price')
+    supabase.from('cars').select(PUBLIC_CAR).eq('available', true).order('resale_price')
       .then(({ data }) => { if (data?.length > 0) setCars(data); })
       .catch(() => {});
   }, []);
@@ -205,14 +206,12 @@ export default function ReservationPage({ cars: initialCars }) {
 
   // Fetch booked dates when car changes
   useEffect(() => {
-    if (!form.carId || !supabase) { setBookedRanges([]); return; }
+    if (!form.carId) { setBookedRanges([]); return; }
     setLoadingCal(true);
-    supabase.from('bookings')
-      .select('start_date, end_date')
-      .eq('car_id', form.carId)
-      .in('status', ['PENDING', 'CONFIRMED', 'ACTIVE', 'ACCEPTED'])
-      .then(({ data }) => { setBookedRanges(data || []); setLoadingCal(false); })
-      .catch(() => setLoadingCal(false));
+    let on = true;
+    fetch(`/api/busy?car=${encodeURIComponent(form.carId)}`).then(r => (r.ok ? r.json() : []))
+      .then(d => { if (on) { setBookedRanges(Array.isArray(d) ? d : []); setLoadingCal(false); } }).catch(() => { if (on) setLoadingCal(false); });
+    return () => { on = false; };
   }, [form.carId]);
 
   const set = field => e => setForm(f => ({ ...f, [field]: e.target.value }));
@@ -357,16 +356,10 @@ export default function ReservationPage({ cars: initialCars }) {
     if (costFr.items.some(i => i.amount)) extrasFr.push(`💶 Options : ${costFr.items.filter(i => i.amount !== 0).map(i => `${i.label} ${i.amount === null ? 'sur demande' : fmt(i.amount) + ' €'}`).join(' ; ')}`);
     const fullNotes = [...extrasFr, form.notes || null].filter(Boolean).join('\n') || null;
     // Re-vérifie juste avant l'envoi : quelqu'un a pu réserver ces dates entre-temps (anti double réservation)
-    if (supabase && form.carId) {
-      const { data: clash } = await supabase.from('bookings').select('id')
-        .eq('car_id', form.carId)
-        .in('status', ['PENDING', 'CONFIRMED', 'ACTIVE', 'ACCEPTED'])
-        .lte('start_date', form.endDate).gte('end_date', form.startDate)
-        .limit(1);
-      if (clash?.length) {
-        setErr2(L3(lang, 'Ce véhicule vient d\'être réservé sur ces dates. Revenez à l\'étape 1 et choisissez d\'autres dates.', 'This vehicle was just booked on these dates. Go back to step 1 and pick other dates.', 'تم حجز هذه السيارة للتو في هذه التواريخ. ارجع للخطوة 1 واختر تواريخ أخرى.'));
-        return;
-      }
+    const taken = () => setErr2(L3(lang, 'Ce véhicule vient d\'être réservé sur ces dates. Revenez à l\'étape 1 et choisissez d\'autres dates.', 'This vehicle was just booked on these dates. Go back to step 1 and pick other dates.', 'تم حجز هذه السيارة للتو في هذه التواريخ. ارجع للخطوة 1 واختر تواريخ أخرى.'));
+    if (form.carId) {
+      const ranges = await fetch(`/api/busy?car=${encodeURIComponent(form.carId)}`).then(r => (r.ok ? r.json() : [])).catch(() => []);
+      if (Array.isArray(ranges) && ranges.some(r => r.start_date <= form.endDate && r.end_date >= form.startDate)) { taken(); return; }
     }
     setLoading(true);
     let idPath = null;
@@ -384,27 +377,14 @@ export default function ReservationPage({ cars: initialCars }) {
     const notesWithProof = [proofLine, fullNotes].filter(Boolean).join('\n');
     let newBookingId = null;
     try {
-      if (supabase && selectedCar) {
-        const { data: inserted } = await supabase.from('bookings').insert([{
-          car_id:               form.carId,
-          client_name:          form.name,
-          client_phone:         form.phone,
-          client_age:           ageNum,
-          client_email:         form.email    || null,
-          client_passport:      form.passport || null,
-          client_lang:          lang          || 'fr',
-          start_date:           form.startDate,
-          end_date:             form.endDate,
-          final_price:          total,
-          status:               'PENDING',
-          notes:                notesWithProof,
-          client_price_per_day: selectedCar.resale_price || null,
-          owner_price_per_day:  selectedCar.base_price   || null,
-          rented_by:            'Kouider',
-          payment_status:       'UNPAID',
-          paid_amount:          0,
-        }]).select('id').single();
-        newBookingId = inserted?.id || null;
+      if (selectedCar) {
+        const r = await fetch('/api/reserve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+          car_id: form.carId, client_name: form.name, client_phone: form.phone, client_age: ageNum, client_email: form.email || null, client_passport: form.passport || null,
+          client_lang: lang || 'fr', start_date: form.startDate, end_date: form.endDate, final_price: total, notes: notesWithProof }) }).catch(() => null);
+        const j = r ? await r.json().catch(() => ({})) : {};
+        if (r?.status === 409) { setLoading(false); taken(); return; }
+        // Autre souci : la demande part quand même par email + Telegram juste en dessous, rien n'est perdu
+        newBookingId = j.id || null;
         setBookingId(newBookingId);
       }
       // Conversion tracking (GA4 + Meta Pixel) — non-bloquant
@@ -1071,7 +1051,7 @@ export default function ReservationPage({ cars: initialCars }) {
 export async function getStaticProps() {
   try {
     if (!supabase) return { props: { cars: [] }, revalidate: 60 };
-    const { data } = await supabase.from('cars').select('*').eq('available', true).order('resale_price');
+    const { data } = await supabase.from('cars').select(PUBLIC_CAR).eq('available', true).order('resale_price');
     return { props: { cars: data || [] }, revalidate: 60 };
   } catch {
     return { props: { cars: [] }, revalidate: 60 };

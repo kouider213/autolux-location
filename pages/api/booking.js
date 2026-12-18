@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Méthode non autorisée' });
   }
-  const { carId, userId, userRole, clientName, clientPhone, clientEmail,
+  const { carId, userId, clientName, clientPhone, clientEmail,
           clientAge, clientPassport, notes, startDate, endDate } = req.body;
 
   const admin = supabaseAdmin();
@@ -44,12 +44,7 @@ export default async function handler(req, res) {
 
   const nbDays = rentalDays(String(startDate).slice(0, 10), String(endDate).slice(0, 10));
 
-  let finalPrice, profit;
-  if (userRole === 'kouider') {
-    finalPrice = car.resale_price; profit = car.resale_price - car.base_price;
-  } else {
-    finalPrice = car.base_price; profit = 0;
-  }
+  const finalPrice = car.resale_price, profit = car.resale_price - car.base_price;
 
   const { data: booking, error: bookErr } = await admin.from('bookings').insert([{
     car_id: carId, user_id: userId || null, client_name: clientName,
@@ -102,7 +97,7 @@ export default async function handler(req, res) {
     });
   } catch (e) { console.error('Dzaryx notify error (non-bloquant):', e.message); }
 
-  return res.status(200).json({ success: true, booking });
+  return res.status(200).json({ success: true, booking: { id: booking.id, status: booking.status, final_price: booking.final_price } });
 }
 
 async function sendSMSNotification(booking, car) {

@@ -1,3 +1,4 @@
+import { PUBLIC_CAR } from '../../lib/publicCar';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -306,7 +307,7 @@ export async function getServerSideProps({ params, resolvedUrl }) {
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     );
-    const { data: car } = await supabaseClient.from('cars').select('*').eq('id', carIdFromParam(params.id)).single();
+    const { data: car } = await supabaseClient.from('cars').select(PUBLIC_CAR).eq('id', carIdFromParam(params.id)).single();
     // Ancienne adresse /cars/<id> (ou nom changé) → adresse lisible, en gardant ?lang= etc.
     const want = car ? carHref(car) : null;
     if (want && `/cars/${params.id}` !== want) {

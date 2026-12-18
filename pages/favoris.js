@@ -5,6 +5,7 @@ import { Heart, ArrowRight, Car, Building2, Tag, Package } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
+import { PUBLIC_CAR } from '../lib/publicCar';
 import { useLang, localizeValue } from '../lib/i18n';
 import { useFavorites } from '../lib/favorites';
 import { carHref } from '../lib/carUrl';
@@ -28,7 +29,7 @@ export default function FavorisPage() {
       setLoading(true);
       const out = { car: [], immo: [], vente: [], pack: [] };
       const q = [];
-      if (groups.car?.length)   q.push(supabase.from('cars').select('*').in('id', groups.car).then(r => { out.car = r.data || []; }));
+      if (groups.car?.length)   q.push(supabase.from('cars').select(PUBLIC_CAR).in('id', groups.car).then(r => { out.car = r.data || []; }));
       if (groups.immo?.length)  q.push(supabase.from('properties').select('*, property_photos(url, position)').in('id', groups.immo).then(r => { out.immo = r.data || []; }));
       if (groups.vente?.length) q.push(supabase.from('vehicles_for_sale').select('*, vehicle_sale_photos(url, position)').in('id', groups.vente).then(r => { out.vente = r.data || []; }));
       if (groups.pack?.length)  q.push(supabase.from('packs').select('*, pack_photos(url, position)').in('id', groups.pack).then(r => { out.pack = r.data || []; }));
