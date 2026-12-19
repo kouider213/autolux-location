@@ -71,7 +71,7 @@ export default function Navbar({ scrollContainerRef }) {
     <div className={`flex items-center gap-0.5 bg-white/[0.05] rounded-xl p-0.5 ${className}`} aria-label="Langue">
       {menuLangs(rules, lang).map(([code, lbl]) => (
         <button key={code} onClick={() => setLang(code)}
-          className={`${menuLangs(rules, lang).length > 3 ? 'px-1.5 sm:px-2.5' : 'px-2.5'} py-2.5 sm:py-1.5 rounded-lg text-xs font-bold transition-all ${
+          className={`${menuLangs(rules, lang).length > 3 ? 'px-1.5 sm:px-2.5' : 'px-2 min-[400px]:px-2.5'} py-2.5 sm:py-1.5 rounded-lg text-xs font-bold transition-all ${
             lang === code ? 'bg-gold-500 text-noir-950' : 'text-white/60 hover:text-gold-400'
           }`}
           aria-pressed={lang === code}>
@@ -94,8 +94,8 @@ export default function Navbar({ scrollContainerRef }) {
         boxShadow: scrolled ? '0 4px 24px rgba(0,0,0,0.7)' : 'none',
       }}
       className={`fixed left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'pb-3' : 'pb-5'}`}>
-      <div className="max-w-7xl mx-auto px-5 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
+      <div className="max-w-7xl mx-auto px-4 min-[400px]:px-5 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2 min-[400px]:gap-3 group flex-shrink-0">
           <div className="relative w-10 h-10 flex-shrink-0">
             <div className="absolute inset-0 bg-gold-500/20 rounded-lg blur-md group-hover:opacity-60 transition-opacity" />
             <img
@@ -172,9 +172,9 @@ export default function Navbar({ scrollContainerRef }) {
 
         <div className="xl:hidden flex items-center gap-2">
           <span className="hidden md:block"><Link href="/reservation" className="btn-gold text-sm py-2 px-4 font-body"><CalendarCheck size={14} />{t('nav.book')}</Link></span>
-          <LangToggle className="!py-1.5 !px-2.5 text-xs" />
+          <LangToggle className="!p-1 min-[400px]:!py-1.5 min-[400px]:!px-2.5 text-xs" />
           <button onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? 'Fermer le menu' : 'Menu'} aria-expanded={menuOpen}
-            className="w-10 h-10 flex items-center justify-center rounded-xl text-white/60 hover:text-white hover:bg-white/[0.06] transition-all">
+            className="w-10 h-10 -me-2 flex items-center justify-center rounded-xl text-white/60 hover:text-white hover:bg-white/[0.06] transition-all">
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
