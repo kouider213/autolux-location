@@ -181,7 +181,7 @@ export default function CommandeVehiculePage() {
     </div>
   );
 
-  const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors";
+  const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-4 py-3 text-white text-base sm:text-sm placeholder-white/25 outline-none transition-colors";
 
   return (
     <>

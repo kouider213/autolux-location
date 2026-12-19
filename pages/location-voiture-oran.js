@@ -5,7 +5,7 @@ export default function LocationVoitureOran({ cars = [], fromPrice = '', toPrice
   return (
     <SeoLanding
       slug="location-voiture-oran"
-      metaTitle={`Location voiture Oran sans caution${fromPrice ? ` — dès ${fromPrice}/jour` : ''} | FK Location · Fik Conciergerie`}
+      metaTitle={`Location voiture Oran sans caution${fromPrice ? ` — dès ${fromPrice}/jour` : ''} | Fik Conciergerie`}
       metaDesc={`Louez une voiture à Oran sans caution${fromPrice ? `, à partir de ${fromPrice} par jour` : ''} : citadines, SUV, 9 places et premium. Kilométrage illimité, livraison à l'aéroport, réservation en ligne ou par WhatsApp 7j/7.`}
       breadcrumbName="Location voiture Oran"
       serviceType="Service"

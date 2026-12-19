@@ -435,7 +435,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     <>
       <Head>
         {!settings.hero_media_url && <link rel="preload" as="image" type="image/webp" imageSrcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" imageSizes="100vw" fetchPriority="high" />}
-        <title>{P('Fik Conciergerie (FK Location) Oran — Location voiture sans caution, Immobilier, Import')}</title>
+        <title>{P('Location voiture Oran sans caution | Fik Conciergerie (FK Location)')}</title>
         <meta name="description" content={P("Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Tout Oran sous une clé. Sans caution, 7j/7, FR/AR/EN.")} />
         {reviewStats?.count > 0 && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({

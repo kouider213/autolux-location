@@ -75,7 +75,7 @@ export default function MesReservations() {
                 placeholder={L('N° (résa, IMP, VTE, IMM), email ou tél…', 'رقم، بريد أو هاتف…', 'Number, email or phone…')}
                 dir={ar ? 'rtl' : 'ltr'}
                 style={ar ? { paddingRight: '2.85rem' } : { paddingLeft: '2.85rem' }}
-                className={`input-dark w-full ${ar ? 'text-right' : ''} py-3 text-sm truncate`} />
+                className={`input-dark w-full ${ar ? 'text-right' : ''} py-3 text-base sm:text-sm truncate`} />
             </div>
             <button onClick={search} disabled={loading} aria-label={L('Rechercher', 'بحث', 'Search')}
               className="btn-gold px-5 shrink-0 flex items-center justify-center min-w-[52px]">

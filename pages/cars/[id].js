@@ -129,7 +129,7 @@ export default function CarDetail({ car, photos: initialPhotos }) {
               </p>
             </div>
             <div className="flex gap-2 flex-1 justify-end">
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
                 className="w-11 h-11 flex items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] hover:bg-white/10 text-white/50 hover:text-white transition-all flex-shrink-0">
                 <MessageCircle size={18} />
               </a>

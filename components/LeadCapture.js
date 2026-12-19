@@ -31,7 +31,7 @@ export default function LeadCapture({ category, criteria, budget_max, currency =
     setSending(false); setDone(true);
   };
 
-  const inputCls = "w-full bg-white/[0.05] border border-white/[0.1] focus:border-gold-500/50 rounded-xl px-4 py-3 text-white text-sm placeholder-white/30 outline-none transition-colors";
+  const inputCls = "w-full bg-white/[0.05] border border-white/[0.1] focus:border-gold-500/50 rounded-xl px-4 py-3 text-white text-base sm:text-sm placeholder-white/30 outline-none transition-colors";
 
   return (
     <>

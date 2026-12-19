@@ -5,6 +5,10 @@ const nextConfig = {
     domains: ['res.cloudinary.com', 'images.unsplash.com'],
     unoptimized: true,
   },
+  // Photos en taille d'écran : pages/api/photo.js
+  async rewrites() {
+    return [{ source: '/photo/:w(\\d+)/:path*', destination: '/api/photo?w=:w' }];
+  },
   // PWA headers
   async headers() {
     return [

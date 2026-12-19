@@ -71,7 +71,7 @@ export default function Navbar({ scrollContainerRef }) {
     <div className={`flex items-center gap-0.5 bg-white/[0.05] rounded-xl p-0.5 ${className}`} aria-label="Langue">
       {menuLangs(rules, lang).map(([code, lbl]) => (
         <button key={code} onClick={() => setLang(code)}
-          className={`${menuLangs(rules, lang).length > 3 ? 'px-1.5 sm:px-2.5' : 'px-2.5'} py-1.5 rounded-lg text-xs font-bold transition-all ${
+          className={`${menuLangs(rules, lang).length > 3 ? 'px-1.5 sm:px-2.5' : 'px-2.5'} py-2.5 sm:py-1.5 rounded-lg text-xs font-bold transition-all ${
             lang === code ? 'bg-gold-500 text-noir-950' : 'text-white/60 hover:text-gold-400'
           }`}
           aria-pressed={lang === code}>
