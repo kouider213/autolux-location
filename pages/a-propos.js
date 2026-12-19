@@ -16,7 +16,7 @@ import { getLegal } from '../lib/legal';
 export default function AProposPage() {
   const s = useSettings();
   const wa = waNumber(s);
-  const { lang } = useLang();
+  const { lang, P } = useLang();
   const [ov, setOv] = useState(null);
   useEffect(() => { getLegal('a-propos').then(setOv); }, []);
 
@@ -27,7 +27,7 @@ export default function AProposPage() {
     return <LegalPage title={oTitle}><LegalBody bodyFr={ov.body_fr} bodyLang={ov['body_' + lang]} /></LegalPage>;
   }
 
-  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
+  const L = (fr, ar, en) => P(lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const rtl = lang === 'ar';
   const emails = siteEmails(s);
   const address = s.address || DEFAULT_SETTINGS.address;
@@ -149,7 +149,7 @@ export default function AProposPage() {
               </a>
               {phoneInfo(s) && (
                 <a href={`tel:${phoneInfo(s).tel}`} className="glass rounded-2xl p-4 flex items-center gap-3 hover:border-gold-500/40 transition-colors">
-                  <Phone size={18} className="text-gold-400 flex-shrink-0" /><span className="text-sm text-white/80" dir="ltr">{phoneInfo(s).display} 🇩🇿</span>
+                  <Phone size={18} className="text-gold-400 flex-shrink-0" /><span className="text-sm text-white/80" dir="ltr">{phoneInfo(s).display}{phoneInfo(s).tel.startsWith('+213') ? ' 🇩🇿' : ''}</span>
                 </a>
               )}
               {emails.map((e) => (

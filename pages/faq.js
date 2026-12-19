@@ -10,7 +10,7 @@ import { useSettings, waNumber } from '../lib/settings';
 import { getFaq, DEFAULT_FAQ } from '../lib/faq';
 
 export default function FaqPage() {
-  const { t, lang } = useLang();
+  const { t, lang, P } = useLang();
   const WHATSAPP = waNumber(useSettings());
   const [faq, setFaq] = useState(DEFAULT_FAQ);
   const [open, setOpen] = useState(0);
@@ -19,7 +19,7 @@ export default function FaqPage() {
 
   // Sources : arabe humain si présent (pour 'ar'), sinon français → traduit auto vers la langue courante
   const srcQ = faq.map((it) => (lang === 'ar' ? (it.question_ar || it.question_fr) : (it.question_fr || it.question_ar)) || '');
-  const srcA = faq.map((it) => (lang === 'ar' ? (it.answer_ar || it.answer_fr) : (it.answer_fr || it.answer_ar)) || '');
+  const srcA = faq.map((it) => P((lang === 'ar' ? (it.answer_ar || it.answer_fr) : (it.answer_fr || it.answer_ar)) || ''));
   const trQ = useTranslated(srcQ);
   const trA = useTranslated(srcA);
   const q = (_item, i) => trQ[i] ?? srcQ[i] ?? '';
@@ -37,7 +37,7 @@ export default function FaqPage() {
             mainEntity: faq.map((it) => ({
               '@type': 'Question',
               name: it.question_fr || it.question_ar || '',
-              acceptedAnswer: { '@type': 'Answer', text: (it.answer_fr || it.answer_ar || '').replace(/<[^>]+>/g, '') },
+              acceptedAnswer: { '@type': 'Answer', text: P((it.answer_fr || it.answer_ar || '').replace(/<[^>]+>/g, '')) },
             })).filter((x) => x.name && x.acceptedAnswer.text),
           }) }} />
         )}

@@ -7,8 +7,8 @@ import dynamic from 'next/dynamic';
 import { Car, User, Check, MessageCircle, ChevronLeft, ChevronRight, AlertCircle, Phone, FileText, Loader2, Home, CalendarDays, Info, Search, RefreshCw } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { carsForAge, getRules, minAgeFor, passportFor, ruleText } from '../lib/rules';
-import { agencyFor, citiesOf, cityIdOf, cityName, visibleCars } from '../lib/agencies';
+import { carsForAge, condFor, condIsOrigin, condLines, condOf, getRules, minAgeFor, passportFor, ruleText } from '../lib/rules';
+import { agencyFor, citiesOf, daysTxt, cityIdOf, cityName, visibleCars } from '../lib/agencies';
 import CityChips from '../components/CityChips';
 import { supabase } from '../lib/supabase';
 import { PUBLIC_CAR } from '../lib/publicCar';
@@ -25,7 +25,7 @@ const DatePicker = dynamic(() => import('react-datepicker'), { ssr: false });
 
 const WHATSAPP_FALLBACK = '32466311469';
 
-const L3 = (lang, frT, enT, arT) => (lang === 'ar' ? arT : lang === 'en' ? enT : es(lang, frT));
+const L3 = (lang, frT, enT, arT, esT) => (esT && lang === 'es' ? esT : lang === 'ar' ? arT : lang === 'en' ? enT : es(lang, frT));
 // 22/11 : âge prouvé → date de naissance (âge calculé) + photo de la pièce d'identité
 const ageFrom = (birth) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth || '')) return '';
@@ -33,7 +33,6 @@ const ageFrom = (birth) => {
   let a = n.getFullYear() - y; if (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d)) a--;
   return a > 0 && a < 110 ? String(a) : '';
 };
-const MIN_DAYS = 4;   // 22/11 Kouider : 1-3 jours = pas rentable (aucune n'a abouti en 2026) → minimum 4 jours
 const birthFr = (birth) => birth ? `${birth.slice(8, 10)}/${birth.slice(5, 7)}/${birth.slice(0, 4)}` : '';
 /** Photo → JPEG ≤ 1600 px (envoi rapide, < 1 Mo) */
 const shrinkImage = (file) => new Promise((resolve, reject) => {
@@ -244,6 +243,10 @@ export default function ReservationPage({ cars: initialCars }) {
     return rentalDays(form.startDate, form.endDate);
   })();
   const carTotal = selectedCar && days > 0 ? selectedCar.resale_price * days : 0;
+  // 22/11 Kouider : 1-3 jours = pas rentable → 4 jours minimum ; 19/12 : réglable (conditions générales, pays, ville)
+  const cond = form.carId ? condFor(rules, form.carId) : condOf(rules, agency), MIN_DAYS = cond.min_days;
+  const dTxt = (n, l) => daysTxt(n, l);
+  form.airportFee = cond.airport_fee;   // lu par lib/extras
   const extras = getExtras(settings);
   const cost = extrasCost(form, extras, days, lang);
   const total = carTotal > 0 ? carTotal + cost.sum : 0;
@@ -306,7 +309,7 @@ export default function ReservationPage({ cars: initialCars }) {
     if (!form.startDate){ setErr1(E.sd); return false; }
     if (!form.endDate)  { setErr1(E.ed); return false; }
     if (days <= 0)      { setErr1(E.neg); return false; }
-    if (days < MIN_DAYS) { setErr1(L3(lang, `Durée minimum de location : ${MIN_DAYS} jours. Choisissez une date de retour plus tard.`, `Minimum rental: ${MIN_DAYS} days. Please choose a later return date.`, `أقل مدة للكراء: ${MIN_DAYS} أيام. اختر تاريخ عودة لاحقاً.`)); return false; }
+    if (days < MIN_DAYS) { setErr1(L3(lang, `Durée minimum de location : ${dTxt(MIN_DAYS, 'fr')}. Choisissez une date de retour plus tard.`, `Minimum rental: ${dTxt(MIN_DAYS, 'en')}. Please choose a later return date.`, `أقل مدة للكراء: ${dTxt(MIN_DAYS, 'ar')}. اختر تاريخ عودة لاحقاً.`, `Duración mínima del alquiler: ${dTxt(MIN_DAYS, 'es')}. Elija una fecha de devolución posterior.`)); return false; }
     if (rangeHasConflict()) { setErr1(E.conf); return false; }
     setErr1(''); return true;
   };
@@ -395,6 +398,14 @@ export default function ReservationPage({ cars: initialCars }) {
           client_lang: lang === 'es' ? 'en' : lang || 'fr', start_date: form.startDate, end_date: form.endDate, final_price: total, notes: notesWithProof }) }).catch(() => null);
         const j = r ? await r.json().catch(() => ({})) : {};
         if (r?.status === 409) { setLoading(false); taken(); return; }
+        // Conditions changées pendant que la page était ouverte : on l'explique au lieu d'envoyer une demande impossible
+        if (r?.status === 400 && (j.error === 'duree' || j.error === 'age')) {
+          setLoading(false);
+          setErr2(j.error === 'duree'
+            ? L3(lang, `Durée minimum de location : ${dTxt(j.min, 'fr')}. Choisissez une date de retour plus tard.`, `Minimum rental: ${dTxt(j.min, 'en')}. Please choose a later return date.`, `أقل مدة للكراء: ${dTxt(j.min, 'ar')}. اختر تاريخ عودة لاحقاً.`, `Duración mínima del alquiler: ${dTxt(j.min, 'es')}. Elija una fecha de devolución posterior.`)
+            : L3(lang, `Âge minimum pour cette voiture : ${j.min} ans.`, `Minimum age for this car: ${j.min}.`, `الحد الأدنى للسن لهذه السيارة: ${j.min} سنة.`, `Edad mínima para este coche: ${j.min} años.`));
+          return;
+        }
         // Autre souci : la demande part quand même par email + Telegram juste en dessous, rien n'est perdu
         newBookingId = j.id || null;
         setBookingId(newBookingId);
@@ -556,14 +567,14 @@ export default function ReservationPage({ cars: initialCars }) {
     <>
       <Head>
         <title>{lang === 'ar' ? 'حجز سيارة في وهران — فيك كونسيرجري' : lang === 'en' ? 'Book a Car in Oran — Fik Conciergerie' : es(lang, 'Réserver une voiture à Oran — Fik Conciergerie')}</title>
-        <meta name="description" content={lang === 'ar'
+        <meta name="description" content={ruleText(lang === 'ar'
           ? 'احجز سيارتك في وهران بدون كفالة. اختر السيارة والتواريخ، التسليم والإرجاع في مطار وهران أو الوكالة. 7/7.'
           : lang === 'en'
           ? 'Book your car in Oran without a deposit. Pick your vehicle and dates — handover and return at Oran airport or our agency. 7/7, fast WhatsApp reply.'
-          : es(lang, 'Réservez votre voiture à Oran sans caution. Choisissez le véhicule et les dates, remise et retour à l\'aéroport d\'Oran ou à l\'agence. 7j/7, réponse rapide sur WhatsApp.')} />
+          : es(lang, 'Réservez votre voiture à Oran sans caution. Choisissez le véhicule et les dates, remise et retour à l\'aéroport d\'Oran ou à l\'agence. 7j/7, réponse rapide sur WhatsApp.'), rules, null, agency)} />
         <link rel="canonical" href="https://fikconciergerie.com/reservation" />
         <meta property="og:title" content="Réserver une voiture à Oran — Fik Conciergerie" />
-        <meta property="og:description" content="Réservation simple, sans caution. Véhicule + dates, on s'occupe du reste." />
+        <meta property="og:description" content={ruleText("Réservation simple, sans caution. Véhicule + dates, on s'occupe du reste.", rules, null, agency)} />
         <meta property="og:url" content="https://fikconciergerie.com/reservation" />
       </Head>
 
@@ -734,10 +745,10 @@ export default function ReservationPage({ cars: initialCars }) {
                         {form.startDate && form.endDate && days > 0 && days < MIN_DAYS && (
                           <div className="mt-3 flex items-start gap-2 bg-amber-500/[0.07] border border-amber-500/25 rounded-xl p-3">
                             <AlertCircle size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
-                            <p className="text-amber-300/90 text-sm">{L3(lang, `Location de ${MIN_DAYS} jours minimum : choisissez une date de retour plus tard.`, `${MIN_DAYS}-day minimum rental: please choose a later return date.`, `الكراء ${MIN_DAYS} أيام على الأقل: اختر تاريخ عودة لاحقاً.`)}</p>
+                            <p className="text-amber-300/90 text-sm">{L3(lang, `Location de ${dTxt(MIN_DAYS, 'fr')} minimum : choisissez une date de retour plus tard.`, `${MIN_DAYS}-day minimum rental: please choose a later return date.`, `الكراء ${dTxt(MIN_DAYS, 'ar')} على الأقل: اختر تاريخ عودة لاحقاً.`, `Alquiler de ${dTxt(MIN_DAYS, 'es')} mínimo: elija una fecha de devolución posterior.`)}</p>
                           </div>
                         )}
-                        {!form.startDate && <p className="mt-3 text-white/35 text-xs">{L3(lang, `Location à partir de ${MIN_DAYS} jours.`, `Rentals from ${MIN_DAYS} days.`, `الكراء ابتداءً من ${MIN_DAYS} أيام.`)}</p>}
+                        {!form.startDate && <p className="mt-3 text-white/35 text-xs">{L3(lang, `Location à partir de ${dTxt(MIN_DAYS, 'fr')}.`, `Rentals from ${dTxt(MIN_DAYS, 'en')}.`, `الكراء ابتداءً من ${dTxt(MIN_DAYS, 'ar')}.`, `Alquiler a partir de ${dTxt(MIN_DAYS, 'es')}.`)}</p>}
 
                         {rangeHasConflict() && (
                           <div className="mt-3 flex items-start gap-2 bg-red-500/[0.07] border border-red-500/20 rounded-xl p-3">
@@ -893,7 +904,7 @@ export default function ReservationPage({ cars: initialCars }) {
                             <select value={form[k]} onChange={set(k)} className="input-dark">
                               {PLACES.map(p => <option key={p} value={p}>{placeLabel(p, lang, agency)}</option>)}
                             </select>
-                            {form[k] === 'aeroport' && <p className="text-gold-400/70 text-[11px] mt-1.5">{priceTag(extras.delivery_airport, L(' / trajet', ' / trip', ' / رحلة'))}</p>}
+                            {form[k] === 'aeroport' && <p className="text-gold-400/70 text-[11px] mt-1.5">{priceTag(cond.airport_fee > 0 ? cond.airport_fee : extras.delivery_airport, L(' / trajet', ' / trip', ' / رحلة'))}</p>}
                           </div>
                         ))}
                       </div>
@@ -961,6 +972,14 @@ export default function ReservationPage({ cars: initialCars }) {
                           placeholder={L('Nom de la personne qui vous a conseillé (ou son code)', 'Name of the person who referred you (or their code)', 'اسم الشخص اللي نصحك بينا (ولا الرمز تاعو)')} className="input-dark" />
                       </div>
                     </div>
+
+                    {/* Conditions propres à cette ville (ou conditions générales changées) : lues avant d'envoyer */}
+                    {!condIsOrigin(cond) && (
+                      <div className="rounded-2xl border border-gold-500/20 bg-gold-500/[0.04] p-4">
+                        <p className="text-white/90 text-sm font-semibold mb-2">{L('Conditions de cette location', 'Rental conditions', 'شروط هذا الكراء')}{agency ? ` · ${cityName(agency, lang)}` : ''}</p>
+                        <ul className="space-y-1.5">{condLines(cond, lang).map(x => <li key={x} className="text-white/60 text-[13px] leading-relaxed flex gap-2"><Check size={13} className="text-gold-400 flex-shrink-0 mt-1" />{x}</li>)}</ul>
+                      </div>
+                    )}
 
                     {err2 && (
                       <div id="res-err" className="flex items-center gap-2 bg-red-500/[0.07] border border-red-500/20 rounded-xl p-3">

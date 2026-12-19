@@ -1,13 +1,13 @@
 import SeoLanding from '../../components/SeoLanding';
 import { seoCarsProps } from '../../lib/seoCars';
-import { getRules } from '../../lib/rules';
+import { condIsOrigin, condLines, condOf, getRules } from '../../lib/rules';
 import { ORAN, cityName } from '../../lib/agencies';
 import { useLang } from '../../lib/i18n';
 
 // Page d'une ville ouverte dans Dzaryx › AGENCES. Les textes sont écrits pour Oran : SeoLanding les adapte à la ville
 // (nom, aéroport, adresse, pays, âge, passeport). Ville pas ouverte = page introuvable.
 export default function LocationVoitureVille({ cars = [], fromPrice = '', toPrice = '', agencyId }) {
-  const { rules } = useLang(), others = (rules.agencies?.list || []).filter((a) => a.id !== agencyId);
+  const { rules } = useLang(), me = (rules.agencies?.list || []).find((a) => a.id === agencyId), c = condOf(rules, me), others = (rules.agencies?.list || []).filter((a) => a.id !== agencyId);
   return (
     <SeoLanding
       slug={`location-voiture/${agencyId}`}
@@ -34,7 +34,8 @@ export default function LocationVoitureVille({ cars = [], fromPrice = '', toPric
         { q: "Le kilométrage est-il limité ?", a: "Non, le kilométrage est illimité partout en Algérie." },
         { q: "Quel âge faut-il avoir pour louer ?", a: "Il faut avoir 35 ans minimum, c'est une exigence de nos assurances." },
         { q: "Quel est le prix d'une location de voiture à Oran ?", a: fromPrice ? `${fromPrice === toPrice ? `À partir de ${fromPrice} par jour` : `De ${fromPrice} à ${toPrice} par jour selon le modèle`}, kilométrage illimité compris et sans caution. Le prix exact de chaque voiture est affiché sur sa fiche.` : "Le prix dépend du modèle et de la durée ; il est affiché sur la fiche de chaque voiture." },
-        { q: "Quelle est la durée minimum ?", a: "4 jours. Une journée de location = 24 heures." },
+        { q: "Quelle est la durée minimum ?", a: `${c.min_days} jour${c.min_days > 1 ? 's' : ''}. Une journée de location = 24 heures.` },
+        ...(condIsOrigin(c) ? [] : [{ q: "Quelles sont toutes les conditions de location ?", a: condLines(c).join(' ') }]),
       ]}
       carsTitle="Nos voitures à louer à Oran"
       cars={cars}
@@ -48,7 +49,7 @@ export default function LocationVoitureVille({ cars = [], fromPrice = '', toPric
       ]}
       related={[
         { href: `/cars?ville=${agencyId}`, label: "Nos voitures à Oran" },
-        { href: '/conditions', label: 'Conditions de location' },
+        { href: `/conditions?ville=${agencyId}`, label: 'Conditions de location' },
         { href: '/reviews', label: 'Avis clients' },
       ].concat([{ href: '/location-voiture-oran', label: 'Location voiture Oran', keep: true }], others.map((a) => ({ href: `/location-voiture/${a.id}`, label: `Location voiture ${cityName(a, 'fr')}`, keep: true })))}
       ctaPrimary={{ href: `/reservation?ville=${agencyId}`, label: 'Réserver maintenant' }}

@@ -2,7 +2,8 @@
 // Cherche les réservations confirmées qui démarrent DEMAIN et envoie un email,
 // puis marque reminder_sent_at pour ne pas renvoyer.
 import { supabaseAdmin } from '../../../lib/supabase';
-import { sendEmail, bookingReminderEmail, reviewRequestEmail } from '../../../lib/email';
+import { clientLang } from '../../../lib/format';
+import { forAgency, sendEmail, bookingReminderEmail, reviewRequestEmail } from '../../../lib/email';
 
 export default async function handler(req, res) {
   // Sécurité : Vercel Cron envoie "Authorization: Bearer <CRON_SECRET>".
@@ -21,7 +22,7 @@ export default async function handler(req, res) {
 
   const { data: bookings, error } = await admin
     .from('bookings')
-    .select('id, client_name, client_email, start_date, end_date, status, reminder_sent_at, cars(name)')
+    .select('id, car_id, client_name, client_email, client_lang, notes, start_date, end_date, status, reminder_sent_at, cars(name)')
     .eq('start_date', ymd)
     .is('reminder_sent_at', null)
     .in('status', ['ACCEPTED', 'CONFIRMED', 'confirmed', 'accepted']);
@@ -31,13 +32,14 @@ export default async function handler(req, res) {
   let sent = 0;
   for (const b of bookings || []) {
     if (!b.client_email) continue;
-    const { subject, html } = bookingReminderEmail({
+    const { subject, html } = await forAgency(bookingReminderEmail({
+      lang: clientLang(b),
       client_name: b.client_name,
       car_name: b.cars?.name,
       start_date: b.start_date,
       end_date: b.end_date,
       booking_id: b.id,
-    });
+    }), b.car_id);
     const r = await sendEmail(b.client_email, subject, html);
     if (r.ok) {
       await admin.from('bookings').update({ reminder_sent_at: new Date().toISOString() }).eq('id', b.id);

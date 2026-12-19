@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useSettings, waNumber, phoneInfo, legalIds } from '../lib/settings';
 import { useLang } from '../lib/i18n';
 import { useTranslated } from '../lib/autoTranslate';
-import { exceptionLines, getRules, ruleText } from '../lib/rules';
+import { condOf, extraLines, exceptionLines, getRules, ruleText } from '../lib/rules';
 import { getLegal } from '../lib/legal';
 
 export default function CGV() {
@@ -30,7 +30,7 @@ export default function CGV() {
 - Aucune caution — zéro dépôt de garantie.
 - Acompte équivalent à 3 jours de location pour confirmer, déduit du total.
 - Documents : passeport et permis valides ; le passeport est ${rules.passport ? 'conservé durant la location' : 'vérifié puis rendu tout de suite'}.
-- Inclus : kilométrage illimité, assurance tous risques, circulation dans toute l'Algérie.
+- Inclus : kilométrage illimité, assurance tous risques, circulation dans toute l'Algérie.${extraLines(condOf(rules)).map(x => `\n- ${x}`).join('')}
 - Le véhicule est remis propre et plein de carburant, et doit être rendu dans le même état.
 - Un état des lieux photographié est établi au départ et au retour ; tout dégât hors usure normale est à la charge du locataire.
 - Le véhicule ne peut être ni sous-loué, ni conduit par une personne non déclarée au contrat.
@@ -70,7 +70,7 @@ WhatsApp +${wa}${phoneInfo(s) ? ` — téléphone ${phoneInfo(s).display}` : ''}
 
   return (
     <LegalPage title={title} subtitle={subtitle} updated="Juin 2026">
-      <LegalBody bodyFr={bodyFr} />
+      <LegalBody bodyFr={ruleText(bodyFr, rules)} />
     </LegalPage>
   );
 }

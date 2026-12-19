@@ -24,6 +24,7 @@ export default function SeoLanding({
   const { lang, rules, agency, P } = useLang();
   const R = (o) => (typeof o === 'string' ? ruleText(o, rules, null, agency) : Array.isArray(o) ? o.map(R) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, R(v)])) : o);
   intro = R(intro); bullets = R(bullets); why = R(why); faq = R(faq); guide = R(guide);
+  h1b = R(h1b); ctaText = R(ctaText); metaTitle = R(metaTitle); metaDesc = R(metaDesc);
   if (agency) { h1a = P(h1a); metaTitle = P(metaTitle); metaDesc = P(metaDesc); breadcrumbName = P(breadcrumbName); carsTitle = P(carsTitle); related = related.map((r) => (r.keep ? r : R(r))); ctaPrimary = R(ctaPrimary); ctaSecondary = R(ctaSecondary); }
   const settings = useSettings();
   const wa = (msg) => waLink(settings, msg);

@@ -1,3 +1,4 @@
+import { clientLang } from '../../lib/format';
 import { requireAdmin } from '../../lib/adminAuth';
 // Mise à jour d'une réservation par l'admin, via la clé service (contourne la RLS).
 // Whitelist stricte des champs modifiables.
@@ -39,7 +40,7 @@ export default async function handler(req, res) {
       const { subject, html } = await forAgency(bookingStatusEmail({
         client_name: data.client_name, car_name: data.cars?.name, status: data.status,
         start_date: data.start_date, end_date: data.end_date, total: data.final_price,
-        currency: data.cars?.currency, booking_id: data.id, lang: data.client_lang,
+        currency: data.cars?.currency, booking_id: data.id, lang: clientLang(data),
       }), data.car_id);
       const r = await sendEmail(data.client_email, subject, html);
       emailed = !!r.ok;

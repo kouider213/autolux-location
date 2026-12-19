@@ -64,16 +64,16 @@ const STATS = [
 ];
 
 export default function ContactPage() {
-  const { t, lang } = useLang();
+  const { t, lang, P } = useLang();
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
   return (
     <>
       <Head>
         <title>Contact & Pourquoi nous choisir — Fik Conciergerie</title>
-        <meta name="description" content="Fik Conciergerie, location de véhicules premium à Oran. Sans caution, 7j/7, confirmation rapide. Découvrez pourquoi nos clients nous font confiance." />
+        <meta name="description" content={P("Fik Conciergerie, location de véhicules premium à Oran. Sans caution, 7j/7, confirmation rapide. Découvrez pourquoi nos clients nous font confiance.")} />
         <meta property="og:title" content="Fik Conciergerie — Contact" />
-        <meta property="og:description" content="Location de véhicules premium à Oran. Sans caution. Contactez-nous 24h/24." />
+        <meta property="og:description" content={P("Location de véhicules premium à Oran. Sans caution. Contactez-nous 24h/24.")} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0e0e0e]">

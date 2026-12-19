@@ -23,12 +23,12 @@ const OFFERS = [
 
 export default function InvestirPage() {
   const settings = useSettings();
-  const { lang } = useLang();
+  const { lang, P } = useLang();
   // Texte modifiable dans Admin › Contenu : version de la langue si saisie, sinon FR (saisi ou d'origine) auto-traduit.
   const ed = (key, def) => {
     const o = settings?.content?.[key];
     const v = typeof o?.[lang] === 'string' ? o[lang].trim() : '';
-    return v || <T>{(typeof o?.fr === 'string' && o.fr.trim()) || def}</T>;
+    return v || <T>{P((typeof o?.fr === 'string' && o.fr.trim()) || def)}</T>;
   };
   const wa = (msg) => waLink(settings, msg);
 
@@ -79,7 +79,7 @@ export default function InvestirPage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-white font-bold text-lg mb-1 sm:mb-2"><T>{title}</T></h3>
-                    <p className="text-white/45 text-sm leading-relaxed"><T>{desc}</T></p>
+                    <p className="text-white/45 text-sm leading-relaxed"><T>{P(desc)}</T></p>
                   </div>
                 </div>
               ))}
@@ -93,7 +93,7 @@ export default function InvestirPage() {
                   <span className="absolute -top-3 -left-3 w-8 h-8 bg-gold-500 text-noir-950 rounded-full flex items-center justify-center font-display font-black text-sm">{i + 1}</span>
                   <Icon size={20} className="text-gold-400 mb-3 mt-2" />
                   <h3 className="text-white font-bold text-sm mb-1.5"><T>{title}</T></h3>
-                  <p className="text-white/40 text-xs leading-relaxed"><T>{desc}</T></p>
+                  <p className="text-white/40 text-xs leading-relaxed"><T>{P(desc)}</T></p>
                 </div>
               ))}
             </div>

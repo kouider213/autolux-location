@@ -42,7 +42,8 @@ const INC_DESC = {
 // Composeur « Créez votre pack » : le client coche les briques → demande WhatsApp pré-remplie.
 // PC : briques à gauche + récapitulatif collant à droite ; tablette : 3 colonnes ; téléphone : 2 colonnes + barre fixe.
 function PackBuilder({ lang, whatsapp }) {
-  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
+  const { P } = useLang();
+  const L = (fr, ar, en) => P(lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const [sel, setSel] = useState(['inc_car', 'inc_apartment']);
   const toggle = (k) => setSel((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
   const name = (i) => (lang === 'ar' ? i.ar : lang === 'en' ? i.en : es(lang, i.label));
@@ -78,7 +79,7 @@ function PackBuilder({ lang, whatsapp }) {
               <span className={`absolute top-4 ${lang === 'ar' ? 'left-4' : 'right-4'} w-6 h-6 rounded-full border flex items-center justify-center transition-all ${on ? 'bg-gold-500 border-gold-500 text-black' : 'border-white/20 text-transparent'}`}><Check size={13} strokeWidth={3} /></span>
               <span className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center mb-4 transition-colors ${on ? 'bg-gold-500/20 text-gold-300' : 'bg-white/[0.05] text-white/50'}`}><Icon size={24} /></span>
               <span className="block font-display text-base sm:text-lg md:text-xl font-bold text-white mb-1">{name(i)}</span>
-              <span className="block text-white/45 text-xs md:text-sm leading-snug">{lang === 'ar' ? d.ar : lang === 'en' ? d.en : es(lang, d.fr)}</span>
+              <span className="block text-white/45 text-xs md:text-sm leading-snug">{L(d.fr, d.ar, d.en)}</span>
             </button>
           );
         })}

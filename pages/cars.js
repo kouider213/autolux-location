@@ -12,14 +12,14 @@ import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
-import { getRules } from '../lib/rules';
+import { getRules, ruleText } from '../lib/rules';
 import { agencyFor, citiesOf, cityIdOf, cityName, placeText, visibleCars } from '../lib/agencies';
 import CityChips from '../components/CityChips';
 
 const CATEGORIES = ['Tous', 'citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
 
 export default function CarsPage({ cars: initialCars }) {
-  const { t, lang, rules } = useLang();
+  const { t, lang, rules, P } = useLang();
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
   const { isFav, toggle } = useFavorites();
@@ -60,7 +60,7 @@ export default function CarsPage({ cars: initialCars }) {
     <>
       <Head>
         <title>Location voiture Oran — toutes nos voitures et prix | FK Location</title>
-        <meta name="description" content="Toutes nos voitures à louer à Oran avec le prix par jour : citadines, SUV, 9 places et premium. Sans caution, kilométrage illimité, livraison à l'aéroport." />
+        <meta name="description" content={P("Toutes nos voitures à louer à Oran avec le prix par jour : citadines, SUV, 9 places et premium. Sans caution, kilométrage illimité, livraison à l'aéroport.")} />
         <link rel="canonical" href="https://fikconciergerie.com/cars" key="canonical" />
         {/* Liste des voitures lisible par Google et les IA (Aperçu IA, ChatGPT…) — jamais de « disponible » */}
         {(initialCars || []).length > 0 && (
@@ -72,7 +72,7 @@ export default function CarsPage({ cars: initialCars }) {
               '@type': 'ListItem',
               position: i + 1,
               url: 'https://fikconciergerie.com' + carHref(c),
-              name: `${c.name} — ${placeText('location à Oran', agencyFor(rules, c.id))}${c.resale_price ? `, ${Number(c.resale_price)} ${c.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}, sans caution`,
+              name: `${c.name} — ${placeText('location à Oran', agencyFor(rules, c.id))}${c.resale_price ? `, ${Number(c.resale_price)} ${c.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}${ruleText(', sans caution', rules, c.id)}`,
             })),
           }) }} />
         )}

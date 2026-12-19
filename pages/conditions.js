@@ -6,7 +6,9 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useLang } from '../lib/i18n';
 import { useTranslated } from '../lib/autoTranslate';
-import { exceptionLines, getRules, ruleText } from '../lib/rules';
+import { getRules, rentalList, ruleText } from '../lib/rules';
+import CityChips from '../components/CityChips';
+import { ORAN, citiesOf } from '../lib/agencies';
 import { getConditions, DEFAULT_CONDITIONS } from '../lib/conditions';
 
 const SECS = ['rental', 'sale', 'immo', 'owner'];
@@ -19,23 +21,25 @@ const SECTION_STYLE = {
 };
 
 export default function ConditionsPage() {
-  const { t, lang, rules } = useLang();
+  const { t, lang, rules, agency, setAgency, P } = useLang();
+  const cities = citiesOf(rules);
+  useEffect(() => { let v = null; try { v = new URLSearchParams(window.location.search).get('ville'); } catch {} if (v && v !== ORAN) setAgency(v); return () => setAgency(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [cond, setCond] = useState(DEFAULT_CONDITIONS);
 
   useEffect(() => { getConditions().then(setCond); }, []);
 
   // Source : arabe humain si présent, sinon français → traduit auto vers la langue courante
   const pickSrc = (item) => (lang === 'ar' ? (item.text_ar || item.text_fr) : (item.text_fr || item.text_ar)) || '';
-  // Exceptions par voiture : ajoutées à la suite des conditions de location
-  const rental = [...(cond.rental || []), ...exceptionLines(rules, 'fr').map((text_fr, i) => ({ text_fr, text_ar: exceptionLines(rules, 'ar')[i], exact: true }))];
+  // Conditions de la ville choisie, puis exceptions par voiture
+  const rental = rentalList(cond.rental || [], rules, agency, lang);
   const items4 = (s) => (s === 'rental' ? rental : cond[s] || []);
   const introSrc = (cond.intro && cond.intro[0]) ? pickSrc(cond.intro[0]) : t('cd.intro_d');
   const flat = [introSrc];
   const offsets = {};
-  SECS.forEach((s) => { offsets[s] = flat.length; items4(s).forEach((it) => flat.push(it.exact ? pickSrc(it) : ruleText(pickSrc(it), rules))); });
+  SECS.forEach((s) => { offsets[s] = flat.length; items4(s).forEach((it) => flat.push(it.text ? '' : it.exact ? pickSrc(it) : ruleText(pickSrc(it), rules, null, agency))); });
   const tr = useTranslated(flat);
   const intro = tr[0] ?? introSrc;
-  const condText = (secKey, i) => tr[offsets[secKey] + i] ?? '';
+  const condText = (secKey, i) => items4(secKey)[i]?.text || (tr[offsets[secKey] + i] ?? '');
 
   return (
     <>
@@ -77,6 +81,8 @@ export default function ConditionsPage() {
                 </div>
               </div>
             </div>
+
+            <CityChips cities={cities} value={agency?.id || ORAN} onChange={(id) => setAgency(id === ORAN ? null : id)} lang={lang} className="mb-8 justify-center" />
 
             {/* Sections (éditables depuis l'admin) */}
             {SECS.map(secKey => {
@@ -126,7 +132,7 @@ export default function ConditionsPage() {
               <Link href="/reservation" className="btn-gold px-10 py-4 text-base">
                 {t('nav.book_now')}<ArrowRight size={16} />
               </Link>
-              <p className="text-white/20 text-xs mt-4">Sans caution • WhatsApp • {new Date().getFullYear()}</p>
+              <p className="text-white/20 text-xs mt-4">{P('Sans caution')} • WhatsApp • {new Date().getFullYear()}</p>
             </div>
           </div>
         </div>

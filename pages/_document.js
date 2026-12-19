@@ -1,9 +1,26 @@
-import { Html, Head, Main, NextScript } from 'next/document';
+import Doc, { Html, Head, Main, NextScript } from 'next/document';
+import { getSettings, phoneInfo } from '../lib/settings';
+import { cleanRules, ruleText } from '../lib/rules';
 
-export default function Document() {
+const BASE = { tel: '+32466311469', email: 'contact@fikconciergerie.com', rules: null };
+const ORIGINE = JSON.stringify(cleanRules());
+let org = BASE, at = 0, busy = null;
+async function read() {
+  const s = await getSettings();
+  if (!s.id) return org;   // réglages illisibles : on garde les derniers connus
+  const wa = String(s.whatsapp || '').replace(/\D/g, ''), local = phoneInfo(s)?.tel, rules = cleanRules(s.content?.rules, s.content?.agencies);
+  org = { tel: local ? [local, `+${wa}`] : wa ? `+${wa}` : BASE.tel, email: s.email || BASE.email, rules: JSON.stringify(rules) === ORIGINE ? null : rules };
+  globalThis.__FIK_RULES = org.rules || undefined;
+  at = Date.now();
+  return org;
+}
+const loadOrg = () => (Date.now() - at < 30_000 ? org : (busy ||= read().catch(() => org).finally(() => { busy = null; })));
+
+export default function Document({ org: o = BASE }) {
   return (
     <Html lang="fr">
       <Head>
+        {o.rules && <script dangerouslySetInnerHTML={{ __html: `window.__FIK_RULES=${JSON.stringify(o.rules).replace(/</g, '\\u003c')}` }} />}
         {/* Microsoft Clarity : chargé uniquement APRÈS consentement cookies (RGPD + perf) — voir components/CookieBanner.js */}
         {/* JSON-LD entreprise locale — identité Google + rich snippets */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -12,13 +29,13 @@ export default function Document() {
           '@id': 'https://fikconciergerie.com/#organization',
           name: 'Fik Conciergerie',
           alternateName: ['FK Location', 'FK Location Oran', 'Fikconciergerie', 'Fik Conciergerie Oran'],
-          description: 'Conciergerie premium à Oran : location et vente de véhicules, immobilier, packs séjour, importation de véhicules. Sans caution, 7j/7.',
+          description: ruleText('Conciergerie premium à Oran : location et vente de véhicules, immobilier, packs séjour, importation de véhicules. Sans caution, 7j/7.', o.rules),
           slogan: 'Conciergerie Premium à Oran',
           url: 'https://fikconciergerie.com',
           logo: 'https://fikconciergerie.com/logo.png',
           image: 'https://fikconciergerie.com/logo.png',
-          telephone: '+32466311469',
-          email: 'contact@fikconciergerie.com',
+          telephone: o.tel,
+          email: o.email,
           areaServed: [
             { '@type': 'City', name: 'Oran' },
             { '@type': 'Country', name: 'Algérie' },
@@ -54,3 +71,5 @@ export default function Document() {
     </Html>
   );
 }
+
+Document.getInitialProps = async (ctx) => { const o = await loadOrg(); return { ...(await Doc.getInitialProps(ctx)), org: o }; };

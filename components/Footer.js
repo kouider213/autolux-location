@@ -118,7 +118,7 @@ export default function Footer() {
               {phoneInfo(settings) && (
                 <li className="flex items-center gap-3">
                   <Phone size={13} className="text-gold-500 flex-shrink-0" />
-                  <a href={`tel:${phoneInfo(settings).tel}`} dir="ltr" className="text-white/55 text-sm font-body hover:text-gold-400 transition-colors">{phoneInfo(settings).display} <span className="text-white/30 text-xs">🇩🇿</span></a>
+                  <a href={`tel:${phoneInfo(settings).tel}`} dir="ltr" className="text-white/55 text-sm font-body hover:text-gold-400 transition-colors">{phoneInfo(settings).display}{phoneInfo(settings).tel.startsWith('+213') && <> <span className="text-white/30 text-xs">🇩🇿</span></>}</a>
                 </li>
               )}
               {siteEmails(settings).map(em => (

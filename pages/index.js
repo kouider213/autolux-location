@@ -367,7 +367,7 @@ function ShowcaseCarousel({ items, render }) {
 
 /* ── Main ── */
 export default function Home({ cars: initialCars, reviews: initialReviews, vehiclesSale: initialSale, properties: initialProps, packs: initialPacks, reviewStats }) {
-  const { t, lang, rules } = useLang();
+  const { t, lang, rules, P } = useLang();
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
   // Titre/sous-titre accueil saisis dans l'admin (FR) → auto-traduits FR/AR/EN
@@ -420,7 +420,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
   const ease = [0.16, 1, 0.3, 1];
   const fleet = (cars || []).filter(c => c.available !== false).slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-  const L = (fr, en, ar) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
+  const L = (fr, en, ar) => P(lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const ratingAvg = reviewStats?.count > 0 ? reviewStats.avg.toFixed(1) : avgRating;
   const ratingCount = reviewStats?.count > 0 ? reviewStats.count : reviews.length;
   const heroRating = `${ratingAvg}/5 · ${ratingCount} ${t('rv.word')}`;
@@ -435,8 +435,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     <>
       <Head>
         {!settings.hero_media_url && <link rel="preload" as="image" type="image/webp" imageSrcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" imageSizes="100vw" fetchPriority="high" />}
-        <title>Fik Conciergerie (FK Location) Oran — Location voiture sans caution, Immobilier, Import</title>
-        <meta name="description" content="Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Tout Oran sous une clé. Sans caution, 7j/7, FR/AR/EN." />
+        <title>{P('Fik Conciergerie (FK Location) Oran — Location voiture sans caution, Immobilier, Import')}</title>
+        <meta name="description" content={P("Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Tout Oran sous une clé. Sans caution, 7j/7, FR/AR/EN.")} />
         {reviewStats?.count > 0 && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             '@context': 'https://schema.org',
@@ -612,7 +612,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 </Link>
               </div>
               <Link href="/location-voiture-oran" className="inline-block mt-4 text-sm text-white/50 hover:text-gold-300 underline underline-offset-4">
-                {lang === 'ar' ? 'كراء السيارات في وهران بدون ضمان: الأسعار والشروط' : lang === 'en' ? 'Car rental in Oran with no deposit: prices & conditions' : es(lang, 'Location de voiture à Oran sans caution : prix et conditions')}
+                {P(lang === 'ar' ? 'كراء السيارات في وهران بدون ضمان: الأسعار والشروط' : lang === 'en' ? 'Car rental in Oran with no deposit: prices & conditions' : es(lang, 'Location de voiture à Oran sans caution : prix et conditions'))}
               </Link>
             </motion.div>
 
