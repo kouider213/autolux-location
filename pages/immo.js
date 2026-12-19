@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -26,7 +27,7 @@ const STATUS_BADGE = {
 // Aucun bien publié → « Je cherche un bien » (louer/acheter, type, quartier, budget → WhatsApp pré-rempli)
 // + encart propriétaires. PC : 7/5 colonnes ; tablette/téléphone : empilés.
 function ImmoFinder({ lang, whatsapp }) {
-  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : fr);
+  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const [txn, setTxn] = useState('louer');
   const [type, setType] = useState('appartement');
   const [area, setArea] = useState('');
@@ -221,10 +222,10 @@ export default function ImmoPage({ properties }) {
             <p className="text-white/65 max-w-lg mx-auto text-base md:text-lg leading-relaxed">{t('immo.subtitle')}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-2">
               {[
-                [lang === 'ar' ? 'عقارات موثوقة' : lang === 'en' ? 'Verified properties' : 'Biens vérifiés'],
-                [lang === 'ar' ? 'معاينة بالفيديو' : lang === 'en' ? 'Video viewing' : 'Visite vidéo à distance'],
-                [lang === 'ar' ? 'مرافقة في الوثائق' : lang === 'en' ? 'Paperwork handled' : 'Papiers accompagnés'],
-                [lang === 'ar' ? 'تقدير مجاني' : lang === 'en' ? 'Free valuation' : 'Estimation gratuite'],
+                [lang === 'ar' ? 'عقارات موثوقة' : lang === 'en' ? 'Verified properties' : es(lang, 'Biens vérifiés')],
+                [lang === 'ar' ? 'معاينة بالفيديو' : lang === 'en' ? 'Video viewing' : es(lang, 'Visite vidéo à distance')],
+                [lang === 'ar' ? 'مرافقة في الوثائق' : lang === 'en' ? 'Paperwork handled' : es(lang, 'Papiers accompagnés')],
+                [lang === 'ar' ? 'تقدير مجاني' : lang === 'en' ? 'Free valuation' : es(lang, 'Estimation gratuite')],
               ].map(([x]) => (
                 <span key={x} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/[0.12] bg-black/30 backdrop-blur-md text-white/75 text-xs md:text-sm"><Check size={13} className="text-gold-400" />{x}</span>
               ))}

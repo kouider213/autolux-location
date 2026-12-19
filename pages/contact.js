@@ -1,7 +1,9 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
+import Cities from '../components/Cities';
 import Footer from '../components/Footer';
 import { MessageCircle, MapPin, Clock, Shield, Star, Zap, Heart, Car, CheckCircle, ArrowRight, Phone, Instagram, Music2, Facebook, Mail } from 'lucide-react';
 import { getSettings, useSettings, waNumber, siteEmails, phoneInfo } from '../lib/settings';
@@ -141,12 +143,12 @@ export default function ContactPage() {
                     <Phone size={24} className="text-gold-400" />
                   </div>
                   <div>
-                    <h3 className="font-display text-white font-bold text-xl mb-1">{lang === 'ar' ? 'الهاتف في الجزائر' : lang === 'en' ? 'Phone in Algeria' : 'Téléphone en Algérie'}</h3>
+                    <h3 className="font-display text-white font-bold text-xl mb-1">{lang === 'ar' ? 'الهاتف في الجزائر' : lang === 'en' ? 'Phone in Algeria' : es(lang, 'Téléphone en Algérie')}</h3>
                     <p dir="ltr" className="text-gold-400 font-semibold text-sm mb-2">{phoneInfo(settings).display}</p>
-                    <p className="text-white/35 text-sm">{lang === 'ar' ? 'اتصل بنا مباشرة من الجزائر.' : lang === 'en' ? 'Call us directly from Algeria.' : 'Appelez-nous directement depuis l\'Algérie.'}</p>
+                    <p className="text-white/35 text-sm">{lang === 'ar' ? 'اتصل بنا مباشرة من الجزائر.' : lang === 'en' ? 'Call us directly from Algeria.' : es(lang, 'Appelez-nous directement depuis l\'Algérie.')}</p>
                   </div>
                   <div className="flex items-center gap-1.5 text-gold-400/70 text-xs font-medium mt-auto">
-                    {lang === 'ar' ? 'اتصل' : lang === 'en' ? 'Call' : 'Appeler'} <ArrowRight size={12} />
+                    {lang === 'ar' ? 'اتصل' : lang === 'en' ? 'Call' : es(lang, 'Appeler')} <ArrowRight size={12} />
                   </div>
                 </a>
               )}
@@ -245,6 +247,8 @@ export default function ContactPage() {
             )}
           </div>
         </div>
+
+        <Cities className="mb-20" />
 
         {/* Pourquoi nous */}
         <div className="px-5 mb-20">

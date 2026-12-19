@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRef, useEffect, useState } from 'react';
@@ -23,7 +24,7 @@ const PACK_INC_HOME = [
   { key: 'inc_driver',    icon: UserCheck, label: 'Chauffeur',   ar: 'سائق', en: 'Driver' },
 ];
 const packPriceHome = (p, lang) => {
-  if (!p.price || p.price_type === 'sur_devis') return lang === 'ar' ? 'حسب الطلب' : lang === 'en' ? 'On quote' : 'Sur devis';
+  if (!p.price || p.price_type === 'sur_devis') return lang === 'ar' ? 'حسب الطلب' : lang === 'en' ? 'On quote' : es(lang, 'Sur devis');
   const sym = p.currency === 'EUR' ? '€' : 'DA';
   const suffix = p.price_type === 'jour' ? '/j' : p.price_type === 'semaine' ? '/sem' : '';
   return `${Number(p.price).toLocaleString('fr-FR')} ${sym}${suffix}`;
@@ -65,6 +66,9 @@ function SocialIcons() {
 }
 import { supabase } from '../lib/supabase';
 import { PUBLIC_CAR } from '../lib/publicCar';
+import { getRules } from '../lib/rules';
+import { visibleCars } from '../lib/agencies';
+import Cities from '../components/Cities';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
 
@@ -363,7 +367,7 @@ function ShowcaseCarousel({ items, render }) {
 
 /* ── Main ── */
 export default function Home({ cars: initialCars, reviews: initialReviews, vehiclesSale: initialSale, properties: initialProps, packs: initialPacks, reviewStats }) {
-  const { t, lang } = useLang();
+  const { t, lang, rules } = useLang();
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
   // Titre/sous-titre accueil saisis dans l'admin (FR) → auto-traduits FR/AR/EN
@@ -372,7 +376,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   const statsRef    = useRef(null);
   const statsInView = useInView(statsRef, { once: true, amount: 0.4 });
   const benefitsRef = useRef(null);
-  const [cars, setCars]       = useState(initialCars   || []);
+  const [rawCars, setCars]    = useState(initialCars   || []);
+  const cars = visibleCars(rawCars, rules);
   const [reviews, setReviews] = useState(initialReviews || []);
   const [vehiclesSale, setVehiclesSale] = useState(initialSale  || []);
   const [properties, setProperties]     = useState(initialProps || []);
@@ -415,7 +420,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
   const ease = [0.16, 1, 0.3, 1];
   const fleet = (cars || []).filter(c => c.available !== false).slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-  const L = (fr, en, ar) => (lang === 'ar' ? ar : lang === 'en' ? en : fr);
+  const L = (fr, en, ar) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const ratingAvg = reviewStats?.count > 0 ? reviewStats.avg.toFixed(1) : avgRating;
   const ratingCount = reviewStats?.count > 0 ? reviewStats.count : reviews.length;
   const heroRating = `${ratingAvg}/5 · ${ratingCount} ${t('rv.word')}`;
@@ -607,7 +612,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 </Link>
               </div>
               <Link href="/location-voiture-oran" className="inline-block mt-4 text-sm text-white/50 hover:text-gold-300 underline underline-offset-4">
-                {lang === 'ar' ? 'كراء السيارات في وهران بدون ضمان: الأسعار والشروط' : lang === 'en' ? 'Car rental in Oran with no deposit: prices & conditions' : 'Location de voiture à Oran sans caution : prix et conditions'}
+                {lang === 'ar' ? 'كراء السيارات في وهران بدون ضمان: الأسعار والشروط' : lang === 'en' ? 'Car rental in Oran with no deposit: prices & conditions' : es(lang, 'Location de voiture à Oran sans caution : prix et conditions')}
               </Link>
             </motion.div>
 
@@ -628,7 +633,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
               <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Bonjour FIK, je voudrais louer une voiture à Oran. Mes dates : ')}`}
                 target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#25D366] text-black font-semibold text-sm">
-                <MessageCircle size={16} /> {lang === 'ar' ? 'احجز عبر واتساب' : lang === 'en' ? 'Book on WhatsApp' : 'Réserver sur WhatsApp'}
+                <MessageCircle size={16} /> {lang === 'ar' ? 'احجز عبر واتساب' : lang === 'en' ? 'Book on WhatsApp' : es(lang, 'Réserver sur WhatsApp')}
               </a>
             </div>
           </div>
@@ -825,15 +830,15 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle,rgba(226,182,20,0.05) 0%,transparent 65%)' }} />
           <div className="relative z-10 max-w-5xl mx-auto">
             <div className="mb-10">
-              <span className="section-badge mb-5 inline-block">{lang === 'ar' ? 'باقات كل شيء في واحد' : lang === 'en' ? 'All-in-one packs' : 'Packs tout-en-un'}</span>
+              <span className="section-badge mb-5 inline-block">{lang === 'ar' ? 'باقات كل شيء في واحد' : lang === 'en' ? 'All-in-one packs' : es(lang, 'Packs tout-en-un')}</span>
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mt-3">
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-white">
-                  {lang === 'ar' ? 'باقات' : lang === 'en' ? 'Our' : 'Nos'} <span className="text-gold-gradient italic">{lang === 'ar' ? 'الإقامة' : lang === 'en' ? 'stay packs' : 'Packs séjour'}</span>
+                  {lang === 'ar' ? 'باقات' : lang === 'en' ? 'Our' : es(lang, 'Nos')} <span className="text-gold-gradient italic">{lang === 'ar' ? 'الإقامة' : lang === 'en' ? 'stay packs' : es(lang, 'Packs séjour')}</span>
                 </h2>
-                <Link href="/packs" className="btn-outline text-sm py-2.5 self-start">{lang === 'ar' ? 'كل الباقات' : lang === 'en' ? 'All packs' : 'Tous les packs'} <ArrowRight size={13} /></Link>
+                <Link href="/packs" className="btn-outline text-sm py-2.5 self-start">{lang === 'ar' ? 'كل الباقات' : lang === 'en' ? 'All packs' : es(lang, 'Tous les packs')} <ArrowRight size={13} /></Link>
               </div>
               <p className="text-white/35 mt-3 max-w-xl font-body text-sm">
-                {lang === 'ar' ? 'سيارة + سكن + جت سكي + سائق — كل شيء في باقة واحدة.' : lang === 'en' ? 'Car, villa, jet ski, driver — all in one turnkey pack.' : 'Voiture, villa, jet ski, chauffeur — tout réuni dans un seul pack clé en main.'}
+                {lang === 'ar' ? 'سيارة + سكن + جت سكي + سائق — كل شيء في باقة واحدة.' : lang === 'en' ? 'Car, villa, jet ski, driver — all in one turnkey pack.' : es(lang, 'Voiture, villa, jet ski, chauffeur — tout réuni dans un seul pack clé en main.')}
               </p>
             </div>
             {packsAvailable.length > 0 ? (
@@ -853,7 +858,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                     <span key={key} className="flex items-center gap-1.5 text-white/50 text-sm font-body"><Icon size={12} className="text-gold-500/60" />{({ ar, en })[lang] || label}</span>
                   )),
                   price: packPriceHome(p, lang),
-                  cta: lang === 'ar' ? 'اكتشف' : lang === 'en' ? 'Discover' : 'Découvrir', ctaIcon: <ArrowRight size={15} />,
+                  cta: lang === 'ar' ? 'اكتشف' : lang === 'en' ? 'Discover' : es(lang, 'Découvrir'), ctaIcon: <ArrowRight size={15} />,
                 };
               }} />
             ) : null}
@@ -986,6 +991,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
           </div>
         </section>
 
+        <Cities className="pb-24" />
+
         {/* ══ FOOTER PREMIUM ══ */}
         <Footer />
       </div>
@@ -1007,7 +1014,8 @@ export async function getStaticProps() {
     try { const r = await supabase.from('vehicles_for_sale').select('*, vehicle_sale_photos(url, position)').order('featured', { ascending: false }).order('created_at', { ascending: false }); vehiclesSale = r.data || []; } catch {}
     try { const r = await supabase.from('properties').select('*, property_photos(url, position)').order('featured', { ascending: false }).order('created_at', { ascending: false }); properties = r.data || []; } catch {}
     try { const r = await supabase.from('packs').select('*, pack_photos(url, position), car:cars(available), property:properties(status)').order('featured', { ascending: false }).order('position', { ascending: true }); packs = r.data || []; } catch {}
-    return { props: { cars: cars||[], reviews: reviews||[], vehiclesSale, properties, packs, reviewStats }, revalidate: 10 };
+    const rules = await getRules();
+    return { props: { ...(rules.agencies ? { rules } : {}), cars: visibleCars(cars||[], rules), reviews: reviews||[], vehiclesSale, properties, packs, reviewStats }, revalidate: 10 };
   } catch (err) {
     console.error('Error fetching home data:', err);
     return { props: { cars: [], reviews: [], vehiclesSale: [], properties: [], packs: [], reviewStats: { count: 0, avg: 5 } }, revalidate: 10 };

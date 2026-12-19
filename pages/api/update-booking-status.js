@@ -1,6 +1,6 @@
 import { requireAdmin } from '../../lib/adminAuth';
 import { createClient } from '@supabase/supabase-js';
-import { sendEmail, bookingConfirmedEmail, bookingStatusEmail } from '../../lib/email';
+import { sendEmail, forAgency, bookingConfirmedEmail, bookingStatusEmail } from '../../lib/email';
 
 export default async function handler(req, res) {
   if (!(await requireAdmin(req, res))) return;
@@ -76,7 +76,7 @@ export default async function handler(req, res) {
     try {
       const { data: b } = await supabase
         .from('bookings')
-        .select('client_name, client_email, client_lang, start_date, end_date, final_price, currency, cars(name)')
+        .select('car_id, client_name, client_email, client_lang, start_date, end_date, final_price, currency, cars(name)')
         .eq('id', bookingId).single();
       if (b?.client_email && /@/.test(b.client_email)) {
         const payload = {
@@ -84,7 +84,7 @@ export default async function handler(req, res) {
           start_date: b.start_date, end_date: b.end_date,
           total: b.final_price, currency: b.currency, booking_id: bookingId, status, lang: b.client_lang,
         };
-        const { subject, html } = status === 'CONFIRMED' ? bookingConfirmedEmail(payload) : bookingStatusEmail(payload);
+        const { subject, html } = await forAgency(status === 'CONFIRMED' ? bookingConfirmedEmail(payload) : bookingStatusEmail(payload), b.car_id);
         sendEmail(b.client_email, subject, html).catch(() => {});
       }
     } catch { /* non bloquant */ }

@@ -1,3 +1,5 @@
+import { es } from '../lib/es';
+import { cityHref } from '../lib/agencies';
 import Link from 'next/link';
 import { MapPin, MessageCircle, Star, Instagram, Music2, Facebook, Mail, Phone } from 'lucide-react';
 import { useLang } from '../lib/i18n';
@@ -26,7 +28,7 @@ function SocialIcons({ s }) {
 }
 
 export default function Footer() {
-  const { t, lang } = useLang();
+  const { t, lang, rules } = useLang();
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
 
@@ -62,8 +64,8 @@ export default function Footer() {
                 { h: '/', l: t('foot.f_home') },
                 { h: '/cars', l: t('foot.f_rental') },
                 { h: '/vente-voitures', l: t('foot.f_sale') },
-                { h: '/packs', l: lang === 'ar' ? 'الباقات' : lang === 'en' ? 'Stay packages' : 'Packs séjour' },
-                { h: '/entreprises', l: lang === 'ar' ? 'الشركات' : lang === 'en' ? 'Business' : 'Entreprises' },
+                { h: '/packs', l: lang === 'ar' ? 'الباقات' : lang === 'en' ? 'Stay packages' : es(lang, 'Packs séjour') },
+                { h: '/entreprises', l: lang === 'ar' ? 'الشركات' : lang === 'en' ? 'Business' : es(lang, 'Entreprises') },
                 { h: '/reservation', l: t('foot.f_book') },
                 { h: '/reviews', l: t('foot.f_reviews') },
                 { h: '/contact', l: t('foot.f_contact') },
@@ -106,7 +108,7 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin size={13} className="text-gold-500 mt-0.5 flex-shrink-0" />
                 <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="text-white/55 text-sm font-body leading-relaxed hover:text-gold-400 transition-colors">
-                  {settings.address || t('foot.addr')}<br /><span className="text-gold-500/90 text-xs">{lang === 'ar' ? 'عرض على خرائط Google ←' : lang === 'en' ? 'View on Google Maps →' : 'Voir sur Google Maps →'}</span>
+                  {settings.address || t('foot.addr')}<br /><span className="text-gold-500/90 text-xs">{lang === 'ar' ? 'عرض على خرائط Google ←' : lang === 'en' ? 'View on Google Maps →' : es(lang, 'Voir sur Google Maps →')}</span>
                 </a>
               </li>
               <li className="flex items-center gap-3">
@@ -136,6 +138,7 @@ export default function Footer() {
         {/* Liens SEO Oran */}
         <div className="border-t border-white/[0.05] pt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-6">
           {[
+            ...(rules.agencies?.list || []).map(a => ({ h: cityHref(a), l: `Location voiture ${a.city}` })),
             { h: '/conciergerie-oran', l: 'Conciergerie Oran' },
             { h: '/location-voiture-oran', l: 'Location voiture Oran' },
             { h: '/location-voiture-aeroport-oran', l: 'Location aéroport Oran' },
@@ -156,10 +159,10 @@ export default function Footer() {
         {/* Liens légaux & confiance */}
         <div className="border-t border-white/[0.05] pt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-5">
           {[
-            { h: '/a-propos', l: lang === 'ar' ? 'من نحن' : lang === 'en' ? 'About us' : 'Qui sommes-nous' },
-            { h: '/cgv', l: lang === 'ar' ? 'الشروط العامة' : lang === 'en' ? 'Terms & conditions' : 'Conditions générales' },
-            { h: '/mentions-legales', l: lang === 'ar' ? 'إشعارات قانونية' : lang === 'en' ? 'Legal notice' : 'Mentions légales' },
-            { h: '/confidentialite', l: lang === 'ar' ? 'الخصوصية' : lang === 'en' ? 'Privacy' : 'Confidentialité' },
+            { h: '/a-propos', l: lang === 'ar' ? 'من نحن' : lang === 'en' ? 'About us' : es(lang, 'Qui sommes-nous') },
+            { h: '/cgv', l: lang === 'ar' ? 'الشروط العامة' : lang === 'en' ? 'Terms & conditions' : es(lang, 'Conditions générales') },
+            { h: '/mentions-legales', l: lang === 'ar' ? 'إشعارات قانونية' : lang === 'en' ? 'Legal notice' : es(lang, 'Mentions légales') },
+            { h: '/confidentialite', l: lang === 'ar' ? 'الخصوصية' : lang === 'en' ? 'Privacy' : es(lang, 'Confidentialité') },
           ].map(x => (
             <Link key={x.h} href={x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
           ))}

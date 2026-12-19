@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { useLang } from '../lib/i18n';
@@ -44,10 +45,10 @@ export default function PWAInstall() {
   if (!show) return null;
 
   const T = {
-    title: lang === 'ar' ? 'ثبّت تطبيق Fik' : lang === 'en' ? 'Install the Fik app' : "Installer l'app Fik",
-    sub: lang === 'ar' ? 'وصول أسرع، حتى بدون إنترنت.' : lang === 'en' ? 'Faster access, even offline.' : 'Accès rapide, même hors ligne.',
-    btn: lang === 'ar' ? 'تثبيت' : lang === 'en' ? 'Install' : 'Installer',
-    ios: lang === 'ar' ? 'اضغط على زر المشاركة ثم « إضافة إلى الشاشة الرئيسية ».' : lang === 'en' ? 'Tap Share then “Add to Home Screen”.' : 'Touchez Partager puis « Sur l\'écran d\'accueil ».',
+    title: lang === 'ar' ? 'ثبّت تطبيق Fik' : lang === 'en' ? 'Install the Fik app' : es(lang, "Installer l'app Fik"),
+    sub: lang === 'ar' ? 'وصول أسرع، حتى بدون إنترنت.' : lang === 'en' ? 'Faster access, even offline.' : es(lang, 'Accès rapide, même hors ligne.'),
+    btn: lang === 'ar' ? 'تثبيت' : lang === 'en' ? 'Install' : es(lang, 'Installer'),
+    ios: lang === 'ar' ? 'اضغط على زر المشاركة ثم « إضافة إلى الشاشة الرئيسية ».' : lang === 'en' ? 'Tap Share then “Add to Home Screen”.' : es(lang, 'Touchez Partager puis « Sur l\'écran d\'accueil ».'),
   };
 
   return (

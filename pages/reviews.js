@@ -1,4 +1,5 @@
-﻿import Head from 'next/head';
+﻿import { es } from '../lib/es';
+import Head from 'next/head';
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { Star, MessageSquarePlus, Check, Loader2, ShieldCheck } from 'lucide-react';
@@ -10,7 +11,7 @@ import { GOOGLE_REVIEW_URL } from '../lib/google';
 
 export default function ReviewsPage({ reviews: initialReviews }) {
   const { t, lang } = useLang();
-  const googleLabel = lang === 'ar' ? 'اترك تقييماً على Google' : lang === 'en' ? 'Leave a Google review' : 'Laisser un avis Google';
+  const googleLabel = lang === 'ar' ? 'اترك تقييماً على Google' : lang === 'en' ? 'Leave a Google review' : es(lang, 'Laisser un avis Google');
   const [reviews, setReviews]   = useState(initialReviews || []);
   const [form, setForm]         = useState({ client_name: '', rating: 5, comment: '' });
   const [submitting, setSubmitting] = useState(false);
@@ -92,7 +93,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                         <Star key={i} size={20} className={i < Math.round(avgRating) ? 'text-gold-500 fill-gold-500' : 'text-white/15'} />
                       ))}
                     </div>
-                    <p className="text-white/45 text-sm">{reviews.length} {lang === 'ar' ? 'تقييم' : lang === 'en' ? 'reviews' : 'avis'}</p>
+                    <p className="text-white/45 text-sm">{reviews.length} {lang === 'ar' ? 'تقييم' : lang === 'en' ? 'reviews' : es(lang, 'avis')}</p>
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -119,7 +120,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                   <Star size={24} className="text-white/20" />
                 </div>
                 <p className="text-white/40 mb-1">{t('rv.none')}</p>
-                <p className="text-white/25 text-sm">{lang === 'ar' ? 'كن أول من يشارك تجربته!' : lang === 'en' ? 'Be the first to share your experience!' : 'Soyez le premier à partager votre expérience !'}</p>
+                <p className="text-white/25 text-sm">{lang === 'ar' ? 'كن أول من يشارك تجربته!' : lang === 'en' ? 'Be the first to share your experience!' : es(lang, 'Soyez le premier à partager votre expérience !')}</p>
               </div>
             ) : (
               <>
@@ -154,7 +155,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                         </p>
                         {review.created_at && (
                           <p className="text-white/25 text-xs">
-                            {new Date(review.created_at).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'en' ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' })}
+                            {new Date(review.created_at).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'en' ? 'en-GB' : es(lang, 'fr-FR'), { month: 'long', year: 'numeric' })}
                           </p>
                         )}
                       </div>
@@ -165,7 +166,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
               <div className="text-center mb-16">
                 {shown < reviews.length && (
                   <button onClick={() => setShown(n => n + 12)} className="btn-outline px-7 py-3 text-sm">
-                    {lang === 'ar' ? 'عرض المزيد من التقييمات' : lang === 'en' ? 'Show more reviews' : "Voir plus d'avis"} ({reviews.length - shown})
+                    {lang === 'ar' ? 'عرض المزيد من التقييمات' : lang === 'en' ? 'Show more reviews' : es(lang, "Voir plus d'avis")} ({reviews.length - shown})
                   </button>
                 )}
               </div>

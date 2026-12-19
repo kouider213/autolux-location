@@ -1,3 +1,4 @@
+import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -60,7 +61,7 @@ export default function PropertyDetail({ property, photos }) {
     ? `مرحباً Fik Conciergerie،\n\nأنا مهتم بالعقار:\n*${property.title}*\n${property.price ? `السعر: ${priceTxt}` : 'السعر عند الطلب'}\n\nيرجى التواصل معي.`
     : lang === 'en'
     ? `Hello Fik Conciergerie,\n\nI'm interested in this property:\n*${property.title}*\n${property.price ? `Price: ${priceTxt}` : 'Price on request'}\n\nPlease contact me.`
-    : `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par le bien :\n*${property.title}*\n${property.price ? `Prix: ${priceTxt}` : 'Prix sur demande'}\n\nMerci de me contacter.`;
+    : es(lang, `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par le bien :\n*${property.title}*\n${property.price ? `Prix: ${priceTxt}` : 'Prix sur demande'}\n\nMerci de me contacter.`);
   const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(whatsappMsg)}`;
 
   const specs = [

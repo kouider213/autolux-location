@@ -1,9 +1,11 @@
 // Envoie l'email "demande de réservation reçue" (le formulaire insère la résa côté client,
 // donc l'email n'était pas envoyé). Best-effort, non bloquant.
-import { sendEmail, bookingReceivedEmail } from '../../lib/email';
+import { sendEmail, forAgency, bookingReceivedEmail } from '../../lib/email';
 import { notifyTelegram, buildNotif, waLink, tgCall, TG_CHAT } from '../../lib/telegramNotify';
 import { supabaseAdmin } from '../../lib/supabase';
 import { rentalDays } from '../../lib/date';
+import { agencyFor } from '../../lib/agencies';
+import { getRules } from '../../lib/rules';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
@@ -11,12 +13,15 @@ export default async function handler(req, res) {
 
   // 22/11 Kouider : « il doit me dire mon bénéfice » → calculé depuis la résa en base (règle unique :
   // (prix client/j − prix propriétaire/j) × jours de 24 h ; prix propriétaire inconnu → on le dit, jamais inventé)
-  let profitLine = '';
+  let profitLine = '', carId = null, cityLine = '';
   if (booking_id) {
     try {
       const admin = supabaseAdmin();
-      const { data: b } = admin ? await admin.from('bookings').select('start_date, end_date, client_price_per_day, owner_price_per_day, currency, cars(currency)').eq('id', booking_id).single() : { data: null };
+      const { data: b } = admin ? await admin.from('bookings').select('car_id, start_date, end_date, client_price_per_day, owner_price_per_day, currency, cars(currency)').eq('id', booking_id).single() : { data: null };
       if (b) {
+        carId = b.car_id;
+        const ag = agencyFor(await getRules(admin), carId);
+        if (ag) cityLine = `🏙️ Agence : ${ag.city}`;
         const days = rentalDays(b.start_date, b.end_date), cp = Number(b.client_price_per_day), op = b.owner_price_per_day == null ? null : Number(b.owner_price_per_day);
         const cur = (b.currency || b.cars?.currency || currency) === 'DZD' ? 'DA' : '€';
         const f = n => Math.round(n).toLocaleString('fr-FR');
@@ -30,7 +35,7 @@ export default async function handler(req, res) {
   await notifyTelegram(buildNotif({
     icon: '🚗', type: 'Nouvelle RÉSERVATION',
     name: client_name, phone: client_phone, email: client_email, lang,
-    lines: [car_name ? `🚘 ${car_name}` : '', (start_date || end_date) ? `📅 ${start_date || '?'} → ${end_date || '?'}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, ...(Array.isArray(extras) ? extras.map(String).slice(0, 10) : []), client_name ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
+    lines: [car_name ? `🚘 ${car_name}` : '', cityLine, (start_date || end_date) ? `📅 ${start_date || '?'} → ${end_date || '?'}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, ...(Array.isArray(extras) ? extras.map(String).slice(0, 10) : []), client_name ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
     adminPath: booking_id ? `/admin/bookings?id=${encodeURIComponent(booking_id)}` : '/admin/bookings',
   }), booking_id ? [
     [{ text: '✅ Accepter', data: `bk:acc:${booking_id}` }, { text: '❌ Refuser', data: `bk:rej:${booking_id}` }],
@@ -48,7 +53,7 @@ export default async function handler(req, res) {
 
   // Email "demande reçue" au client (si email fourni)
   if (client_email && /@/.test(client_email)) {
-    const { subject, html } = bookingReceivedEmail({ client_name, car_name, start_date, end_date, total, currency, booking_id, lang });
+    const { subject, html } = await forAgency(bookingReceivedEmail({ client_name, car_name, start_date, end_date, total, currency, booking_id, lang }), carId);
     const r = await sendEmail(client_email, subject, html);
     return res.status(200).json({ ok: !!r.ok });
   }

@@ -1,7 +1,8 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { Car, Fuel, Users, Search, ArrowRight, X, Heart } from 'lucide-react';
+import { Car, Fuel, MapPin, Users, Search, ArrowRight, X, Heart } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
@@ -11,18 +12,26 @@ import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
+import { getRules } from '../lib/rules';
+import { agencyFor, citiesOf, cityIdOf, cityName, placeText, visibleCars } from '../lib/agencies';
+import CityChips from '../components/CityChips';
 
 const CATEGORIES = ['Tous', 'citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
 
 export default function CarsPage({ cars: initialCars }) {
-  const { t, lang } = useLang();
+  const { t, lang, rules } = useLang();
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
   const { isFav, toggle } = useFavorites();
   const availMode = settings.availability_mode !== false; // ON par défaut (safe)
   const [filter, setFilter]     = useState('Tous');
   const [search, setSearch]     = useState('');
-  const [cars, setCars]         = useState(initialCars || []);
+  const [rawCars, setCars]      = useState(initialCars || []);
+  // 19/12 : plusieurs villes → on choisit sa ville d'abord (adresse ?ville=barcelone)
+  const cities = citiesOf(rules), [city, setCity] = useState('');
+  useEffect(() => { try { setCity(new URLSearchParams(window.location.search).get('ville') || ''); } catch {} }, []);
+  const shownCars = visibleCars(rawCars, rules), cityOk = cities.some(c => c.id === city) ? city : '';
+  const cars = cityOk ? shownCars.filter(c => cityIdOf(rules, c.id) === cityOk) : shownCars;
   const [bookedCarIds, setBookedCarIds] = useState({});
 
   // Refresh client-side des véhicules (sinon ISR revalidate:30 fige la liste :
@@ -59,11 +68,11 @@ export default function CarsPage({ cars: initialCars }) {
             '@context': 'https://schema.org',
             '@type': 'ItemList',
             name: 'Voitures à louer à Oran — FK Location (Fik Conciergerie)',
-            itemListElement: (initialCars || []).filter(c => c.available !== false).map((c, i) => ({
+            itemListElement: visibleCars(initialCars || [], rules).filter(c => c.available !== false).map((c, i) => ({
               '@type': 'ListItem',
               position: i + 1,
               url: 'https://fikconciergerie.com' + carHref(c),
-              name: `${c.name} — location à Oran${c.resale_price ? `, ${Number(c.resale_price)} ${c.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}, sans caution`,
+              name: `${c.name} — ${placeText('location à Oran', agencyFor(rules, c.id))}${c.resale_price ? `, ${Number(c.resale_price)} ${c.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}, sans caution`,
             })),
           }) }} />
         )}
@@ -100,6 +109,8 @@ export default function CarsPage({ cars: initialCars }) {
         <div className="pb-28 px-5">
           <div className="max-w-7xl mx-auto">
 
+            <CityChips cities={cities} value={cityOk} onChange={setCity} lang={lang} all={lang === 'ar' ? 'كل المدن' : lang === 'en' ? 'All cities' : es(lang, 'Toutes les villes')} count={id => (id ? shownCars.filter(c => cityIdOf(rules, c.id) === id) : shownCars).length} className="mb-4 pb-1" />
+
             {/* Filters */}
             <div className="sticky top-[68px] md:top-[84px] z-30 bg-[#0d0d0d]/85 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-3 md:p-4 mb-6 md:mb-8 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] md:flex md:items-center md:gap-4 space-y-3 md:space-y-0">
               <div className="flex flex-col sm:flex-row gap-3 md:w-72 lg:w-80 md:flex-shrink-0">
@@ -129,7 +140,7 @@ export default function CarsPage({ cars: initialCars }) {
                         ? 'bg-gold-500 text-noir-950 shadow-[0_4px_14px_rgba(226,182,20,0.35)]'
                         : 'bg-white/[0.04] border border-white/[0.07] text-white/55 hover:text-white hover:border-gold-500/30'
                     }`}>
-                    {cat === 'Tous' ? (lang === 'ar' ? 'الكل' : lang === 'en' ? 'All' : 'Tous') : localizeValue(cat, lang)}
+                    {cat === 'Tous' ? (lang === 'ar' ? 'الكل' : lang === 'en' ? 'All' : es(lang, 'Tous')) : localizeValue(cat, lang)}
                     <span className={`text-[10px] tabular-nums ${filter === cat ? 'text-noir-950/60' : 'text-white/30'}`}>
                       {cat === 'Tous' ? cars.length : cars.filter(c => c.category === cat).length}
                     </span>
@@ -163,7 +174,7 @@ export default function CarsPage({ cars: initialCars }) {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-                {filtered.map(car => <CarCard key={car.id} car={car} bookedUntil={bookedCarIds[car.id] || null} t={t} lang={lang} availMode={availMode} wa={WHATSAPP} isFav={isFav(car.id)} onFav={() => toggle(car.id)} />)}
+                {filtered.map(car => <CarCard key={car.id} car={car} city={cities.length > 1 ? cityName(agencyFor(rules, car.id) || cities[0], lang) : ''} bookedUntil={bookedCarIds[car.id] || null} t={t} lang={lang} availMode={availMode} wa={WHATSAPP} isFav={isFav(car.id)} onFav={() => toggle(car.id)} />)}
               </div>
             )}
 
@@ -175,7 +186,7 @@ export default function CarsPage({ cars: initialCars }) {
   );
 }
 
-function CarCard({ car, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
+function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
   const isBookedNow = !!bookedUntil;
   const available   = car.available && !isBookedNow;
   // Louée en ce moment ≠ retirée : on peut quand même réserver d'autres dates
@@ -204,7 +215,7 @@ function CarCard({ car, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
 
   const specs = (
     <div className="flex items-center gap-1.5 flex-wrap">
-      {[[Fuel, localizeValue(car.fuel, lang)], [Users, `${car.seats} ${t('b.places')}`], [null, car.transmission && localizeValue(car.transmission, lang)]]
+      {[...(city ? [[MapPin, city]] : []), [Fuel, localizeValue(car.fuel, lang)], [Users, `${car.seats} ${t('b.places')}`], [null, car.transmission && localizeValue(car.transmission, lang)]]
         .filter(([, v]) => v).map(([Icon, v]) => (
           <span key={v} className="inline-flex items-center gap-1 text-white/55 text-[11px] bg-white/[0.05] border border-white/[0.06] rounded-full px-2 py-0.5 capitalize">
             {Icon && <Icon size={10} className="text-gold-500/70" />}{v}
@@ -294,7 +305,8 @@ export async function getStaticProps() {
   try {
     if (!supabase) return { props: { cars: [] }, revalidate: 30 };
     const { data } = await supabase.from('cars').select(PUBLIC_CAR).order('resale_price');
-    return { props: { cars: data || [] }, revalidate: 30 };
+    const rules = await getRules();
+    return { props: { cars: visibleCars(data || [], rules), ...(rules.agencies ? { rules } : {}) }, revalidate: 30 };
   } catch {
     return { props: { cars: [] }, revalidate: 30 };
   }

@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import { useState } from 'react';
 import { Building2, Check, Car, Home, UserCog, MessageCircle, Send, ShieldCheck, Briefcase, FileDown, Mail } from 'lucide-react';
@@ -51,7 +52,7 @@ const PACKS = [
 export default function Entreprises() {
   const { lang } = useLang();
   const settings = useSettings();
-  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : fr);
+  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const pick = (o) => (o ? (o[lang] || o.fr) : '');
   const rtl = lang === 'ar';
 
@@ -77,7 +78,7 @@ export default function Entreprises() {
 
   const [form, setForm] = useState({ company: '', name: '', phone: '', email: '', pack: '', from: '', to: '', people: '', needs: '' });
   // Plaquette 2 pages à faire suivre en interne (service achats) — pas de version arabe → FR.
-  const brochure = lang === 'en' ? '/plaquette-fik-entreprises-en.pdf' : '/plaquette-fik-entreprises-fr.pdf';
+  const brochure = lang === 'en' ? '/plaquette-fik-entreprises-en.pdf' : es(lang, '/plaquette-fik-entreprises-fr.pdf');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [err, setErr] = useState('');

@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import LegalPage from '../components/LegalPage';
 import LegalBody from '../components/LegalBody';
 import { useState, useEffect } from 'react';
@@ -18,7 +19,7 @@ export default function CGV() {
   const subtitle = useTranslated('Location, vente, immobilier et packs');
 
   if (ov && ov.body_fr && ov.body_fr.trim()) {
-    const oTitle = (lang === 'ar' ? ov.title_ar : lang === 'en' ? ov.title_en : ov.title_fr) || ov.title_fr || 'Conditions générales';
+    const oTitle = (lang === 'ar' ? ov.title_ar : lang === 'en' ? ov.title_en : es(lang, ov.title_fr)) || ov.title_fr || 'Conditions générales';
     return <LegalPage title={oTitle}><LegalBody bodyFr={ruleText(ov.body_fr, rules)} bodyLang={ruleText(ov['body_' + lang], rules)} /></LegalPage>;
   }
 

@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { Newspaper, ArrowRight, Calendar } from 'lucide-react';
@@ -58,7 +59,7 @@ export default function BlogPage({ posts }) {
                       )}
                     </div>
                     <div className="p-5">
-                      {p.created_at && <span className="flex items-center gap-1.5 text-white/30 text-xs mb-2"><Calendar size={11} /> {new Date(p.created_at).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'en' ? 'en-GB' : 'fr-FR')}</span>}
+                      {p.created_at && <span className="flex items-center gap-1.5 text-white/30 text-xs mb-2"><Calendar size={11} /> {new Date(p.created_at).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'en' ? 'en-GB' : es(lang, 'fr-FR'))}</span>}
                       <h2 className="text-white font-bold text-base leading-snug mb-2 line-clamp-2">{trTitles[i] || pickTitle(p, lang)}</h2>
                       <p className="text-white/40 text-sm leading-relaxed line-clamp-3">{trExcerpts[i] || pickExcerpt(p, lang)}</p>
                       <span className="mt-3 inline-flex items-center gap-1 text-gold-400 text-sm font-medium">{t('blog.read')} <ArrowRight size={13} /></span>

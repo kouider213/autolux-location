@@ -8,6 +8,7 @@ import { useLang } from '../lib/i18n';
 import { T } from '../lib/autoTranslate';
 import { useSettings, waLink } from '../lib/settings';
 import { ruleText } from '../lib/rules';
+import { placeText } from '../lib/agencies';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
 
@@ -20,9 +21,10 @@ export default function SeoLanding({
   guide = [], cars = [], carsTitle, related = [],
   ctaTitle = 'Prêt à réserver ?', ctaText = 'Réponse rapide sur WhatsApp, 7j/7. Sans caution, papiers gérés sur place.',
 }) {
-  const { lang, rules } = useLang();
-  const R = (o) => (typeof o === 'string' ? ruleText(o, rules) : Array.isArray(o) ? o.map(R) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, R(v)])) : o);
+  const { lang, rules, agency, P } = useLang();
+  const R = (o) => (typeof o === 'string' ? ruleText(o, rules, null, agency) : Array.isArray(o) ? o.map(R) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, R(v)])) : o);
   intro = R(intro); bullets = R(bullets); why = R(why); faq = R(faq); guide = R(guide);
+  if (agency) { h1a = P(h1a); metaTitle = P(metaTitle); metaDesc = P(metaDesc); breadcrumbName = P(breadcrumbName); carsTitle = P(carsTitle); related = related.map((r) => (r.keep ? r : R(r))); ctaPrimary = R(ctaPrimary); ctaSecondary = R(ctaSecondary); }
   const settings = useSettings();
   const wa = (msg) => waLink(settings, msg);
   const [open, setOpen] = useState(0);
@@ -34,8 +36,8 @@ export default function SeoLanding({
         '@type': serviceType,
         name: `${h1a} ${h1b}`.trim(),
         description: metaDesc,
-        provider: { '@type': 'LocalBusiness', name: 'Fik Conciergerie', address: { '@type': 'PostalAddress', addressLocality: 'Oran', addressCountry: 'DZ' } },
-        areaServed: { '@type': 'City', name: 'Oran' },
+        provider: { '@type': 'LocalBusiness', name: 'Fik Conciergerie', address: { '@type': 'PostalAddress', addressLocality: agency?.city || 'Oran', addressCountry: agency?.country || 'DZ' } },
+        areaServed: { '@type': 'City', name: agency?.city || 'Oran' },
         url: `${BASE}/${slug}`,
       },
       {
@@ -71,7 +73,7 @@ export default function SeoLanding({
           <div className="absolute top-20 right-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 text-gold-400 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              <MapPin size={11} /> Oran, Algérie
+              <MapPin size={11} /> {placeText('Oran, Algérie', agency)}
             </div>
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-5">
               <T>{h1a}</T> <span className="bg-gradient-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-transparent italic"><T>{h1b}</T></span>
@@ -118,7 +120,7 @@ export default function SeoLanding({
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {cars.map((c) => (
                     <Link key={c.id} href={carHref(c)} className="block bg-[#111]/80 border border-white/[0.07] rounded-2xl overflow-hidden hover:border-gold-500/30 transition-colors">
-                      {c.image_url && <img src={thumb(c.image_url, 600)} alt={`Location ${c.name} Oran`} loading="lazy" className="w-full h-28 object-cover" />}
+                      {c.image_url && <img src={thumb(c.image_url, 600)} alt={`Location ${c.name} ${agency?.city || 'Oran'}`} loading="lazy" className="w-full h-28 object-cover" />}
                       <div className="p-3">
                         <p className="text-white text-sm font-semibold">{c.name}</p>
                         {c.resale_price ? <p className="text-gold-400 text-xs mt-1">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'} / <T>jour</T></p> : null}

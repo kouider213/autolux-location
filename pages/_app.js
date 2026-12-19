@@ -21,6 +21,7 @@ export default function App({ Component, pageProps }) {
   const path = router.asPath === '/' ? '' : router.asPath.split(/[?#]/)[0];
   const pageUrl = `https://fikconciergerie.com${path}`;
   const noindex = PRIVATE.test(router.pathname);
+  const ag = pageProps.agencyId ? pageProps.rules?.agencies?.list.find((a) => a.id === pageProps.agencyId) : null;   // page d'une autre ville
 
   useEffect(() => {
     // Track initial page — chemin + paramètres (ex. /entreprises?ref=… des mails de démarchage Dzaryx)
@@ -102,12 +103,13 @@ export default function App({ Component, pageProps }) {
               <link rel="alternate" hrefLang="fr" href={pageUrl} />
               <link rel="alternate" hrefLang="ar" href={`${pageUrl || 'https://fikconciergerie.com/'}?lang=ar`} />
               <link rel="alternate" hrefLang="en" href={`${pageUrl || 'https://fikconciergerie.com/'}?lang=en`} />
+              {pageProps.rules?.agencies?.list.some((a) => a.country === 'ES') && <link rel="alternate" hrefLang="es" href={`${pageUrl || 'https://fikconciergerie.com/'}?lang=es`} />}
               <link rel="alternate" hrefLang="x-default" href={pageUrl} />
               {/* Géolocalisation Oran (SEO local) */}
-              <meta name="geo.region" content="DZ-31" />
-              <meta name="geo.placename" content="Oran" />
-              <meta name="geo.position" content="35.6976;-0.6369" />
-              <meta name="ICBM" content="35.6976, -0.6369" />
+              <meta name="geo.region" content={ag ? ag.country : 'DZ-31'} />
+              <meta name="geo.placename" content={ag ? ag.city : 'Oran'} />
+              {!ag && <meta name="geo.position" content="35.6976;-0.6369" />}
+              {!ag && <meta name="ICBM" content="35.6976, -0.6369" />}
               {/* Open Graph — partage WhatsApp/Facebook/Instagram */}
               <meta property="og:type"        content="website" />
               <meta property="og:site_name"   content="Fik Conciergerie" />
@@ -128,7 +130,7 @@ export default function App({ Component, pageProps }) {
               <title>Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main</title>
       </Head>
         <Analytics />
-        <LangProvider initialRules={pageProps.rules}>
+        <LangProvider initialRules={pageProps.rules} agencyId={pageProps.agencyId}>
           {!router.pathname.startsWith('/admin') && <AnnouncementBanner />}
           <Component {...pageProps} />
           {!router.pathname.startsWith('/admin') && <CookieBanner />}

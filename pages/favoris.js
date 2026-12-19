@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -6,6 +7,8 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
 import { PUBLIC_CAR } from '../lib/publicCar';
+import { getRules } from '../lib/rules';
+import { visibleCars } from '../lib/agencies';
 import { useLang, localizeValue } from '../lib/i18n';
 import { useFavorites } from '../lib/favorites';
 import { carHref } from '../lib/carUrl';
@@ -15,7 +18,7 @@ const cur = (c) => (c === 'EUR' ? '€' : 'DA');
 export default function FavorisPage() {
   const { lang } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
-  const L = (fr, arT, enT) => (ar ? arT : en ? enT : fr);
+  const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
   const { byType, toggle } = useFavorites();
   const groups = byType();
   const [data, setData] = useState({ car: [], immo: [], vente: [], pack: [] });
@@ -29,7 +32,7 @@ export default function FavorisPage() {
       setLoading(true);
       const out = { car: [], immo: [], vente: [], pack: [] };
       const q = [];
-      if (groups.car?.length)   q.push(supabase.from('cars').select(PUBLIC_CAR).in('id', groups.car).then(r => { out.car = r.data || []; }));
+      if (groups.car?.length)   q.push(supabase.from('cars').select(PUBLIC_CAR).in('id', groups.car).then(async r => { out.car = visibleCars(r.data || [], await getRules()); }));
       if (groups.immo?.length)  q.push(supabase.from('properties').select('*, property_photos(url, position)').in('id', groups.immo).then(r => { out.immo = r.data || []; }));
       if (groups.vente?.length) q.push(supabase.from('vehicles_for_sale').select('*, vehicle_sale_photos(url, position)').in('id', groups.vente).then(r => { out.vente = r.data || []; }));
       if (groups.pack?.length)  q.push(supabase.from('packs').select('*, pack_photos(url, position)').in('id', groups.pack).then(r => { out.pack = r.data || []; }));

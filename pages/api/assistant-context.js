@@ -1,5 +1,6 @@
 import { cleanRules, exceptionLines, ruleText } from '../../lib/rules';
 import { supabase } from '../../lib/supabase';
+import { agencyFor, countryName, visibleCars } from '../../lib/agencies';
 import { DEFAULT_SETTINGS, fixAddress } from '../../lib/settings';
 import { DEFAULT_FAQ } from '../../lib/faq';
 
@@ -24,7 +25,7 @@ export default async function handler(req, res) {
     if (supabase) {
       const [s, c, v, p, cond, f] = await Promise.all([
         supabase.from('site_settings').select('*').eq('id', 1).single(),
-        supabase.from('cars').select('name, resale_price, currency, category, seats, fuel, transmission, available').eq('available', true),
+        supabase.from('cars').select('id, name, resale_price, currency, category, seats, fuel, transmission, available').eq('available', true),
         supabase.from('vehicles_for_sale').select('brand, model, year, price, currency, fuel, mileage, status').neq('status', 'vendu'),
         supabase.from('properties').select('title, city, district, transaction, price, currency, bedrooms, surface, status').neq('status', 'vendu').neq('status', 'loue'),
         supabase.from('site_conditions').select('*').order('position', { ascending: true }),
@@ -41,7 +42,8 @@ export default async function handler(req, res) {
     }
   } catch { /* fallback defaults */ }
 
-  const rules = cleanRules(settings.content?.rules);
+  const rules = cleanRules(settings.content?.rules, settings.content?.agencies);
+  cars = visibleCars(cars, rules).map(({ id, city_slug: _c, ...c }) => ({ ...c, ...(rules.agencies ? { ville: agencyFor(rules, id)?.city || 'Oran' } : {}) }));
   if (conditions) conditions = conditions.map(c => ({ ...c, text_fr: ruleText(c.text_fr, rules), text_ar: ruleText(c.text_ar, rules) }));
   const wa = (settings.whatsapp || '').replace(/\D/g, '');
 
@@ -77,12 +79,13 @@ export default async function handler(req, res) {
   L.push(`- Âge minimum : ${rules.min_age} ans (exigence assurance, non négociable). Passeport ${rules.passport ? 'conservé pendant la location' : 'vérifié puis rendu'}.`);
   exceptionLines(rules).forEach(x => L.push(`- Exception : ${x}`));
   L.push('- Prise et retour : agence de Hay Badr, rue Derbouz Draoua Houari (Oran), ou aéroport d\'Oran (le client donne son n° de vol : on suit le vol, en cas de retard on l\'attend). PAS de livraison à une adresse (hôtel, domicile) : le client vient à l\'agence ou choisit l\'aéroport.');
+  (rules.agencies?.list || []).forEach(a => L.push(`- Autre ville : ${a.city} (${countryName(a, 'fr')}) — agence : ${a.address} ; aéroport : ${a.airport}. Une voiture se prend et se rend dans SA ville.`));
   L.push('- Option à cocher à l\'étape 2 de la réservation : siège bébé / enfant GRATUIT (âge de l\'enfant → coque, siège ou rehausseur, jusqu\'à 3). Prise/retour à l\'agence ou à l\'aéroport. On ne propose PAS de 2e conducteur, de Wi-Fi, de carte SIM ni de « rendre sans faire le plein » : si le client demande, réponds que ce n\'est pas proposé.');
   L.push('');
 
   if (cars.length) {
     L.push('## VOITURES DE LOCATION DISPONIBLES');
-    cars.forEach(c => L.push(`- ${c.name} — ${c.resale_price ? c.resale_price + ' ' + cur(c.currency) + '/jour' : 'prix sur demande'} · ${c.category || ''} ${c.seats ? c.seats + ' places' : ''} ${c.fuel || ''} ${c.transmission || ''}`.replace(/\s+/g, ' ').trim()));
+    cars.forEach(c => L.push(`- ${c.name}${c.ville ? ` (${c.ville})` : ''} — ${c.resale_price ? c.resale_price + ' ' + cur(c.currency) + '/jour' : 'prix sur demande'} · ${c.category || ''} ${c.seats ? c.seats + ' places' : ''} ${c.fuel || ''} ${c.transmission || ''}`.replace(/\s+/g, ' ').trim()));
     L.push('');
   }
   if (sale.length) {

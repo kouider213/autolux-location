@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import { useState } from 'react';
 import Link from 'next/link';
 import { FolderKanban, X, Loader2, CheckCircle2, Copy, Search } from 'lucide-react';
@@ -8,7 +9,7 @@ import { useLang } from '../lib/i18n';
 export default function StartDossier({ kind = 'voiture', subject, listing_id, budget, currency = 'DZD', className = '' }) {
   const { lang } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
-  const L = (fr, arT, enT) => (ar ? arT : en ? enT : fr);
+  const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');

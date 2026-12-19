@@ -2,6 +2,8 @@
 // On garde sa demande (client_leads, notes « 🛒 panier {json} ») ; Dzaryx lui propose une relance WhatsApp à Kouider
 // le lendemain matin. Validée → done:true → le panier passe « conclu ». Silencieux : pas de notif Telegram ici.
 import { supabaseAdmin } from '../../lib/supabase';
+import { agencyFor } from '../../lib/agencies';
+import { getRules } from '../../lib/rules';
 
 const TAG = '🛒 panier';
 const hits = new Map();   // anti-abus simple par IP (instance chaude)
@@ -40,14 +42,14 @@ export default async function handler(req, res) {
   const row = {
     client_name: String(b.name || '').trim().slice(0, 80) || 'Client du site', client_phone: phone,
     criteria: `Réservation pas terminée : ${criteria}`, notes: `${TAG} ${JSON.stringify(info)}`,
-    lang: ['fr', 'en', 'ar'].includes(b.lang) ? b.lang : 'fr', updated_at: new Date().toISOString(),
+    lang: ['fr', 'en', 'ar'].includes(b.lang) ? b.lang : b.lang === 'es' ? 'en' : 'fr', updated_at: new Date().toISOString(),
   };
   if (mine?.status === 'conclu') return res.json({ ok: true, id: mine.id });   // déjà réservé : un envoi en retard ne recrée rien
   if (mine) {
     await admin.from('client_leads').update(row).eq('id', mine.id);
     return res.json({ ok: true, id: mine.id });
   }
-  const ins = await admin.from('client_leads').insert({ ...row, category: 'voiture_location', currency: 'EUR', city: 'Oran', status: 'nouveau' }).select('id').single();
+  const ins = await admin.from('client_leads').insert({ ...row, category: 'voiture_location', currency: 'EUR', city: agencyFor(await getRules(admin), info.car_id)?.city || 'Oran', status: 'nouveau' }).select('id').single();
   if (ins.error) return res.status(500).json({ error: ins.error.message });
   return res.json({ ok: true, id: ins.data?.id });
 }

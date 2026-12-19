@@ -1,5 +1,6 @@
 // Fiche lue par les IA (ChatGPT, Claude…). 18/12 : page vivante → l'âge et le passeport suivent le réglage unique.
 import { exceptionLines, getRules, ruleText } from '../lib/rules';
+import { cityHref, countryName } from '../lib/agencies';
 
 const TEXT = `# Fik Conciergerie (FK Location) — Oran, Algérie
 
@@ -42,7 +43,8 @@ export async function getServerSideProps({ res }) {
   const line = `- Passeport : ${r.passport ? 'conservé pendant la location, rendu au retour' : 'vérifié puis rendu tout de suite'}.${x.map((l) => `\n- Exception : ${l}`).join('')}`;
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
-  res.end(ruleText(TEXT, r).replace(/(- Durée minimum[^\n]*)/, `$1\n${line}`));
+  const towns = (r.agencies?.list || []).map((a) => `- [Location de voiture à ${a.city} (${countryName(a, 'fr')})](https://fikconciergerie.com${cityHref(a)}) : ${a.address} ; aéroport : ${a.airport}`).join('\n');
+  res.end(ruleText(TEXT, r).replace(/(- Durée minimum[^\n]*)/, `$1\n${line}`) + (towns ? `\n## Nos autres villes\n${towns}\n` : ''));
   return { props: {} };
 }
 

@@ -1,3 +1,4 @@
+import { es } from '../../lib/es';
 import { PUBLIC_CAR } from '../../lib/publicCar';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -15,9 +16,10 @@ import { useTranslated } from '../../lib/autoTranslate';
 import { useSettings, waNumber } from '../../lib/settings';
 import { carHref, carIdFromParam } from '../../lib/carUrl';
 import { thumb } from '../../lib/img';
+import { ORAN, cityHref, cityIdOf, visibleCars } from '../../lib/agencies';
 
 export default function CarDetail({ car, photos: initialPhotos }) {
-  const { t, lang, rules } = useLang();
+  const { t, lang, rules, agency, P } = useLang();
   const descTr = useTranslated(car?.description || '');
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
@@ -62,7 +64,7 @@ export default function CarDetail({ car, photos: initialPhotos }) {
       ? `مرحباً Fik Conciergerie،\n\nأنا مهتم بكراء السيارة:\n*${car.name}* - ${priceDay ? priceDay + '/يوم' : 'السعر عند الطلب'}\n\nيرجى تأكيد التوفّر لي.`
       : lang === 'en'
       ? `Hello Fik Conciergerie,\n\nI'm interested in renting this vehicle:\n*${car.name}* - ${priceDay ? priceDay + '/day' : 'Price on request'}\n\nPlease confirm availability.`
-      : `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par la location du véhicule :\n*${car.name}* - ${priceDay ? priceDay + '/jour' : 'Prix sur demande'}\n\nMerci de me confirmer les disponibilités.`
+      : es(lang, `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par la location du véhicule :\n*${car.name}* - ${priceDay ? priceDay + '/jour' : 'Prix sur demande'}\n\nMerci de me confirmer les disponibilités.`)
   );
   const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${whatsappMsg}`;
 
@@ -80,18 +82,18 @@ export default function CarDetail({ car, photos: initialPhotos }) {
     <>
       <Head>
         {/* 13/11 : titre en UN seul texte (avant « {car.name} — … » = 2 morceaux → React ne rendait AUCUN titre) + mots que les gens tapent */}
-        <title>{`Location ${car.name} à Oran${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}, sans caution | Fik`}</title>
+        <title>{`Location ${car.name} ${P('à Oran')}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}, sans caution | Fik`}</title>
         {/* 01/12 : description Google trop courte (~50 car.) → prix, caractéristiques, aéroport, sans caution (~150 car.) */}
-        <meta name="description" content={`Louez le ${car.name} à Oran ${car.resale_price ? 'dès ' + Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : '(prix sur demande)'}, sans caution. ${car.seats || 5} places, ${String(car.fuel || 'essence').toLowerCase()}, boîte ${String(car.transmission || 'manuelle').toLowerCase()}. Remise à l'aéroport d'Oran, réservation en ligne.`} />
+        <meta name="description" content={`Louez le ${car.name} ${P('à Oran')} ${car.resale_price ? 'dès ' + Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : '(prix sur demande)'}, sans caution. ${car.seats || 5} places, ${String(car.fuel || 'essence').toLowerCase()}, boîte ${String(car.transmission || 'manuelle').toLowerCase()}. Remise ${P("à l'aéroport d'Oran")}, réservation en ligne.`} />
         {((photos && photos[0]) || car.image_url) && <meta property="og:image" key="og-image" content={(photos && photos[0]) || car.image_url} />}
         {((photos && photos[0]) || car.image_url) && <meta name="twitter:image" key="tw-image" content={(photos && photos[0]) || car.image_url} />}
-        <meta property="og:title" content={`${car.name} — Location à Oran`} />
+        <meta property="og:title" content={`${car.name} — ${P('Location à Oran')}`} />
         <meta property="og:description" content={`${car.resale_price ? Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : 'Prix sur demande'} · Sans caution · Fik Conciergerie`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: car.name,
-          description: `Location ${car.name} à Oran${car.category ? ` (${car.category})` : ''}. Sans caution, kilométrage illimité.`,
+          description: `Location ${car.name} ${P('à Oran')}${car.category ? ` (${car.category})` : ''}. Sans caution, kilométrage illimité.`,
           ...((photos && photos[0]) || car.image_url ? { image: (photos && photos[0]) || car.image_url } : {}),
           category: 'Location de voiture',
           brand: { '@type': 'Brand', name: 'Fik Conciergerie' },
@@ -283,13 +285,13 @@ export default function CarDetail({ car, photos: initialPhotos }) {
               <p className="text-white/55 text-sm font-body text-center mb-2">{lang === 'ar'
                 ? `السائق: ${minAgeFor(rules, car.id)} سنة على الأقل · ${passportFor(rules, car.id) ? 'يُحفظ الجواز خلال الكراء' : 'يُرجع الجواز بعد التحقق'}`
                 : lang === 'en' ? `Driver aged ${minAgeFor(rules, car.id)} or over · passport ${passportFor(rules, car.id) ? 'kept during the rental' : 'checked and returned'}`
-                : `Conducteur : ${minAgeFor(rules, car.id)} ans minimum · passeport ${passportFor(rules, car.id) ? 'conservé pendant la location' : 'vérifié puis rendu'}`}</p>
+                : es(lang, `Conducteur : ${minAgeFor(rules, car.id)} ans minimum · passeport ${passportFor(rules, car.id) ? 'conservé pendant la location' : 'vérifié puis rendu'}`)}</p>
               <p className="text-white/20 text-xs font-body text-center">
                 {t("d.perks_note")}
               </p>
               <p className="text-xs font-body text-center">
-                <Link href="/location-voiture-aeroport-oran" className="text-gold-400/80 hover:text-gold-300 underline underline-offset-2">
-                  {lang === 'ar' ? 'التسليم في مطار وهران ممكن' : lang === 'en' ? 'Delivery at Oran airport available' : `Livraison possible à l'aéroport d'Oran`}
+                <Link href={agency ? cityHref(agency) : '/location-voiture-aeroport-oran'} className="text-gold-400/80 hover:text-gold-300 underline underline-offset-2">
+                  {P(lang === 'ar' ? 'التسليم في مطار وهران ممكن' : lang === 'en' ? 'Delivery at Oran airport available' : es(lang, `Livraison possible à l'aéroport d'Oran`))}
                 </Link>
               </p>
             </div>
@@ -307,14 +309,17 @@ export async function getServerSideProps({ params, resolvedUrl }) {
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     );
-    const { data: car } = await supabaseClient.from('cars').select(PUBLIC_CAR).eq('id', carIdFromParam(params.id)).single();
+    const rules = await getRules(supabaseClient);
+    const { data: found } = await supabaseClient.from('cars').select(PUBLIC_CAR).eq('id', carIdFromParam(params.id)).single();
+    const car = found ? visibleCars([found], rules)[0] : null;   // voiture d'une ville pas encore ouverte = introuvable
     // Ancienne adresse /cars/<id> (ou nom changé) → adresse lisible, en gardant ?lang= etc.
     const want = car ? carHref(car) : null;
     if (want && `/cars/${params.id}` !== want) {
       const qs = (resolvedUrl || '').split('?')[1];
       return { redirect: { destination: qs ? `${want}?${qs}` : want, permanent: true } };
     }
-    return { props: { car: car || null, rules: await getRules(supabaseClient) } };
+    const city = car ? cityIdOf(rules, car.id) : ORAN;
+    return { props: { car: car || null, rules, ...(city !== ORAN ? { agencyId: city } : {}) } };
   } catch {
     return { props: { car: null } };
   }

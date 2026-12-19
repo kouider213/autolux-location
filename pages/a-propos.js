@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import LegalPage from '../components/LegalPage';
 import LegalBody from '../components/LegalBody';
 import Link from 'next/link';
@@ -22,11 +23,11 @@ export default function AProposPage() {
   const ctaLabel = useTranslated('Discutons de votre projet');
 
   if (ov && ov.body_fr && ov.body_fr.trim()) {
-    const oTitle = (lang === 'ar' ? ov.title_ar : lang === 'en' ? ov.title_en : ov.title_fr) || ov.title_fr || 'Qui sommes-nous';
+    const oTitle = (lang === 'ar' ? ov.title_ar : lang === 'en' ? ov.title_en : es(lang, ov.title_fr)) || ov.title_fr || 'Qui sommes-nous';
     return <LegalPage title={oTitle}><LegalBody bodyFr={ov.body_fr} bodyLang={ov['body_' + lang]} /></LegalPage>;
   }
 
-  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : fr);
+  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const rtl = lang === 'ar';
   const emails = siteEmails(s);
   const address = s.address || DEFAULT_SETTINGS.address;

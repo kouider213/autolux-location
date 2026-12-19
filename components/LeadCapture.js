@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import { useState } from 'react';
 import { BellRing, X, Loader2, CheckCircle2, MessageCircle } from 'lucide-react';
 import { useLang } from '../lib/i18n';
@@ -8,7 +9,7 @@ import { useLang } from '../lib/i18n';
 export default function LeadCapture({ category, criteria, budget_max, currency = 'DZD', city, whatsappUrl, className = '' }) {
   const { lang } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
-  const L = (fr, arT, enT) => (ar ? arT : en ? enT : fr);
+  const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');

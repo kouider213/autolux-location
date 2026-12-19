@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import LegalPage from '../components/LegalPage';
 import LegalBody from '../components/LegalBody';
 import { useState, useEffect } from 'react';
@@ -16,7 +17,7 @@ export default function MentionsLegales() {
   const title = useTranslated('Mentions légales');
 
   if (ov && ov.body_fr && ov.body_fr.trim()) {
-    const oTitle = (lang === 'ar' ? ov.title_ar : lang === 'en' ? ov.title_en : ov.title_fr) || ov.title_fr || 'Mentions légales';
+    const oTitle = (lang === 'ar' ? ov.title_ar : lang === 'en' ? ov.title_en : es(lang, ov.title_fr)) || ov.title_fr || 'Mentions légales';
     return <LegalPage title={oTitle}><LegalBody bodyFr={ov.body_fr} bodyLang={ov['body_' + lang]} /></LegalPage>;
   }
 

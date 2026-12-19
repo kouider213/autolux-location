@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -6,7 +7,7 @@ import { useLang } from '../lib/i18n';
 // Gabarit commun des pages légales / institutionnelles (typo lisible, dark/gold).
 export default function LegalPage({ title, subtitle, updated, children }) {
   const { lang } = useLang();
-  const updatedLabel = lang === 'ar' ? 'آخر تحديث' : lang === 'en' ? 'Last updated' : 'Dernière mise à jour';
+  const updatedLabel = lang === 'ar' ? 'آخر تحديث' : lang === 'en' ? 'Last updated' : es(lang, 'Dernière mise à jour');
   return (
     <>
       <Head>

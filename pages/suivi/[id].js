@@ -1,3 +1,4 @@
+import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -6,7 +7,7 @@ import { Car, Calendar, Check, Clock, X, MessageCircle, Home, Phone, FileSignatu
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { useSettings, waNumber } from '../../lib/settings';
-import { useLang } from '../../lib/i18n';
+import { localizeValue, useLang } from '../../lib/i18n';
 import { rentalDays } from '../../lib/date';
 
 const sevColor = { grave: '#ef4444', moyen: '#f59e0b', leger: '#eab308', aucun: '#22c55e' };
@@ -32,9 +33,9 @@ const STATUS_INFO = {
 export default function SuiviPage() {
   const router   = useRouter();
   const WHATSAPP = waNumber(useSettings());
-  const { lang } = useLang();
+  const { lang, setAgency } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
-  const L = (fr, arT, enT) => (ar ? arT : en ? enT : fr);
+  const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
   const { id }   = router.query;
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -56,7 +57,7 @@ export default function SuiviPage() {
     let on = true;
     const load = () => fetch(`/api/suivi?id=${encodeURIComponent(id)}`).then(async r => {
       if (!on) return;
-      if (r.ok) { setBooking(await r.json()); setLoading(false); } else if (r.status === 404) { setNotFound(true); setLoading(false); }
+      if (r.ok) { const b = await r.json(); setAgency(b.city || null); setBooking(b); setLoading(false); } else if (r.status === 404) { setNotFound(true); setLoading(false); }
     }).catch(() => {});   // réseau coupé : on réessaie au prochain passage
     load();
     const t = setInterval(() => { if (!document.hidden) load(); }, 30000);   // le statut se met à jour tout seul
@@ -89,7 +90,7 @@ export default function SuiviPage() {
   })();
 
   const whatsappMsg = `Bonjour Fik Conciergerie, je souhaite avoir des informations sur ma réservation #${booking.id?.substring(0,8).toUpperCase()}.`;
-  const statusLabel = (status.labels && status.labels[lang]) || status.labels?.fr || '';
+  const statusLabel = (status.labels && status.labels[lang]) || es(lang, status.labels?.fr) || '';
 
   return (
     <>
@@ -134,7 +135,7 @@ export default function SuiviPage() {
                       <Icon size={14} className={done ? 'text-noir-950' : 'text-white/20'} />
                     </div>
                     <span className={`text-[10px] text-center leading-tight ${done ? 'text-gold-400' : 'text-white/20'}`}>
-                      {(step.labels && step.labels[lang]) || step.labels?.fr}
+                      {(step.labels && step.labels[lang]) || es(lang, step.labels?.fr)}
                     </span>
                     {i < STEPS.length - 1 && (
                       <div className={`absolute hidden`} />
@@ -155,7 +156,7 @@ export default function SuiviPage() {
               )}
               <div className="p-4">
                 <h2 className="text-white font-bold text-lg">{booking.cars.name}</h2>
-                <p className="text-white/35 text-sm capitalize">{booking.cars.category} · {booking.cars.seats} {L('places', 'مقاعد', 'seats')} · {booking.cars.fuel}</p>
+                <p className="text-white/35 text-sm capitalize">{localizeValue(booking.cars.category, lang)} · {booking.cars.seats} {L('places', 'مقاعد', 'seats')} · {localizeValue(booking.cars.fuel, lang)}</p>
               </div>
             </div>
           )}
@@ -222,7 +223,7 @@ export default function SuiviPage() {
                   <div className="flex-1">
                     <p className="text-emerald-400 text-sm font-semibold">{L('Contrat signé', 'تم توقيع العقد', 'Contract signed')}</p>
                     {docs.contract.signedAt && (
-                      <p className="text-white/30 text-xs">{L('le', 'بتاريخ', 'on')} {new Date(docs.contract.signedAt).toLocaleDateString(ar ? 'ar' : en ? 'en-GB' : 'fr-FR')}</p>
+                      <p className="text-white/30 text-xs">{L('le', 'بتاريخ', 'on')} {new Date(docs.contract.signedAt).toLocaleDateString(ar ? 'ar' : en ? 'en-GB' : es(lang, 'fr-FR'))}</p>
                     )}
                   </div>
                   {docs.contract.signatureUrl && (

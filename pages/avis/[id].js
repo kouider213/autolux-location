@@ -1,3 +1,4 @@
+import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -14,7 +15,7 @@ export default function AvisBooking() {
   const { id } = router.query;
   const { lang } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
-  const L = (fr, arT, enT) => (ar ? arT : en ? enT : fr);
+  const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
   const [booking, setBooking]   = useState(null);
   const [rating, setRating]     = useState(5);
   const [hovered, setHovered]   = useState(0);

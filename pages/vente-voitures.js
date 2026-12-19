@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -22,7 +23,7 @@ const cur = (c) => c === 'DZD' ? 'DA' : '€';
 // Aucune annonce publiée → deux parcours : « Je cherche » (recherche sur mesure → WhatsApp) et « Je vends » (3 étapes).
 // PC : côte à côte ; tablette/téléphone : empilés.
 function SaleEmpty({ lang, whatsapp, proposeMsg }) {
-  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : fr);
+  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const [model, setModel] = useState('');
   const [budget, setBudget] = useState('');
   const [fuel, setFuel] = useState('');

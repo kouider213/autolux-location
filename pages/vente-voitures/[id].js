@@ -1,3 +1,4 @@
+import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -70,7 +71,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
       ? `مرحباً Fik Conciergerie،\n\nأنا مهتم بالسيارة المعروضة للبيع:\n*${veh}*${priceStr ? `\nالسعر: ${priceStr}` : ''}\n\nهل ما زالت متوفرة؟`
       : lang === 'en'
       ? `Hello Fik Conciergerie,\n\nI'm interested in this vehicle for sale:\n*${veh}*${priceStr ? `\nPrice: ${priceStr}` : ''}\n\nIs it still available?`
-      : `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par le véhicule à vendre :\n*${veh}*${priceStr ? `\nPrix : ${priceStr}` : ''}\n\nEst-il toujours disponible ?`
+      : es(lang, `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par le véhicule à vendre :\n*${veh}*${priceStr ? `\nPrix : ${priceStr}` : ''}\n\nEst-il toujours disponible ?`)
   );
   const waUrl = `https://wa.me/${WHATSAPP}?text=${waMsg}`;
 

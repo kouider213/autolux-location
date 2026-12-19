@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '../../lib/supabase';
-import { sendEmail, bookingReceivedEmail } from '../../lib/email';
+import { sendEmail, forAgency, bookingReceivedEmail } from '../../lib/email';
 import { getRules, minAgeFor } from '../../lib/rules';
+import { visibleCars } from '../../lib/agencies';
 import { rentalDays } from '../../lib/date';
 
 export default async function handler(req, res) {
@@ -11,13 +12,13 @@ export default async function handler(req, res) {
           clientAge, clientPassport, notes, startDate, endDate } = req.body;
 
   const admin = supabaseAdmin();
-  const minAge = minAgeFor(await getRules(admin), carId);
+  const rules = await getRules(admin), minAge = minAgeFor(rules, carId);
   if (!clientAge || Number(clientAge) < minAge) {
     return res.status(400).json({ error: `Nous sommes désolés, nos assurances exigent un âge minimum de ${minAge} ans pour cette voiture.` });
   }
 
   const { data: car, error: carErr } = await admin.from('cars').select('*').eq('id', carId).single();
-  if (carErr || !car) return res.status(404).json({ error: 'Véhicule introuvable' });
+  if (carErr || !car || !visibleCars([car], rules).length) return res.status(404).json({ error: 'Véhicule introuvable' });
 
   // ── Anti double-booking: vérification backend ──────────────
   // Conflit si start_date <= existing end_date ET end_date >= existing start_date
@@ -67,11 +68,11 @@ export default async function handler(req, res) {
 
   // Email auto "réservation reçue" (si email fourni — non bloquant)
   if (booking.client_email) {
-    const { subject, html } = bookingReceivedEmail({
+    const { subject, html } = await forAgency(bookingReceivedEmail({
       client_name: booking.client_name, car_name: car.name,
       start_date: booking.start_date, end_date: booking.end_date,
       total: booking.final_price, currency: car.currency, booking_id: booking.id,
-    });
+    }), carId);
     sendEmail(booking.client_email, subject, html).catch(() => {});
   }
 

@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import { useState } from 'react';
 import { Mail, Check, Loader2 } from 'lucide-react';
 import { useLang } from '../lib/i18n';
@@ -8,12 +9,12 @@ export default function NewsletterSignup() {
   const [state, setState] = useState('idle'); // idle | loading | done | error
 
   const T = {
-    title: lang === 'ar' ? 'النشرة البريدية' : lang === 'en' ? 'Newsletter' : 'Newsletter',
-    sub: lang === 'ar' ? 'أفضل العروض قبل الجميع — سيارات، عقارات، باقات.' : lang === 'en' ? 'Best deals first — cars, real estate, packs.' : 'Nos meilleures offres en avant-première — voitures, immo, packs.',
-    ph: lang === 'ar' ? 'بريدك الإلكتروني' : lang === 'en' ? 'Your email' : 'Votre email',
-    btn: lang === 'ar' ? 'اشترك' : lang === 'en' ? 'Subscribe' : "S'inscrire",
-    done: lang === 'ar' ? 'تم تسجيلك ✅' : lang === 'en' ? "You're in ✅" : 'Inscrit ✅',
-    err: lang === 'ar' ? 'بريد غير صالح' : lang === 'en' ? 'Invalid email' : 'Email invalide',
+    title: lang === 'ar' ? 'النشرة البريدية' : lang === 'en' ? 'Newsletter' : es(lang, 'Newsletter'),
+    sub: lang === 'ar' ? 'أفضل العروض قبل الجميع — سيارات، عقارات، باقات.' : lang === 'en' ? 'Best deals first — cars, real estate, packs.' : es(lang, 'Nos meilleures offres en avant-première — voitures, immo, packs.'),
+    ph: lang === 'ar' ? 'بريدك الإلكتروني' : lang === 'en' ? 'Your email' : es(lang, 'Votre email'),
+    btn: lang === 'ar' ? 'اشترك' : lang === 'en' ? 'Subscribe' : es(lang, "S'inscrire"),
+    done: lang === 'ar' ? 'تم تسجيلك ✅' : lang === 'en' ? "You're in ✅" : es(lang, 'Inscrit ✅'),
+    err: lang === 'ar' ? 'بريد غير صالح' : lang === 'en' ? 'Invalid email' : es(lang, 'Email invalide'),
   };
 
   const submit = async (e) => {

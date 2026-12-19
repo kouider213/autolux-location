@@ -1,28 +1,31 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState, useEffect, useCallback, Fragment } from 'react';
+import { useState, useEffect, useCallback, useMemo, Fragment } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { Car, User, Check, MessageCircle, ChevronLeft, ChevronRight, AlertCircle, Phone, FileText, Loader2, Home, CalendarDays, Info, Search, RefreshCw } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { carsForAge, minAgeFor, passportFor, ruleText } from '../lib/rules';
+import { carsForAge, getRules, minAgeFor, passportFor, ruleText } from '../lib/rules';
+import { agencyFor, citiesOf, cityIdOf, cityName, visibleCars } from '../lib/agencies';
+import CityChips from '../components/CityChips';
 import { supabase } from '../lib/supabase';
 import { PUBLIC_CAR } from '../lib/publicCar';
-import { useLang } from '../lib/i18n';
+import { localizeValue, useLang } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { trackEvent } from '../lib/tracker';
 import { rentalDays } from '../lib/date';
 import { getExtras, extrasCost, extrasLines, CHILD_AGES, childAgeLabel, seatForAge, seatKind, seatsWanted, PLACES, placeLabel } from '../lib/extras';
 import { format, isWithinInterval, parseISO, isAfter, isBefore, isSameDay } from 'date-fns';
-import { fr, arDZ, enUS } from 'date-fns/locale';
+import { fr, arDZ, enUS, es as esLoc } from 'date-fns/locale';
 import { thumb } from '../lib/img';
 
 const DatePicker = dynamic(() => import('react-datepicker'), { ssr: false });
 
 const WHATSAPP_FALLBACK = '32466311469';
 
-const L3 = (lang, frT, enT, arT) => (lang === 'ar' ? arT : lang === 'en' ? enT : frT);
+const L3 = (lang, frT, enT, arT) => (lang === 'ar' ? arT : lang === 'en' ? enT : es(lang, frT));
 // 22/11 : âge prouvé → date de naissance (âge calculé) + photo de la pièce d'identité
 const ageFrom = (birth) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth || '')) return '';
@@ -90,7 +93,7 @@ function buildWhatsAppUrl(form, car, days, total, bookingId, lang = 'fr', wa = W
     ``,
     bookingId ? `🔗 Tracking: https://fikconciergerie.com/suivi/${bookingId}` : null,
     `_Request sent from the Fik Conciergerie website._`,
-  ] : ar ? [
+  ] : es(lang, ar ? [
     `🚗 *حجز جديد — فيك كونسيرجري*`,
     ``,
     `*السيارة :* ${car.name}`,
@@ -131,24 +134,28 @@ function buildWhatsAppUrl(form, car, days, total, bookingId, lang = 'fr', wa = W
     `*Durée :* ${days} jour${days > 1 ? 's' : ''}`,
     `*Total estimé :* ${fmt(total)} ${sym(car.currency)}${pending ? ' (+ options sur demande)' : ''}`,
     ``,
-    ...extrasLines(form, 'fr'),
+    ...extrasLines(form, lang === 'es' ? 'es' : 'fr'),
     form.notes ? `*Notes :* ${form.notes}` : null,
     ``,
     bookingId ? `🔗 Suivi: https://fikconciergerie.com/suivi/${bookingId}` : null,
     `_Demande envoyée depuis le site Fik Conciergerie._`,
-  ];
+  ]);
 
   return `https://wa.me/${wa}?text=${encodeURIComponent(lines.filter(l => l !== null).join('\n'))}`;
 }
 
 export default function ReservationPage({ cars: initialCars }) {
-  const { lang, t, rules } = useLang();
+  const { lang, t, rules, agency, setAgency, P } = useLang();
   const settings = useSettings();
   const wa = waNumber(settings);
   const router = useRouter();
-  const { car: preselectedId } = router.query;
+  const { car: preselectedId, ville } = router.query;
 
-  const [cars, setCars]           = useState(initialCars || []);
+  const [rawCars, setCars]        = useState(initialCars || []);
+  const cars = useMemo(() => visibleCars(rawCars, rules), [rawCars, rules]);
+  const cities = citiesOf(rules), [cityPick, setCity] = useState('');
+  const city = cities.find(c => c.id === (cityPick || ville))?.id || '';
+  const gridCars = city ? cars.filter(c => cityIdOf(rules, c.id) === city) : cars;
   const [step, setStep]           = useState(1);
   const [done, setDone]           = useState(false);
   const [loading, setLoading]     = useState(false);
@@ -227,6 +234,10 @@ export default function ReservationPage({ cars: initialCars }) {
   };
 
   const selectedCar = cars.find(c => c.id === form.carId) || null;
+  // La page suit la ville de la voiture choisie : adresse, aéroport, WhatsApp, conditions
+  const agencyId = selectedCar ? cityIdOf(rules, selectedCar.id) : city;
+  useEffect(() => { setAgency(agencyId && agencyId !== 'oran' ? agencyId : null); return () => setAgency(null); }, [agencyId]);
+  form.agency = agency;   // lu par lib/extras (nom du lieu de remise)
   const days = (() => {
     if (!form.startDate || !form.endDate) return 0;
     // Blocs de 24 h : 3→7 nov = 4 jours (même règle que Dzaryx).
@@ -288,9 +299,9 @@ export default function ReservationPage({ cars: initialCars }) {
   const validateStep1 = () => {
     const E = lang === 'en'
       ? { car: 'Please select a vehicle.', sd: 'Please choose a pickup date.', ed: 'Please choose a return date.', neg: 'Return date must be after pickup.', conf: 'This vehicle is not available on these dates. Please choose other dates.' }
-      : ar
+      : es(lang, ar
       ? { car: 'يرجى اختيار سيارة.', sd: 'يرجى اختيار تاريخ الانطلاق.', ed: 'يرجى اختيار تاريخ العودة.', neg: 'تاريخ العودة يجب أن يكون بعد الانطلاق.', conf: 'السيارة غير متوفّرة في هذه التواريخ. اختر تواريخ أخرى.' }
-      : { car: 'Veuillez sélectionner un véhicule.', sd: 'Veuillez choisir une date de départ.', ed: 'Veuillez choisir une date de retour.', neg: 'La date de retour doit être après le départ.', conf: 'Le véhicule n\'est pas disponible sur ces dates. Veuillez choisir d\'autres dates.' };
+      : { car: 'Veuillez sélectionner un véhicule.', sd: 'Veuillez choisir une date de départ.', ed: 'Veuillez choisir une date de retour.', neg: 'La date de retour doit être après le départ.', conf: 'Le véhicule n\'est pas disponible sur ces dates. Veuillez choisir d\'autres dates.' });
     if (!form.carId)    { setErr1(E.car); return false; }
     if (!form.startDate){ setErr1(E.sd); return false; }
     if (!form.endDate)  { setErr1(E.ed); return false; }
@@ -311,9 +322,9 @@ export default function ReservationPage({ cars: initialCars }) {
   const validateStep2 = () => {
     const E = lang === 'en'
       ? { name: 'Enter your full name.', phone: 'Enter your phone number.', age: 'Enter your date of birth.', ageInv: 'Invalid age.', ageMin: `Minimum age ${minAge} required for this car (insurance requirement).` }
-      : ar
+      : es(lang, ar
       ? { name: 'أدخل اسمك الكامل.', phone: 'أدخل رقم هاتفك.', age: 'أدخل تاريخ ميلادك.', ageInv: 'عمر غير صحيح.', ageMin: `السن الأدنى المطلوب لهذه السيارة ${minAge} سنة (شرط التأمين).` }
-      : { name: 'Entrez votre nom complet.', phone: 'Entrez votre numéro de téléphone.', age: 'Entrez votre date de naissance.', ageInv: 'Âge invalide.', ageMin: `Âge minimum ${minAge} ans requis pour cette voiture (exigence assurance).` };
+      : { name: 'Entrez votre nom complet.', phone: 'Entrez votre numéro de téléphone.', age: 'Entrez votre date de naissance.', ageInv: 'Âge invalide.', ageMin: `Âge minimum ${minAge} ans requis pour cette voiture (exigence assurance).` });
     if (!form.name.trim()) { setErr2(E.name); return false; }
     if (!form.phone.trim()){ setErr2(E.phone); return false; }
     if (!form.age)         { setErr2(E.age); return false; }
@@ -350,6 +361,7 @@ export default function ReservationPage({ cars: initialCars }) {
   const handleSubmit = async () => {
     if (!validateStep2()) return;
     const extrasFr = extrasLines(form, 'fr');
+    if (lang === 'es') extrasFr.unshift('🗣️ Langue du client : espagnol');
     // 26/11 : « Recommandé par » (nom ou code) → visible dans la notif Telegram + notes ; la personne devient client prioritaire
     if (form.referral && form.referral.trim()) extrasFr.push(`⭐ Recommandé par : ${form.referral.trim().slice(0, 60)}`);
     const costFr = extrasCost(form, extras, days, 'fr');
@@ -380,7 +392,7 @@ export default function ReservationPage({ cars: initialCars }) {
       if (selectedCar) {
         const r = await fetch('/api/reserve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           car_id: form.carId, client_name: form.name, client_phone: form.phone, client_age: ageNum, client_email: form.email || null, client_passport: form.passport || null,
-          client_lang: lang || 'fr', start_date: form.startDate, end_date: form.endDate, final_price: total, notes: notesWithProof }) }).catch(() => null);
+          client_lang: lang === 'es' ? 'en' : lang || 'fr', start_date: form.startDate, end_date: form.endDate, final_price: total, notes: notesWithProof }) }).catch(() => null);
         const j = r ? await r.json().catch(() => ({})) : {};
         if (r?.status === 409) { setLoading(false); taken(); return; }
         // Autre souci : la demande part quand même par email + Telegram juste en dessous, rien n'est perdu
@@ -473,7 +485,7 @@ export default function ReservationPage({ cars: initialCars }) {
               {/* Suivi de la demande — bouton principal */}
               <Link href={bookingId ? `/suivi/${bookingId}` : '/mes-reservations'}
                 className="flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-400 text-noir-950 font-bold py-3.5 rounded-xl transition-colors shadow-[0_4px_16px_rgba(226,182,20,0.3)]">
-                <Search size={17} />{lang === 'ar' ? 'تتبّع طلبي' : lang === 'en' ? 'Track my request' : 'Suivre ma demande'}
+                <Search size={17} />{lang === 'ar' ? 'تتبّع طلبي' : lang === 'en' ? 'Track my request' : es(lang, 'Suivre ma demande')}
               </Link>
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-semibold py-3.5 rounded-xl transition-colors shadow-[0_4px_16px_rgba(37,211,102,0.3)]">
@@ -496,7 +508,7 @@ export default function ReservationPage({ cars: initialCars }) {
                     ? 'يمكنك متابعة طلبك في أي وقت من صفحة «حجوزاتي» باستخدام رقم هاتفك أو بريدك الإلكتروني. سيصلك أيضاً بريد تأكيد الاستلام.'
                     : lang === 'en'
                     ? 'You can track your request anytime in “My bookings” using your phone or email. A confirmation email has also been sent.'
-                    : 'Vous pouvez suivre votre demande à tout moment dans « Mes réservations » avec votre téléphone ou votre email. Un email de confirmation vous a aussi été envoyé.'}
+                    : es(lang, 'Vous pouvez suivre votre demande à tout moment dans « Mes réservations » avec votre téléphone ou votre email. Un email de confirmation vous a aussi été envoyé.')}
                 </p>
               </div>
               <div className="flex items-start gap-2 bg-amber-500/[0.06] border border-amber-500/20 rounded-xl p-4 text-left">
@@ -511,12 +523,12 @@ export default function ReservationPage({ cars: initialCars }) {
     );
   }
 
-  const L = (frT, enT, arT) => (lang === 'ar' ? arT : lang === 'en' ? enT : frT);
+  const L = (frT, enT, arT) => P(lang === 'ar' ? arT : lang === 'en' ? enT : es(lang, frT));
   const priceTag = (v, unit) => {
     if (v === '' || v === null || v === undefined || isNaN(Number(v))) return L('Sur demande', 'On request', 'حسب الطلب');
     return Number(v) === 0 ? L('Offert', 'Free', 'مجاني') : `+${fmt(v)} €${unit}`;
   };
-  const dloc = lang === 'ar' ? arDZ : lang === 'en' ? enUS : fr;
+  const dloc = lang === 'ar' ? arDZ : lang === 'en' ? enUS : lang === 'es' ? esLoc : fr;
   const nice = (d) => { try { const x = format(parseISO(d), 'EEE d MMM', { locale: dloc }); return x.charAt(0).toUpperCase() + x.slice(1); } catch { return d; } };
   const scrollErr = () => setTimeout(() => document.getElementById('res-err')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
   const goStep2 = () => {
@@ -543,12 +555,12 @@ export default function ReservationPage({ cars: initialCars }) {
   return (
     <>
       <Head>
-        <title>{lang === 'ar' ? 'حجز سيارة في وهران — فيك كونسيرجري' : lang === 'en' ? 'Book a Car in Oran — Fik Conciergerie' : 'Réserver une voiture à Oran — Fik Conciergerie'}</title>
+        <title>{lang === 'ar' ? 'حجز سيارة في وهران — فيك كونسيرجري' : lang === 'en' ? 'Book a Car in Oran — Fik Conciergerie' : es(lang, 'Réserver une voiture à Oran — Fik Conciergerie')}</title>
         <meta name="description" content={lang === 'ar'
           ? 'احجز سيارتك في وهران بدون كفالة. اختر السيارة والتواريخ، التسليم والإرجاع في مطار وهران أو الوكالة. 7/7.'
           : lang === 'en'
           ? 'Book your car in Oran without a deposit. Pick your vehicle and dates — handover and return at Oran airport or our agency. 7/7, fast WhatsApp reply.'
-          : 'Réservez votre voiture à Oran sans caution. Choisissez le véhicule et les dates, remise et retour à l\'aéroport d\'Oran ou à l\'agence. 7j/7, réponse rapide sur WhatsApp.'} />
+          : es(lang, 'Réservez votre voiture à Oran sans caution. Choisissez le véhicule et les dates, remise et retour à l\'aéroport d\'Oran ou à l\'agence. 7j/7, réponse rapide sur WhatsApp.')} />
         <link rel="canonical" href="https://fikconciergerie.com/reservation" />
         <meta property="og:title" content="Réserver une voiture à Oran — Fik Conciergerie" />
         <meta property="og:description" content="Réservation simple, sans caution. Véhicule + dates, on s'occupe du reste." />
@@ -617,8 +629,9 @@ export default function ReservationPage({ cars: initialCars }) {
 
                       {showGrid ? (
                         <>
+                          <CityChips cities={cities} value={city} onChange={id => { setCity(id); setForm(f => (f.carId && id && cityIdOf(rules, f.carId) !== id ? { ...f, carId: '', startDate: '', endDate: '' } : f)); }} lang={lang} count={id => cars.filter(c => cityIdOf(rules, c.id) === id).length} className="mb-4 pb-1" />
                           <div className="snap-row md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:mx-0 md:px-0 md:pb-0">
-                            {cars.map(car => {
+                            {gridCars.map(car => {
                               const on = car.id === form.carId;
                               return (
                                 <button key={car.id} type="button" onClick={() => selectCar(car.id)}
@@ -629,13 +642,13 @@ export default function ReservationPage({ cars: initialCars }) {
                                       ? <img src={thumb(car.image_url, 500)} alt={car.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                       : <div className="w-full h-full grid place-items-center"><Car size={28} className="text-gold-500/30" /></div>}
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-                                    {car.category && <span className="absolute bottom-2.5 left-3 text-[10px] uppercase tracking-[0.2em] text-gold-300/90">{car.category}</span>}
+                                    {car.category && <span className="absolute bottom-2.5 left-3 text-[10px] uppercase tracking-[0.2em] text-gold-300/90">{localizeValue(car.category, lang)}</span>}
                                     {on && <span className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-gold-500 text-noir-950 grid place-items-center"><Check size={15} /></span>}
                                   </div>
                                   <div className="p-3.5">
                                     <p className="text-white font-semibold text-sm truncate">{car.name}</p>
                                     <div className="flex items-baseline justify-between gap-2 mt-1">
-                                      <span className="text-white/35 text-xs truncate">{car.seats ? `${car.seats} ${L('places', 'seats', 'مقاعد')}` : ''}{car.fuel ? ` · ${car.fuel}` : ''}</span>
+                                      <span className="text-white/35 text-xs truncate">{car.seats ? `${car.seats} ${L('places', 'seats', 'مقاعد')}` : ''}{car.fuel ? ` · ${localizeValue(car.fuel, lang)}` : ''}</span>
                                       <span className="text-gold-400 font-bold text-sm whitespace-nowrap">{fmt(car.resale_price)} {sym(car.currency)}<span className="text-white/30 font-normal text-[11px]">{t('res.perday')}</span></span>
                                     </div>
                                   </div>
@@ -659,10 +672,10 @@ export default function ReservationPage({ cars: initialCars }) {
                             <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-transparent via-transparent to-black/40" />
                           </div>
                           <div className="flex-1 p-5 md:p-6 flex flex-col justify-center">
-                            <p className="text-gold-400/80 text-[10px] uppercase tracking-[0.25em] mb-1">{selectedCar.category}</p>
+                            <p className="text-gold-400/80 text-[10px] uppercase tracking-[0.25em] mb-1">{localizeValue(selectedCar.category, lang)}</p>
                             <p className="font-display text-2xl md:text-3xl text-white font-bold leading-tight">{selectedCar.name}</p>
                             <div className="flex flex-wrap gap-1.5 mt-3">
-                              {[selectedCar.seats && `${selectedCar.seats} ${L('places', 'seats', 'مقاعد')}`, selectedCar.fuel, selectedCar.transmission, L('Sans caution', 'No deposit', 'بدون كفالة')].filter(Boolean).map(x => (
+                              {[selectedCar.seats && `${selectedCar.seats} ${L('places', 'seats', 'مقاعد')}`, localizeValue(selectedCar.fuel, lang), localizeValue(selectedCar.transmission, lang), L('Sans caution', 'No deposit', 'بدون كفالة')].filter(Boolean).map(x => (
                                 <span key={x} className="text-[11px] text-white/60 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.07]">{x}</span>
                               ))}
                             </div>
@@ -878,7 +891,7 @@ export default function ReservationPage({ cars: initialCars }) {
                           <div key={k}>
                             <label className="label-dark">{lbl}</label>
                             <select value={form[k]} onChange={set(k)} className="input-dark">
-                              {PLACES.map(p => <option key={p} value={p}>{placeLabel(p, lang)}</option>)}
+                              {PLACES.map(p => <option key={p} value={p}>{placeLabel(p, lang, agency)}</option>)}
                             </select>
                             {form[k] === 'aeroport' && <p className="text-gold-400/70 text-[11px] mt-1.5">{priceTag(extras.delivery_airport, L(' / trajet', ' / trip', ' / رحلة'))}</p>}
                           </div>
@@ -1052,7 +1065,8 @@ export async function getStaticProps() {
   try {
     if (!supabase) return { props: { cars: [] }, revalidate: 60 };
     const { data } = await supabase.from('cars').select(PUBLIC_CAR).eq('available', true).order('resale_price');
-    return { props: { cars: data || [] }, revalidate: 60 };
+    const rules = await getRules();
+    return { props: { cars: visibleCars(data || [], rules), ...(rules.agencies ? { rules } : {}) }, revalidate: 60 };
   } catch {
     return { props: { cars: [] }, revalidate: 60 };
   }

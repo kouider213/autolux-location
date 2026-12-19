@@ -3,6 +3,8 @@
 // Sécurité : en-tête secret posé au setWebhook (dérivé de INTERNAL_API_TOKEN) + seul SON chat Telegram est obéi.
 import crypto from 'crypto';
 import { supabaseAdmin } from '../../lib/supabase';
+import { agencyFor, placeText } from '../../lib/agencies';
+import { getRules } from '../../lib/rules';
 import { tgCall, TG_CHAT, waLink } from '../../lib/telegramNotify';
 
 const SITE = 'https://fikconciergerie.com';
@@ -71,7 +73,7 @@ export default async function handler(req, res) {
   const admin = supabaseAdmin();
   try {
     if (kind === 'bk') {
-      const { data: b } = await admin.from('bookings').select('id, status, client_name, client_phone, client_lang, start_date, end_date, nb_days, final_price, client_price_per_day, currency, notes, cars(name)').eq('id', id).single();
+      const { data: b } = await admin.from('bookings').select('id, car_id, status, client_name, client_phone, client_lang, start_date, end_date, nb_days, final_price, client_price_per_day, currency, notes, cars(name)').eq('id', id).single();
       if (!b) { await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: 'Réservation introuvable' }); return res.status(200).json({ ok: true }); }
       if (b.status !== 'PENDING') { await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: `Déjà traitée (${b.status})` }); await done(cq, `ℹ️ Déjà traitée : ${b.status}`); return res.status(200).json({ ok: true }); }
       const accept = act === 'acc';
@@ -86,7 +88,7 @@ export default async function handler(req, res) {
       // Dzaryx est prévenu (il connaît le nouveau statut pour la suite : WhatsApp de confirmation, bouclier…)
       fetch(`${SITE}/api/notify-dzaryx`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'booking_status', data: { id, status: accept ? 'CONFIRMED' : 'REJECTED', car_name: b.cars?.name, client_name: b.client_name, via: 'bouton Telegram' } }) }).catch(() => {});
       await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: accept ? '✅ Acceptée' : '❌ Refusée' });
-      const wa = accept ? (waLink(b.client_phone) ? { confirm: `${waLink(b.client_phone)}?text=${encodeURIComponent(confirmText(b, Math.round(Number(d.finalPrice ?? b.final_price ?? 0))))}` } : null) : waLink(b.client_phone) ? { autre: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'autre'))}`, complet: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'complet'))}` } : null;
+      const wa = accept ? (waLink(b.client_phone) ? { confirm: `${waLink(b.client_phone)}?text=${encodeURIComponent(placeText(confirmText(b, Math.round(Number(d.finalPrice ?? b.final_price ?? 0))), agencyFor(await getRules(admin), b.car_id)))}` } : null) : waLink(b.client_phone) ? { autre: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'autre'))}`, complet: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'complet'))}` } : null;
       await done(cq, accept ? `✅ ACCEPTÉE à ${hhmm()} — email au client${cal}.${wa ? ' WhatsApp de confirmation prêt : appuie 👇' : ' Pense au WhatsApp de confirmation.'}` : `❌ REFUSÉE à ${hhmm()} — email « indisponible » au client.${wa ? ' Choisis le message WhatsApp 👇 : 🚗 autre véhicule ou 📅 complet à ces dates' : ''}`, true, wa);
     } else if (kind === 'rv') {
       if (act === 'ok') { const { error } = await admin.from('reviews').update({ approved: true }).eq('id', id); if (error) throw error; }

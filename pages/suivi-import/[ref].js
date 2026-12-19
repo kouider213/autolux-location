@@ -1,3 +1,4 @@
+import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState, useCallback } from 'react';
@@ -18,7 +19,7 @@ export default function SuiviImportPage() {
   const WHATSAPP = waNumber(useSettings());
   const { lang } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
-  const L = (fr, arT, enT) => (ar ? arT : en ? enT : fr);
+  const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);

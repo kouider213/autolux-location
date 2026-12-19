@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -41,10 +42,10 @@ const INC_DESC = {
 // Composeur « Créez votre pack » : le client coche les briques → demande WhatsApp pré-remplie.
 // PC : briques à gauche + récapitulatif collant à droite ; tablette : 3 colonnes ; téléphone : 2 colonnes + barre fixe.
 function PackBuilder({ lang, whatsapp }) {
-  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : fr);
+  const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const [sel, setSel] = useState(['inc_car', 'inc_apartment']);
   const toggle = (k) => setSel((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
-  const name = (i) => (lang === 'ar' ? i.ar : lang === 'en' ? i.en : i.label);
+  const name = (i) => (lang === 'ar' ? i.ar : lang === 'en' ? i.en : es(lang, i.label));
   const chosen = INCLUSIONS.filter((i) => sel.includes(i.key));
   const msg = L(
     `Bonjour Fik Conciergerie, je voudrais un pack séjour à Oran avec : ${chosen.map(name).join(', ')}. Pouvez-vous me faire une proposition ?`,
@@ -77,7 +78,7 @@ function PackBuilder({ lang, whatsapp }) {
               <span className={`absolute top-4 ${lang === 'ar' ? 'left-4' : 'right-4'} w-6 h-6 rounded-full border flex items-center justify-center transition-all ${on ? 'bg-gold-500 border-gold-500 text-black' : 'border-white/20 text-transparent'}`}><Check size={13} strokeWidth={3} /></span>
               <span className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center mb-4 transition-colors ${on ? 'bg-gold-500/20 text-gold-300' : 'bg-white/[0.05] text-white/50'}`}><Icon size={24} /></span>
               <span className="block font-display text-base sm:text-lg md:text-xl font-bold text-white mb-1">{name(i)}</span>
-              <span className="block text-white/45 text-xs md:text-sm leading-snug">{lang === 'ar' ? d.ar : lang === 'en' ? d.en : d.fr}</span>
+              <span className="block text-white/45 text-xs md:text-sm leading-snug">{lang === 'ar' ? d.ar : lang === 'en' ? d.en : es(lang, d.fr)}</span>
             </button>
           );
         })}
@@ -117,10 +118,10 @@ const packAvailable = (p) => {
 };
 
 const priceLabel = (p, lang) => {
-  if (!p.price || p.price_type === 'sur_devis') return lang === 'ar' ? 'حسب الطلب' : lang === 'en' ? 'On quote' : 'Sur devis';
-  const suffix = p.price_type === 'jour' ? (lang === 'ar' ? '/يوم' : lang === 'en' ? '/day' : '/jour')
-               : p.price_type === 'semaine' ? (lang === 'ar' ? '/أسبوع' : lang === 'en' ? '/week' : '/semaine')
-               : (lang === 'ar' ? '/إقامة' : lang === 'en' ? ' /stay' : ' /séjour');
+  if (!p.price || p.price_type === 'sur_devis') return lang === 'ar' ? 'حسب الطلب' : lang === 'en' ? 'On quote' : es(lang, 'Sur devis');
+  const suffix = p.price_type === 'jour' ? (lang === 'ar' ? '/يوم' : lang === 'en' ? '/day' : es(lang, '/jour'))
+               : p.price_type === 'semaine' ? (lang === 'ar' ? '/أسبوع' : lang === 'en' ? '/week' : es(lang, '/semaine'))
+               : (lang === 'ar' ? '/إقامة' : lang === 'en' ? ' /stay' : es(lang, ' /séjour'));
   return `${Number(p.price).toLocaleString()} ${cur(p.currency)}${suffix}`;
 };
 
@@ -151,9 +152,9 @@ function PackCard({ p, lang }) {
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/30 to-transparent" />
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${tier.cls}`}>{lang === 'ar' ? tier.ar : lang === 'en' ? tier.en : tier.label}</span>
-          {p.featured && available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : 'Populaire'}</span>}
-          {!available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 border border-red-500/25 backdrop-blur-md ml-auto">{lang === 'ar' ? 'غير متوفر حاليا' : lang === 'en' ? 'Unavailable' : 'Indisponible'}</span>}
+          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${tier.cls}`}>{lang === 'ar' ? tier.ar : lang === 'en' ? tier.en : es(lang, tier.label)}</span>
+          {p.featured && available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : es(lang, 'Populaire')}</span>}
+          {!available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 border border-red-500/25 backdrop-blur-md ml-auto">{lang === 'ar' ? 'غير متوفر حاليا' : lang === 'en' ? 'Unavailable' : es(lang, 'Indisponible')}</span>}
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
         <div className="absolute inset-x-0 bottom-0 p-4">
@@ -172,7 +173,7 @@ function PackCard({ p, lang }) {
         <div className="flex flex-wrap gap-1.5">
           {incs.map(({ key, icon: Icon, label, ar, en }) => (
             <span key={key} className="inline-flex items-center gap-1 text-[11px] text-white/55 bg-white/[0.04] border border-white/[0.06] rounded-lg px-2 py-1">
-              <Icon size={12} className="text-gold-500/80" /> {lang === 'ar' ? ar : lang === 'en' ? en : label}
+              <Icon size={12} className="text-gold-500/80" /> {lang === 'ar' ? ar : lang === 'en' ? en : es(lang, label)}
             </span>
           ))}
         </div>
@@ -225,17 +226,17 @@ export default function PacksPage({ packs }) {
           <div className="absolute top-20 left-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-7xl mx-auto text-center">
             <div className="section-badge mb-6">
-              <Sparkles size={11} /> {cText(settings, 'packs_badge', lang, lang === 'ar' ? 'باقات كل شيء في واحد' : lang === 'en' ? 'All-in-one packs' : 'Packs tout-en-un')}
+              <Sparkles size={11} /> {cText(settings, 'packs_badge', lang, lang === 'ar' ? 'باقات كل شيء في واحد' : lang === 'en' ? 'All-in-one packs' : es(lang, 'Packs tout-en-un'))}
             </div>
             <h1 className="font-display text-5xl md:text-7xl font-bold text-white leading-none mb-5">
-              {cText(settings, 'packs_title_a', lang, lang === 'ar' ? 'باقات' : lang === 'en' ? 'Our' : 'Nos')} <span className="text-gold-gradient italic">{cText(settings, 'packs_title_b', lang, lang === 'ar' ? 'الإقامة' : lang === 'en' ? 'stay packs' : 'Packs séjour')}</span>
+              {cText(settings, 'packs_title_a', lang, lang === 'ar' ? 'باقات' : lang === 'en' ? 'Our' : es(lang, 'Nos'))} <span className="text-gold-gradient italic">{cText(settings, 'packs_title_b', lang, lang === 'ar' ? 'الإقامة' : lang === 'en' ? 'stay packs' : es(lang, 'Packs séjour'))}</span>
             </h1>
             <p className="text-white/55 max-w-xl mx-auto text-base md:text-lg leading-relaxed">
               {cText(settings, 'packs_sub', lang, lang === 'ar'
                 ? 'سيارة + سكن + جت سكي + سائق. كل شيء في باقة واحدة، حسب ميزانيتك.'
                 : lang === 'en'
                   ? 'Car, accommodation, jet ski, driver — all in one pack, from a smart getaway to tailor-made for companies.'
-                  : 'Voiture, immobilier, jet ski, chauffeur — tout réuni en un seul pack, du séjour malin au sur-mesure entreprise.')}
+                  : es(lang, 'Voiture, immobilier, jet ski, chauffeur — tout réuni en un seul pack, du séjour malin au sur-mesure entreprise.'))}
             </p>
           </div>
         </div>
@@ -248,22 +249,22 @@ export default function PacksPage({ packs }) {
                 <div className="sticky top-20 z-30 glass rounded-2xl p-3 md:p-4 mb-8 flex flex-col md:flex-row gap-3 md:items-center">
                   <div className="relative md:w-72 flex-shrink-0">
                     <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25" />
-                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder={lang === 'ar' ? 'بحث...' : lang === 'en' ? 'Search a pack...' : 'Rechercher un pack...'} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
+                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder={lang === 'ar' ? 'بحث...' : lang === 'en' ? 'Search a pack...' : es(lang, 'Rechercher un pack...')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
                     {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
                   </div>
                   <div className="flex gap-2 overflow-x-auto no-scrollbar">
                     {tierKeys.map(k => (
                       <button key={k} onClick={() => setTier(k)} className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-all ${tier === k ? 'bg-gold-500 text-noir-950' : 'bg-white/[0.04] border border-white/[0.07] text-white/40 hover:text-white/70'}`}>
-                        {k === 'Tous' ? (lang === 'ar' ? 'الكل' : lang === 'en' ? 'All' : 'Tous') : (lang === 'ar' ? TIERS[k].ar : lang === 'en' ? TIERS[k].en : TIERS[k].label)}
+                        {k === 'Tous' ? (lang === 'ar' ? 'الكل' : lang === 'en' ? 'All' : es(lang, 'Tous')) : (lang === 'ar' ? TIERS[k].ar : lang === 'en' ? TIERS[k].en : es(lang, TIERS[k].label))}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <p className="text-white/25 text-xs font-semibold uppercase tracking-widest mb-6">{filtered.length} {lang === 'ar' ? 'باقة' : (lang === 'en' ? 'pack' : 'pack') + (filtered.length > 1 ? 's' : '')}</p>
+                <p className="text-white/25 text-xs font-semibold uppercase tracking-widest mb-6">{filtered.length} {lang === 'ar' ? 'باقة' : (lang === 'en' ? 'pack' : es(lang, 'pack')) + (filtered.length > 1 ? 's' : '')}</p>
 
                 {filtered.length === 0 ? (
-                  <div className="text-center py-24"><Search size={22} className="text-white/15 mx-auto mb-4" /><p className="text-white/35">{lang === 'ar' ? 'لا توجد نتائج' : lang === 'en' ? 'No pack found' : 'Aucun pack trouvé'}</p></div>
+                  <div className="text-center py-24"><Search size={22} className="text-white/15 mx-auto mb-4" /><p className="text-white/35">{lang === 'ar' ? 'لا توجد نتائج' : lang === 'en' ? 'No pack found' : es(lang, 'Aucun pack trouvé')}</p></div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {filtered.map(p => <PackCard key={p.id} p={p} lang={lang} />)}
@@ -274,9 +275,9 @@ export default function PacksPage({ packs }) {
               /* Aucun pack publié → composeur sur mesure */
               <div className="pb-24 md:pb-0">
                 <div className="text-center mb-10">
-                  <div className="section-badge mb-4">{lang === 'ar' ? 'على المقاس' : lang === 'en' ? 'Made to measure' : 'Sur mesure'}</div>
-                  <h2 className="font-display text-3xl md:text-5xl font-bold text-white">{lang === 'ar' ? 'اصنع ' : lang === 'en' ? 'Build ' : 'Composez '}<span className="text-gold-gradient">{lang === 'ar' ? 'باقتك' : lang === 'en' ? 'your pack' : 'votre pack'}</span></h2>
-                  <p className="text-white/45 mt-4 max-w-lg mx-auto">{lang === 'ar' ? 'اختر ما تحتاجه، ونحضّر لك عرضاً كاملاً.' : lang === 'en' ? 'Pick what you need, we prepare a complete offer for you.' : 'Cochez ce dont vous avez besoin, on vous prépare une offre complète.'}</p>
+                  <div className="section-badge mb-4">{lang === 'ar' ? 'على المقاس' : lang === 'en' ? 'Made to measure' : es(lang, 'Sur mesure')}</div>
+                  <h2 className="font-display text-3xl md:text-5xl font-bold text-white">{lang === 'ar' ? 'اصنع ' : lang === 'en' ? 'Build ' : es(lang, 'Composez ')}<span className="text-gold-gradient">{lang === 'ar' ? 'باقتك' : lang === 'en' ? 'your pack' : es(lang, 'votre pack')}</span></h2>
+                  <p className="text-white/45 mt-4 max-w-lg mx-auto">{lang === 'ar' ? 'اختر ما تحتاجه، ونحضّر لك عرضاً كاملاً.' : lang === 'en' ? 'Pick what you need, we prepare a complete offer for you.' : es(lang, 'Cochez ce dont vous avez besoin, on vous prépare une offre complète.')}</p>
                 </div>
                 <PackBuilder lang={lang} whatsapp={WHATSAPP} />
               </div>

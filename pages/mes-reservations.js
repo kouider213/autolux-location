@@ -1,3 +1,4 @@
+import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -26,7 +27,7 @@ const sym = (c) => (c === 'DZD' || c === 'DA' ? 'DA' : '€');
 export default function MesReservations() {
   const { lang } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
-  const L = (fr, arT, enT) => (ar ? arT : en ? enT : fr);
+  const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
   const [phone, setPhone]   = useState('');
   const [list, setList]     = useState(null);
   const [imports, setImports] = useState([]);

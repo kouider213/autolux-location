@@ -1,9 +1,10 @@
-﻿import Link from 'next/link';
+﻿import { es } from '../lib/es';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Menu, X, LayoutDashboard, LogOut, LogIn, CalendarCheck, Heart, ChevronDown } from 'lucide-react';
-import { useLang } from '../lib/i18n';
+import { menuLangs, useLang } from '../lib/i18n';
 import { useSettings } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
 
@@ -12,11 +13,11 @@ export default function Navbar({ scrollContainerRef }) {
   const [menuOpen, setMenuOpen]   = useState(false);
   const [user, setUser]           = useState(null);
   const router = useRouter();
-  const { lang, setLang, t } = useLang();
+  const { lang, setLang, t, rules } = useLang();
   const settings = useSettings();
   const { count: favCount } = useFavorites();
   const logo = settings.logo_url || '/logo.png';
-  const favLabel = lang === 'ar' ? 'مفضلتي' : lang === 'en' ? 'Favorites' : 'Mes favoris';
+  const favLabel = lang === 'ar' ? 'مفضلتي' : lang === 'en' ? 'Favorites' : es(lang, 'Mes favoris');
 
   useEffect(() => {
     const el = scrollContainerRef?.current || window;
@@ -50,9 +51,9 @@ export default function Navbar({ scrollContainerRef }) {
     { href: '/commande-vehicule', label: t('nav.order') },
     { href: '/immo',              label: t('nav.immo') },
     { href: '/packs',             label: lang === 'ar' ? 'الباقات' : 'Packs' },
-    { href: '/entreprises',       label: lang === 'ar' ? 'الشركات' : lang === 'en' ? 'Business' : 'Entreprises' },
-    { href: '/investir',          label: lang === 'ar' ? 'استثمر في وهران' : lang === 'en' ? 'Invest' : 'Investir' },
-    { href: '/mes-reservations',  label: lang === 'ar' ? 'تتبّع طلبي' : lang === 'en' ? 'Track' : 'Suivi' },
+    { href: '/entreprises',       label: lang === 'ar' ? 'الشركات' : lang === 'en' ? 'Business' : es(lang, 'Entreprises') },
+    { href: '/investir',          label: lang === 'ar' ? 'استثمر في وهران' : lang === 'en' ? 'Invest' : es(lang, 'Investir') },
+    { href: '/mes-reservations',  label: lang === 'ar' ? 'تتبّع طلبي' : lang === 'en' ? 'Track' : es(lang, 'Suivi') },
     { href: '/reviews',           label: t('nav.reviews') },
     { href: '/blog',              label: t('nav.blog') },
     { href: '/faq',               label: t('nav.faq') },
@@ -64,13 +65,13 @@ export default function Navbar({ scrollContainerRef }) {
   const primaryLinks = links.filter(l => PRIMARY.includes(l.href));
   const moreLinks = links.filter(l => l.href !== '/' && !PRIMARY.includes(l.href));
   const moreActive = moreLinks.some(l => l.href === router.pathname);
-  const moreLabel = lang === 'ar' ? 'المزيد' : lang === 'en' ? 'More' : 'Plus';
+  const moreLabel = lang === 'ar' ? 'المزيد' : lang === 'en' ? 'More' : es(lang, 'Plus');
 
   const LangToggle = ({ className = '' }) => (
     <div className={`flex items-center gap-0.5 bg-white/[0.05] rounded-xl p-0.5 ${className}`} aria-label="Langue">
-      {[['fr', 'FR'], ['ar', 'ع'], ['en', 'EN']].map(([code, lbl]) => (
+      {menuLangs(rules, lang).map(([code, lbl]) => (
         <button key={code} onClick={() => setLang(code)}
-          className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+          className={`${menuLangs(rules, lang).length > 3 ? 'px-1.5 sm:px-2.5' : 'px-2.5'} py-1.5 rounded-lg text-xs font-bold transition-all ${
             lang === code ? 'bg-gold-500 text-noir-950' : 'text-white/60 hover:text-gold-400'
           }`}
           aria-pressed={lang === code}>
