@@ -1,4 +1,4 @@
-/* Polices chargées via <link> + preconnect dans pages/_app.js (plus rapide que @import render-blocking). */
+/* Polices : styles/fonts.css (hébergées dans public/fonts). */
 
 /* « € » de Jost : dans Bodoni Moda il ressemble à un « C » (« 25 C »). Placé en tête de la pile font-display. */
 @font-face {
