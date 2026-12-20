@@ -8,7 +8,7 @@ let org = BASE, at = 0, busy = null;
 async function read() {
   const s = await getSettings();
   if (!s.id) return org;   // réglages illisibles : on garde les derniers connus
-  const wa = String(s.whatsapp || '').replace(/\D/g, ''), local = phoneInfo(s)?.tel, rules = cleanRules(s.content?.rules, s.content?.agencies);
+  const wa = String(s.whatsapp || '').replace(/\D/g, ''), local = phoneInfo(s)?.tel, rules = cleanRules(s.content?.rules, s.content?.agencies, s.content?.partner_rules);
   org = { tel: local ? [local, `+${wa}`] : wa ? `+${wa}` : BASE.tel, email: s.email || BASE.email, rules: JSON.stringify(rules) === ORIGINE ? null : rules };
   globalThis.__FIK_RULES = org.rules || undefined;
   at = Date.now();

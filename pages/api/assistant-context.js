@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     }
   } catch { /* fallback defaults */ }
 
-  const rules = cleanRules(settings.content?.rules, settings.content?.agencies);
+  const rules = cleanRules(settings.content?.rules, settings.content?.agencies, settings.content?.partner_rules);
   cars = visibleCars(cars, rules).map(({ id, city_slug: _c, ...c }) => ({ ...c, ...(rules.agencies ? { ville: agencyFor(rules, id)?.city || 'Oran' } : {}) }));
   if (conditions) conditions = conditions.map(c => ({ ...c, text_fr: ruleText(c.text_fr, rules), text_ar: ruleText(c.text_ar, rules) }));
   const own = condOf(rules);
