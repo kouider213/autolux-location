@@ -27,7 +27,7 @@ const STATUS_BADGE = {
 
 export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
   const { t, lang } = useLang();
-  const descTr = useTranslated(vehicle.description || '');
+  const descTr = useTranslated(vehicle?.description || '');
   const WHATSAPP = waNumber(useSettings());
   const [photos, setPhotos] = useState(initialPhotos || []);
   const [active, setActive] = useState(0);
@@ -215,12 +215,14 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
   );
 }
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, res }) {
   try {
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-    const { data: vehicle } = await client.from('vehicles_for_sale').select('*').eq('id', params.id).single();
+    const { data: vehicle, error } = await client.from('vehicles_for_sale').select('*').eq('id', params.id).single();
+    if (!vehicle) res.statusCode = !error || ['PGRST116', '22P02'].includes(error.code) ? 404 : 503;
     return { props: { vehicle: vehicle || null, photos: [] } };
   } catch {
+    res.statusCode = 503;
     return { props: { vehicle: null, photos: [] } };
   }
 }

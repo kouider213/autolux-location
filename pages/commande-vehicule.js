@@ -186,8 +186,8 @@ export default function CommandeVehiculePage() {
   return (
     <>
       <Head>
-        <title>Commande &amp; Importation de véhicule — Fik Conciergerie</title>
-        <meta name="description" content="Commandez le véhicule de vos rêves. Fik Conciergerie le recherche, l'achète et l'achemine jusqu'en Algérie. Demande sur mesure via WhatsApp." />
+        <title>{{ en: "Order & import a vehicle — Fik Conciergerie", ar: "طلب واستيراد السيارات — فيك كونسيرجري", es: "Pedido e importación de vehículos — Fik Conciergerie" }[lang] || "Commande & Importation de véhicule — Fik Conciergerie"}</title>
+        <meta name="description" content={{ en: "Order the car you want. Fik Conciergerie finds it, buys it and ships it to Algeria.", ar: "اطلب سيارتك. فيك كونسيرجري تبحث عنها وتشتريها وتوصلها إلى الجزائر." }[lang] || "Commandez le véhicule de vos rêves. Fik Conciergerie le recherche, l'achète et l'achemine jusqu'en Algérie. Demande sur mesure via WhatsApp."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">

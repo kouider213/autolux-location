@@ -303,15 +303,16 @@ export default function CarDetail({ car, photos: initialPhotos }) {
   );
 }
 
-export async function getServerSideProps({ params, resolvedUrl }) {
+export async function getServerSideProps({ params, resolvedUrl, res }) {
   try {
     const supabaseClient = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     );
     const rules = await getRules(supabaseClient);
-    const { data: found } = await supabaseClient.from('cars').select(PUBLIC_CAR).eq('id', carIdFromParam(params.id)).single();
+    const { data: found, error } = await supabaseClient.from('cars').select(PUBLIC_CAR).eq('id', carIdFromParam(params.id)).single();
     const car = found ? visibleCars([found], rules)[0] : null;   // voiture d'une ville pas encore ouverte = introuvable
+    if (!car) res.statusCode = !error || ['PGRST116', '22P02'].includes(error.code) ? 404 : 503;   // introuvable ≠ base en panne
     // Ancienne adresse /cars/<id> (ou nom changé) → adresse lisible, en gardant ?lang= etc.
     const want = car ? carHref(car) : null;
     if (want && `/cars/${params.id}` !== want) {
@@ -321,6 +322,7 @@ export async function getServerSideProps({ params, resolvedUrl }) {
     const city = car ? cityIdOf(rules, car.id) : ORAN;
     return { props: { car: car || null, rules, ...(city !== ORAN ? { agencyId: city } : {}) } };
   } catch {
+    res.statusCode = 503;
     return { props: { car: null } };
   }
 }

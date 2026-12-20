@@ -44,8 +44,8 @@ export default function ConditionsPage() {
   return (
     <>
       <Head>
-        <title>Conditions — Fik Conciergerie</title>
-        <meta name="description" content="Conditions générales Fik Conciergerie : location, vente, immobilier. Tout passe par WhatsApp." />
+        <title>{{ en: "Terms — Fik Conciergerie", ar: "الشروط — فيك كونسيرجري", es: "Condiciones — Fik Conciergerie" }[lang] || "Conditions — Fik Conciergerie"}</title>
+        <meta name="description" content={{ en: "Fik Conciergerie terms: rental, sales, real estate. Everything goes through WhatsApp.", ar: "شروط فيك كونسيرجري: الكراء، البيع، العقارات." }[lang] || "Conditions générales Fik Conciergerie : location, vente, immobilier. Tout passe par WhatsApp."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0e0e0e]">

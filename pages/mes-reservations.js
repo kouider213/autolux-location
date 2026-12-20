@@ -33,23 +33,29 @@ export default function MesReservations() {
   const [imports, setImports] = useState([]);
   const [dossiers, setDossiers] = useState([]);
   const [loading, setLoad]  = useState(false);
+  const [err, setErr]       = useState('');
 
   const search = async () => {
     if (phone.trim().length < 4) return;
-    setLoad(true); setList(null); setImports([]); setDossiers([]);
+    setErr(''); setLoad(true); setList(null); setImports([]); setDossiers([]);
     try {
       const [rb, ri, rd] = await Promise.all([
         fetch('/api/my-bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone }) }),
         fetch('/api/import-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone }) }),
         fetch('/api/dossier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone }) }),
       ]);
+      if (!rb.ok) throw new Error(String(rb.status));
       const db = await rb.json();
       setList(db.bookings || []);
       const di = await ri.json().catch(() => ({}));
       setImports(di?.order ? [di.order] : []);
       const dd = await rd.json().catch(() => ({}));
       setDossiers(dd?.dossier ? [dd.dossier] : []);
-    } catch { setList([]); }
+    } catch (e) {   // une panne n'est pas « aucune réservation »
+      setErr(e.message === '429'
+        ? L('Trop de recherches. Réessayez dans quelques minutes.', 'عمليات بحث كثيرة. أعد المحاولة بعد دقائق.', 'Too many searches. Try again in a few minutes.')
+        : L('Recherche impossible pour le moment. Vérifiez votre connexion et réessayez.', 'تعذّر البحث حالياً. تحقق من الاتصال وأعد المحاولة.', 'Search unavailable right now. Check your connection and try again.'));
+    }
     setLoad(false);
   };
 
@@ -82,6 +88,8 @@ export default function MesReservations() {
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
             </button>
           </div>
+
+          {err && <p role="alert" className="text-amber-400 text-sm text-center mb-6">{err}</p>}
 
           {/* Commandes d'importation */}
           {imports.length > 0 && (
@@ -172,7 +180,7 @@ export default function MesReservations() {
                               </Link>
                             )}
                             {['COMPLETED', 'REJECTED'].includes(b.status) && (
-                              <Link href={{ pathname: '/reservation', query: { car: b.car_id || '', name: b.client_name || '', phone: b.client_phone || '', email: b.client_email || '', age: b.client_age || '', passport: b.client_passport || '', birth: b.client_birth || '' } }}
+                              <Link href={{ pathname: '/reservation', query: { car: b.car_id || '', name: b.client_name || '', ...(phone.includes('@') ? { email: phone.trim() } : phone.replace(/\D/g, '').length >= 9 ? { phone: phone.trim() } : {}) } }}
                                 className="inline-flex items-center gap-1 text-xs font-semibold bg-gold-500/15 text-gold-400 px-3 py-1.5 rounded-lg">
                                 <RefreshCw size={11} />{L('Re-réserver', 'احجز مجدداً', 'Re-book')}
                               </Link>

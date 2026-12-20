@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   }
 
   // Notif Telegram à Kouider (toujours, même sans email client)
-  await notifyTelegram(buildNotif({
+  const notif = await notifyTelegram(buildNotif({
     icon: '🚗', type: 'Nouvelle RÉSERVATION',
     name: client_name, phone: client_phone, email: client_email, lang,
     lines: [car_name ? `🚘 ${car_name}` : '', cityLine, (start_date || end_date) ? `📅 ${start_date || '?'} → ${end_date || '?'}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, ...(Array.isArray(extras) ? extras.map(String).slice(0, 10) : []), client_name ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
   if (client_email && /@/.test(client_email)) {
     const { subject, html } = await forAgency(bookingReceivedEmail({ client_name, car_name, start_date, end_date, total, currency, booking_id, lang }), carId);
     const r = await sendEmail(client_email, subject, html);
-    return res.status(200).json({ ok: !!r.ok });
+    return res.status(200).json({ ok: !!r.ok, notified: !!notif?.ok });
   }
-  return res.status(200).json({ ok: true, emailSkipped: true });
+  return res.status(200).json({ ok: true, emailSkipped: true, notified: !!notif?.ok });
 }

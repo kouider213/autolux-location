@@ -165,8 +165,8 @@ export default function VenteVoituresPage({ vehicles }) {
   return (
     <>
       <Head>
-        <title>Véhicules à vendre — Fik Conciergerie Oran</title>
-        <meta name="description" content="Véhicules d'occasion à vendre à Oran. Voitures vérifiées. Achetez ou proposez votre véhicule via Fik Conciergerie." />
+        <title>{{ en: "Cars for sale — Fik Conciergerie Oran", ar: "سيارات للبيع — فيك كونسيرجري وهران", es: "Coches en venta — Fik Conciergerie Orán" }[lang] || "Véhicules à vendre — Fik Conciergerie Oran"}</title>
+        <meta name="description" content={{ en: "Used cars for sale in Oran. Checked vehicles. Buy or offer your car through Fik Conciergerie.", ar: "سيارات مستعملة للبيع في وهران. سيارات مفحوصة." }[lang] || "Véhicules d'occasion à vendre à Oran. Voitures vérifiées. Achetez ou proposez votre véhicule via Fik Conciergerie."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">

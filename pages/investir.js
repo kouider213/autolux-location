@@ -35,8 +35,8 @@ export default function InvestirPage() {
   return (
     <>
       <Head>
-        <title>Investir à Oran depuis l'étranger — Fik Conciergerie</title>
-        <meta name="description" content="Algériens du monde : investissez à Oran en toute confiance. Immobilier locatif, achat/revente, véhicules, conciergerie clé en main gérée sur place par Fik Conciergerie." />
+        <title>{{ en: "Invest in Oran from abroad — Fik Conciergerie", ar: "الاستثمار في وهران من الخارج — فيك كونسيرجري", es: "Invertir en Orán desde el extranjero — Fik Conciergerie" }[lang] || "Investir à Oran depuis l'étranger — Fik Conciergerie"}</title>
+        <meta name="description" content={{ en: "Invest in Oran with confidence from abroad: rental property, resale, vehicles, all managed locally by Fik Conciergerie.", ar: "استثمر في وهران بكل ثقة من الخارج: عقارات، سيارات وتسيير محلي من فيك كونسيرجري." }[lang] || "Algériens du monde : investissez à Oran en toute confiance. Immobilier locatif, achat/revente, véhicules, conciergerie clé en main gérée sur place par Fik Conciergerie."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]" dir={lang === 'ar' ? 'rtl' : 'ltr'}>

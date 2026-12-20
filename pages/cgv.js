@@ -27,6 +27,7 @@ export default function CGV() {
 
 ## 1. Location de véhicule
 - Âge minimum : ${rules.min_age} ans (exigence de nos assurances).${exceptionLines(rules).map(x => `\n- ${x}`).join('')}
+- Durée minimum : 4 jours (une journée = 24 heures).
 - Aucune caution — zéro dépôt de garantie.
 - Acompte équivalent à 3 jours de location pour confirmer, déduit du total.
 - Documents : passeport et permis valides ; le passeport est ${rules.passport ? 'conservé durant la location' : 'vérifié puis rendu tout de suite'}.

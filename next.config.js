@@ -13,6 +13,15 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // 20/12 : protections de base (pas d'affichage du site dans une page étrangère, liens privés jamais transmis ailleurs)
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      {
         source: '/fonts/:file*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },

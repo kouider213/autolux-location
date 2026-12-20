@@ -252,14 +252,16 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
   );
 }
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, res }) {
   try {
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-    const { data: pack } = await client.from('packs')
+    const { data: pack, error } = await client.from('packs')
       .select('*, car:cars(id, name, image_url, available, category, seats, fuel), property:properties(id, title, city, district, status, image_url, transaction, rooms)')
       .eq('id', params.id).single();
+    if (!pack) res.statusCode = !error || ['PGRST116', '22P02'].includes(error.code) ? 404 : 503;
     return { props: { pack: pack || null, photos: [] } };
   } catch {
+    res.statusCode = 503;
     return { props: { pack: null, photos: [] } };
   }
 }

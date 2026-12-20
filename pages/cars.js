@@ -59,7 +59,7 @@ export default function CarsPage({ cars: initialCars }) {
   return (
     <>
       <Head>
-        <title>Location voiture Oran — toutes nos voitures et prix | FK Location</title>
+        <title>{{ en: "Car rental in Oran — all our cars and prices | FK Location", ar: "كراء السيارات في وهران — كل السيارات والأسعار | FK Location", es: "Alquiler de coches en Orán — todos los coches y precios | FK Location" }[lang] || "Location voiture Oran — toutes nos voitures et prix | FK Location"}</title>
         <meta name="description" content={P("Toutes nos voitures à louer à Oran avec le prix par jour : citadines, SUV, 9 places et premium. Sans caution, kilométrage illimité, livraison à l'aéroport.")} />
         <link rel="canonical" href="https://fikconciergerie.com/cars" key="canonical" />
         {/* Liste des voitures lisible par Google et les IA (Aperçu IA, ChatGPT…) — jamais de « disponible » */}

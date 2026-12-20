@@ -203,8 +203,8 @@ export default function ImmoPage({ properties }) {
   return (
     <>
       <Head>
-        <title>Immobilier — Location & Vente à Oran — Fik Conciergerie</title>
-        <meta name="description" content="Biens immobiliers à louer et à vendre à Oran. Appartements, villas, locaux. Propriétaires : confiez-nous votre bien." />
+        <title>{{ en: "Real estate — Rentals & sales in Oran — Fik Conciergerie", ar: "عقارات للكراء والبيع في وهران — فيك كونسيرجري", es: "Inmuebles en alquiler y venta en Orán — Fik Conciergerie" }[lang] || "Immobilier — Location & Vente à Oran — Fik Conciergerie"}</title>
+        <meta name="description" content={{ en: "Properties to rent and buy in Oran: apartments, villas, commercial premises. Owners: entrust us with your property.", ar: "عقارات للكراء والبيع في وهران: شقق، فيلات ومحلات." }[lang] || "Biens immobiliers à louer et à vendre à Oran. Appartements, villas, locaux. Propriétaires : confiez-nous votre bien."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">

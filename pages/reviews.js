@@ -56,8 +56,8 @@ export default function ReviewsPage({ reviews: initialReviews }) {
   return (
     <>
       <Head>
-        <title>Avis Clients — Fik Conciergerie</title>
-        <meta name="description" content="Lisez les témoignages de nos clients satisfaits et partagez votre expérience." />
+        <title>{{ en: "Client reviews — Fik Conciergerie", ar: "آراء الزبائن — فيك كونسيرجري", es: "Opiniones de clientes — Fik Conciergerie" }[lang] || "Avis Clients — Fik Conciergerie"}</title>
+        <meta name="description" content={{ en: "Read what our clients say and share your own experience.", ar: "اقرأ آراء زبائننا وشارك تجربتك." }[lang] || "Lisez les témoignages de nos clients satisfaits et partagez votre expérience."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0e0e0e]">

@@ -20,7 +20,8 @@ export default async function handler(req, res) {
   // Vérifie la réservation si fournie → avis vérifié + nom auto
   if (bookingId) {
     const { data: b } = await admin.from('bookings').select('client_name, status').eq('id', bookingId).maybeSingle();
-    if (b) { verified = true; name = b.client_name || name; }
+    // « Vérifié » = la location a vraiment eu lieu (avant : une demande refusée ou en attente suffisait)
+    if (b) { verified = ['ACTIVE', 'COMPLETED'].includes(b.status); name = b.client_name || name; }
   }
   if (!name) return res.status(400).json({ error: 'nom requis' });
 

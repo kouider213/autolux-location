@@ -16,20 +16,30 @@ import Analytics from '../components/Analytics';
 // Pages privées / sans intérêt pour Google : noindex (espace client, admin, suivis, 404)
 const PRIVATE = /^\/(admin|login|reset-password|favoris|mes-reservations|suivi|suivi-dossier|suivi-import|avis|sign|404)(\/|$)/;
 
+// Re-réservation : nom, téléphone… sont dans l'adresse → jamais enregistrés dans les statistiques
+const noPersonal = (url) => {
+  const [p, q] = String(url).split('#')[0].split('?');
+  if (!q) return p;
+  const s = new URLSearchParams(q);
+  ['name', 'phone', 'email', 'age', 'birth', 'passport'].forEach((k) => s.delete(k));
+  return s.toString() ? `${p}?${s}` : p;
+};
+
 const Toaster = dynamic(() => import('react-hot-toast').then(mod => mod.Toaster), { ssr: false });
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
-  const path = router.asPath === '/' ? '' : router.asPath.split(/[?#]/)[0];
+  const path = router.asPath.split(/[?#]/)[0].replace(/^\/(index)?$/, '');   // accueil : Next écrit « /index » à la construction
   const pageUrl = `https://fikconciergerie.com${path}`;
-  const noindex = PRIVATE.test(router.pathname);
+  // Voiture, pack ou véhicule qui n'existe plus : ne pas le laisser dans Google
+  const noindex = PRIVATE.test(router.pathname) || ['car', 'pack', 'vehicle'].some((k) => pageProps[k] === null);
   const ag = pageProps.agencyId ? pageProps.rules?.agencies?.list.find((a) => a.id === pageProps.agencyId) : null;   // page d'une autre ville
 
   useEffect(() => {
     // Track initial page — chemin + paramètres (ex. /entreprises?ref=… des mails de démarchage Dzaryx)
-    trackPageView(window.location.pathname + window.location.search);
+    trackPageView(noPersonal(window.location.pathname + window.location.search));
     // Track on route change
-    const handleRouteChange = (url) => trackPageView(url);
+    const handleRouteChange = (url) => trackPageView(noPersonal(url));
     router.events.on('routeChangeComplete', handleRouteChange);
     // Clic vers WhatsApp / téléphone = un client qui nous contacte : compté dans le parcours (rapport de 21h)
     const onClick = (e) => {

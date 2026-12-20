@@ -7,6 +7,7 @@ import ShareButtons from '../../components/ShareButtons';
 import { useLang } from '../../lib/i18n';
 import { useTranslated } from '../../lib/autoTranslate';
 import { useSettings, waNumber } from '../../lib/settings';
+import { thumb } from '../../lib/img';
 import { getPublishedPosts, getPostBySlug, pickTitle, pickBody, pickExcerpt } from '../../lib/blog';
 
 const BASE = 'https://fikconciergerie.com';
@@ -42,7 +43,7 @@ export default function BlogPost({ post }) {
         <meta property="og:type" content="article" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={excerpt || title} />
-        {post.cover_url && <meta property="og:image" content={post.cover_url} />}
+        {post.cover_url && <meta property="og:image" content={thumb(post.cover_url, 1200).replace(/^\//, `${BASE}/`)} key="og-image" />}
         <link rel="canonical" href={`${BASE}/blog/${post.slug}`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org', '@type': 'BlogPosting',
@@ -72,19 +73,23 @@ export default function BlogPost({ post }) {
 
             {post.cover_url && (
               <div className="rounded-2xl overflow-hidden mb-8 border border-white/[0.06]">
-                <img src={post.cover_url} alt={title} className="w-full object-cover" />
+                <img src={thumb(post.cover_url, 1000)} alt={title} className="w-full object-cover" />
               </div>
             )}
 
             {isHtml ? (
               <div className="blog-content text-white/65 text-base leading-relaxed space-y-4"
                 dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                dangerouslySetInnerHTML={{ __html: body }} />
+                dangerouslySetInnerHTML={{ __html: body.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>') }} />
             ) : (
               <div className="space-y-5">
-                {paragraphs.map((p, i) => (
-                  <p key={i} className="text-white/65 text-base leading-relaxed whitespace-pre-line">{p}</p>
-                ))}
+                {paragraphs.map((p, i) => {
+                  // Une ligne entière entre ** ** = un titre ; au milieu d'une phrase = du gras
+                  const h = /^\s*\*\*([^*\n]+)\*\*\s*$/.exec(p);
+                  return h
+                    ? <h2 key={i} className="font-display text-xl font-bold text-white pt-3">{h[1]}</h2>
+                    : <p key={i} className="text-white/65 text-base leading-relaxed whitespace-pre-line">{p.split(/\*\*([^*\n]+)\*\*/).map((x, k) => (k % 2 ? <strong key={k} className="text-white/85">{x}</strong> : x))}</p>;
+                })}
               </div>
             )}
 
@@ -114,6 +119,6 @@ export async function getStaticPaths() {
 
 export async function getStaticProps({ params }) {
   const post = await getPostBySlug(params.slug);
-  if (!post) return { props: { post: null }, revalidate: 30 };
+  if (!post) return { notFound: true, revalidate: 30 };
   return { props: { post }, revalidate: 30 };
 }

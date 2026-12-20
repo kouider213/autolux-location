@@ -23,12 +23,16 @@ export default function LeadCapture({ category, criteria, budget_max, currency =
     if (!name.trim() || !phone.trim()) { setErr(L('Nom et téléphone requis.', 'الاسم والهاتف إجباريان.', 'Name and phone required.')); return; }
     setErr(''); setSending(true);
     try {
-      await fetch('/api/lead', {
+      const r = await fetch('/api/lead', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ client_name: name, client_phone: phone, client_email: email, category, criteria, budget_max, currency, city, lang }),
       });
-    } catch { /* best-effort */ }
-    setSending(false); setDone(true);
+      if (!r.ok) throw new Error(String(r.status));
+      setDone(true);
+    } catch {   // 20/12 : « Demande envoyée ✅ » s'affichait même quand rien n'était parti
+      setErr(L('Votre demande n\'est pas partie. Vérifiez votre connexion et réessayez.', 'لم يُرسل طلبك. تحقق من الاتصال وأعد المحاولة.', 'Your request was not sent. Check your connection and try again.'));
+    }
+    setSending(false);
   };
 
   const inputCls = "w-full bg-white/[0.05] border border-white/[0.1] focus:border-gold-500/50 rounded-xl px-4 py-3 text-white text-base sm:text-sm placeholder-white/30 outline-none transition-colors";
@@ -43,7 +47,7 @@ export default function LeadCapture({ category, criteria, budget_max, currency =
       {open && (
         <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setOpen(false)} dir={ar ? 'rtl' : 'ltr'}>
           <div className="bg-[#151515] border border-white/[0.08] rounded-2xl p-6 max-w-sm w-full relative" onClick={e => e.stopPropagation()}>
-            <button onClick={() => setOpen(false)} className="absolute top-4 right-4 text-white/30 hover:text-white"><X size={18} /></button>
+            <button onClick={() => setOpen(false)} aria-label={L('Fermer', 'إغلاق', 'Close')} className="absolute top-1 right-1 p-3.5 text-white/30 hover:text-white"><X size={18} /></button>
 
             {done ? (
               <div className="text-center py-4">

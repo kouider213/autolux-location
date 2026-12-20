@@ -7,6 +7,7 @@ import Footer from '../components/Footer';
 import { useLang } from '../lib/i18n';
 import { useTranslated } from '../lib/autoTranslate';
 import { getPublishedPosts, pickTitle, pickExcerpt } from '../lib/blog';
+import { thumb } from '../lib/img';
 
 export default function BlogPage({ posts }) {
   const { t, lang } = useLang();
@@ -53,7 +54,7 @@ export default function BlogPage({ posts }) {
                     className="group bg-[#141414] border border-white/[0.06] rounded-2xl overflow-hidden hover:border-gold-500/25 hover:-translate-y-1.5 transition-all duration-300">
                     <div className="relative overflow-hidden" style={{ aspectRatio: '16/10' }}>
                       {p.cover_url ? (
-                        <img src={p.cover_url} alt={trTitles[i] || pickTitle(p, lang)} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <img src={thumb(p.cover_url, 700)} alt={trTitles[i] || pickTitle(p, lang)} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
                         <div className="w-full h-full bg-[#111] flex items-center justify-center"><Newspaper size={28} className="text-white/[0.06]" /></div>
                       )}

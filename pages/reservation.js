@@ -1,7 +1,7 @@
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState, useEffect, useCallback, useMemo, Fragment } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { Car, User, Check, MessageCircle, ChevronLeft, ChevronRight, AlertCircle, Phone, FileText, Loader2, Home, CalendarDays, Info, Search, RefreshCw } from 'lucide-react';
@@ -158,6 +158,7 @@ export default function ReservationPage({ cars: initialCars }) {
   const [step, setStep]           = useState(1);
   const [done, setDone]           = useState(false);
   const [loading, setLoading]     = useState(false);
+  const sending = useRef(false);
   const [bookedRanges, setBookedRanges] = useState([]);
   const [loadingCal, setLoadingCal]     = useState(false);
 
@@ -372,11 +373,11 @@ export default function ReservationPage({ cars: initialCars }) {
     const fullNotes = [...extrasFr, form.notes || null].filter(Boolean).join('\n') || null;
     // Re-vérifie juste avant l'envoi : quelqu'un a pu réserver ces dates entre-temps (anti double réservation)
     const taken = () => setErr2(L3(lang, 'Ce véhicule vient d\'être réservé sur ces dates. Revenez à l\'étape 1 et choisissez d\'autres dates.', 'This vehicle was just booked on these dates. Go back to step 1 and pick other dates.', 'تم حجز هذه السيارة للتو في هذه التواريخ. ارجع للخطوة 1 واختر تواريخ أخرى.'));
+    setLoading(true);
     if (form.carId) {
       const ranges = await fetch(`/api/busy?car=${encodeURIComponent(form.carId)}`).then(r => (r.ok ? r.json() : [])).catch(() => []);
-      if (Array.isArray(ranges) && ranges.some(r => r.start_date <= form.endDate && r.end_date >= form.startDate)) { taken(); return; }
+      if (Array.isArray(ranges) && ranges.some(r => r.start_date <= form.endDate && r.end_date >= form.startDate)) { setLoading(false); taken(); return; }
     }
-    setLoading(true);
     let idPath = null;
     try {
       const up = await fetch('/api/upload-id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: idPhoto }) });
@@ -410,20 +411,26 @@ export default function ReservationPage({ cars: initialCars }) {
         newBookingId = j.id || null;
         setBookingId(newBookingId);
       }
-      // Conversion tracking (GA4 + Meta Pixel) — non-bloquant
-      trackEvent('reservation_complete', {
-        value: total, currency: selectedCar?.currency || 'DZD', car: selectedCar?.name || null,
-      });
-      // Email "demande reçue" (si email) + notif Telegram à Kouider (toujours) — non bloquant
-      fetch('/api/booking-received', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+      // Email "demande reçue" (si email) + notif Telegram à Kouider (toujours)
+      const received = fetch('/api/booking-received', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
         body: JSON.stringify({
           client_email: form.email, client_name: form.name, client_phone: form.phone, car_name: selectedCar?.name,
           start_date: form.startDate, end_date: form.endDate, total,
           currency: selectedCar?.currency, booking_id: newBookingId, lang, extras: [proofLine, ...extrasFr],
           id_path: idPath, birth: birthFr(form.birth),
         }),
-      }).catch(() => {});
+      }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      // 20/12 : réservation pas enregistrée ET personne prévenu → le client voyait quand même « Demande envoyée »
+      if (!newBookingId && !(await received)?.notified) {
+        setLoading(false);
+        setErr2(L3(lang, 'Votre demande n\'a pas pu être envoyée. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.', 'Your request could not be sent. Check your connection and try again, or message us on WhatsApp.', 'تعذّر إرسال طلبك. تحقق من الاتصال وأعد المحاولة، أو راسلنا عبر واتساب.', 'No se pudo enviar su solicitud. Compruebe su conexión e inténtelo de nuevo, o escríbanos por WhatsApp.'));
+        return;
+      }
+      // Conversion tracking (GA4 + Meta Pixel) — non-bloquant
+      trackEvent('reservation_complete', {
+        value: total, currency: selectedCar?.currency || 'DZD', car: selectedCar?.name || null,
+      });
       // Code parrainage (si saisi) → incrémente le compteur — non bloquant
       if (form.referral && form.referral.trim()) {
         fetch('/api/referral-use', {
@@ -460,7 +467,7 @@ export default function ReservationPage({ cars: initialCars }) {
     return (
       <>
         <Head>
-          <title>Réservation confirmée — Fik Conciergerie</title>
+          <title>{L3(lang, 'Demande envoyée — Fik Conciergerie', 'Request sent — Fik Conciergerie', 'تم إرسال الطلب — Fik Conciergerie', 'Solicitud enviada — Fik Conciergerie')}</title>
           <meta name="robots" content="noindex" />
         </Head>
         <div className="grain min-h-screen bg-[#0e0e0e]">
@@ -494,10 +501,10 @@ export default function ReservationPage({ cars: initialCars }) {
             </div>
             <div className="flex flex-col gap-3 w-full max-w-sm">
               {/* Suivi de la demande — bouton principal */}
-              <Link href={bookingId ? `/suivi/${bookingId}` : '/mes-reservations'}
+              {bookingId && <Link href={`/suivi/${bookingId}`}
                 className="flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-400 text-noir-950 font-bold py-3.5 rounded-xl transition-colors shadow-[0_4px_16px_rgba(226,182,20,0.3)]">
                 <Search size={17} />{lang === 'ar' ? 'تتبّع طلبي' : lang === 'en' ? 'Track my request' : es(lang, 'Suivre ma demande')}
-              </Link>
+              </Link>}
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-semibold py-3.5 rounded-xl transition-colors shadow-[0_4px_16px_rgba(37,211,102,0.3)]">
                 <MessageCircle size={17} />{t('res.open_wa')}
@@ -512,16 +519,16 @@ export default function ReservationPage({ cars: initialCars }) {
               </div>
             </div>
             <div className="mt-6 flex flex-col gap-3 max-w-sm">
-              <div className="flex items-start gap-2 bg-gold-500/[0.06] border border-gold-500/20 rounded-xl p-4 text-left">
+              {bookingId && <div className="flex items-start gap-2 bg-gold-500/[0.06] border border-gold-500/20 rounded-xl p-4 text-left">
                 <Search size={15} className="text-gold-400 flex-shrink-0 mt-0.5" />
                 <p className="text-white/55 text-xs leading-relaxed">
                   {lang === 'ar'
-                    ? 'يمكنك متابعة طلبك في أي وقت من صفحة «حجوزاتي» باستخدام رقم هاتفك أو بريدك الإلكتروني. سيصلك أيضاً بريد تأكيد الاستلام.'
+                    ? 'يمكنك متابعة طلبك في أي وقت من صفحة «حجوزاتي» باستخدام رقم هاتفك أو بريدك الإلكتروني.'
                     : lang === 'en'
-                    ? 'You can track your request anytime in “My bookings” using your phone or email. A confirmation email has also been sent.'
-                    : es(lang, 'Vous pouvez suivre votre demande à tout moment dans « Mes réservations » avec votre téléphone ou votre email. Un email de confirmation vous a aussi été envoyé.')}
+                    ? 'You can track your request anytime in “My bookings” using your phone or email.'
+                    : es(lang, 'Vous pouvez suivre votre demande à tout moment dans « Mes réservations » avec votre téléphone ou votre email.')}
                 </p>
-              </div>
+              </div>}
               <div className="flex items-start gap-2 bg-amber-500/[0.06] border border-amber-500/20 rounded-xl p-4 text-left">
                 <AlertCircle size={15} className="text-amber-400 flex-shrink-0 mt-0.5" />
                 <p className="text-amber-400/80 text-xs leading-relaxed">{t('res.team')}</p>
@@ -546,7 +553,12 @@ export default function ReservationPage({ cars: initialCars }) {
     if (validateStep1()) { setStep(2); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     else scrollErr();
   };
-  const submit = () => { handleSubmit(); scrollErr(); };
+  const submit = async () => {
+    if (sending.current) return;   // deux appuis rapides créaient deux réservations
+    sending.current = true;
+    try { await handleSubmit(); } finally { sending.current = false; }
+    scrollErr();
+  };
   const selectCar = (id) => {
     setDateRange([null, null]); setErr1('');
     setForm(f => ({ ...f, carId: id, startDate: '', endDate: '' }));

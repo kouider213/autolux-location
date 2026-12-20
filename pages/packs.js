@@ -213,8 +213,8 @@ export default function PacksPage({ packs }) {
   return (
     <>
       <Head>
-        <title>Packs séjour — Voiture, Villa, Jet Ski — Fik Conciergerie Oran</title>
-        <meta name="description" content="Packs tout-en-un à Oran : voiture + appartement, voiture + villa, voiture + villa + jet ski, et packs groupe/entreprise avec chauffeur. Réservez votre séjour clé en main via Fik Conciergerie." />
+        <title>{{ en: "Stay packages — Car, Villa, Jet Ski — Fik Conciergerie Oran", ar: "باقات الإقامة — سيارة، فيلا، جت سكي — فيك كونسيرجري وهران", es: "Packs de estancia — Coche, Villa, Jet Ski — Fik Conciergerie Orán" }[lang] || "Packs séjour — Voiture, Villa, Jet Ski — Fik Conciergerie Oran"}</title>
+        <meta name="description" content={{ en: "All-in-one packages in Oran: car + apartment, car + villa, car + villa + jet ski, and group or corporate packages.", ar: "باقات كاملة في وهران: سيارة + شقة، سيارة + فيلا، سيارة + فيلا + جت سكي." }[lang] || "Packs tout-en-un à Oran : voiture + appartement, voiture + villa, voiture + villa + jet ski, et packs groupe/entreprise avec chauffeur. Réservez votre séjour clé en main via Fik Conciergerie."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">
