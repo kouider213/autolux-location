@@ -3,7 +3,11 @@ import Head from 'next/head';
 import { Loader2, Save, Search, RotateCcw } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
-import { I18N_DEFAULTS } from '../../lib/i18n';
+import { FR_TEXTS } from '../../lib/i18n';
+import ar from '../../lib/dict-ar';
+import en from '../../lib/dict-en';
+
+const I18N_DEFAULTS = { fr: FR_TEXTS, ar, en };
 import toast from 'react-hot-toast';
 
 // Tous les textes du dictionnaire du site (lib/i18n.js), modifiables en FR/AR/EN

@@ -65,6 +65,8 @@ export default function Document({ org: o = BASE }) {
         }) }} />
       </Head>
       <body>
+        {/* Bandeau cookies : caché tout de suite si le choix est fait, et ses boutons répondent avant même la fin du chargement */}
+        <script dangerouslySetInnerHTML={{ __html: "(function(d){function h(){d.documentElement.classList.add('ck')}try{if(/^(accepted|declined)$/.test(localStorage.getItem('cookie_consent')))h()}catch(e){}d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ck]');if(!b)return;try{localStorage.setItem('cookie_consent',b.getAttribute('data-ck'));localStorage.setItem('cookie_ok','1')}catch(x){}h()})})(document)" }} />
         <Main />
         <NextScript />
       </body>

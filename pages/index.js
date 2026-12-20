@@ -980,9 +980,9 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 {t('home.cta_sub')}
               </p>
               <div className="flex flex-wrap gap-3 justify-center">
-                <Link href="/contact" className="btn-gold text-base md:text-lg px-9 md:px-12 py-4 md:py-5 animate-pulse-gold">
+                <span className="pulse-gold"><Link href="/contact" className="btn-gold text-base md:text-lg px-9 md:px-12 py-4 md:py-5">
                   <MessageCircle size={18} />{t('nav.contact')}
-                </Link>
+                </Link></span>
                 <Link href="/reservation" className="btn-outline text-base md:text-lg px-7 md:px-10 py-4 md:py-5">
                   <CalendarCheck size={17} />{t('nav.book')}
                 </Link>
