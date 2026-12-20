@@ -9,6 +9,11 @@ const nextConfig = {
   async rewrites() {
     return [{ source: '/photo/:w(\\d+)/:path*', destination: '/api/photo?w=:w' }];
   },
+  // Adresses tapées de tête : elles donnaient « Page introuvable »
+  async redirects() {
+    return [['/location', '/cars'], ['/voitures', '/cars'], ['/flotte', '/cars'], ['/avis', '/reviews'], ['/immobilier', '/immo'], ['/vente', '/vente-voitures'], ['/reserver', '/reservation']]
+      .map(([source, destination]) => ({ source, destination, permanent: false }));
+  },
   // PWA headers
   async headers() {
     return [

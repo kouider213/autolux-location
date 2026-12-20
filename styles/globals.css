@@ -8,6 +8,14 @@
   font-display: swap;
   unicode-range: U+20AC;
 }
+/* Chiffres de Jost aussi : le « 4 » de Bodoni Moda a un trait si fin que « 45 € » se lisait « 15 € ». */
+@font-face {
+  font-family: 'FikEuro';
+  src: url('/fonts/jost-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0025, U+0030-0039;
+}
 
 @tailwind base;
 @tailwind components;

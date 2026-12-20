@@ -280,11 +280,12 @@ function CarMiniCard({ car }) {
       <div className="relative w-full h-full rounded-[23px] overflow-hidden">
         {car.image_url ? <img src={thumb(car.image_url, 700)} alt={car.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
           : <div className="absolute inset-0 bg-[#141414] flex items-center justify-center"><Car size={60} className="text-white/10" /></div>}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+        {/* bas presque noir : la plaque d'immatriculation passait à travers « essence · 5 places » */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black from-20% via-black/75 via-45% to-transparent" />
         <span className="absolute top-3 left-3 tag-category">{localizeValue(car.category, lang)}</span>
         <div className="absolute bottom-0 inset-x-0 p-5">
           <h3 className="font-body font-semibold tracking-tight text-white text-2xl leading-tight">{car.name}</h3>
-          <p className="text-white/50 text-xs mt-1">{localizeValue(car.fuel, lang)} · {car.seats} {t('b.places')}{car.transmission ? ` · ${localizeValue(car.transmission, lang)}` : ''}</p>
+          <p className="text-white/75 text-xs mt-1">{localizeValue(car.fuel, lang)} · {car.seats} {t('b.places')}{car.transmission ? ` · ${localizeValue(car.transmission, lang)}` : ''}</p>
           <div className="flex items-end justify-between mt-3">
             <span className="font-display font-black text-gold-gradient text-3xl leading-none">{Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/40 text-xs font-body font-normal ml-1">{t('cc.perday')}</span></span>
             <span className="w-10 h-10 rounded-full bg-gold-500 text-noir-950 flex items-center justify-center"><ArrowRight size={16} /></span>
