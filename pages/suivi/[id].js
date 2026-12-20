@@ -110,7 +110,7 @@ export default function SuiviPage() {
           <div className={`border rounded-2xl p-5 mb-6 text-center ${status.bg}`}>
             <div className={`text-lg font-bold mb-1 ${status.color}`}>{statusLabel}</div>
             {booking.status === 'PENDING' && (
-              <p className="text-white/40 text-sm">{L('Notre équipe vous contactera sous 24h pour confirmer.', 'سيتواصل معك فريقنا خلال 24 ساعة للتأكيد.', 'Our team will contact you within 24h to confirm.')}</p>
+              <p className="text-white/40 text-sm">{L('Notre équipe vous répond sur WhatsApp sous 1 h pour confirmer.', 'سيتواصل معك فريقنا عبر واتساب خلال ساعة للتأكيد.', 'Our team will reply on WhatsApp within 1 hour to confirm.')}</p>
             )}
             {(booking.status === 'ACCEPTED' || booking.status === 'CONFIRMED') && (
               <p className="text-white/40 text-sm">{L('Votre réservation est validée. Bonne location !', 'تم تأكيد حجزك. رحلة سعيدة!', 'Your booking is confirmed. Enjoy!')}</p>

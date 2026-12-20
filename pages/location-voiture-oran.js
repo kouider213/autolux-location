@@ -31,7 +31,7 @@ export default function LocationVoitureOran({ cars = [], fromPrice = '', toPrice
         { q: "Quel est le prix d'une location de voiture à Oran ?", a: fromPrice ? `De ${fromPrice} à ${toPrice} par jour selon le modèle, kilométrage illimité compris et sans caution. Le prix exact de chaque voiture est affiché sur sa fiche.` : "Le prix dépend du modèle et de la durée ; il est affiché sur la fiche de chaque voiture, kilométrage illimité compris et sans caution." },
         { q: "Quel âge faut-il avoir pour louer ?", a: "Il faut avoir 35 ans minimum, c'est une exigence de nos assurances. Toute réservation d'une personne plus jeune est refusée." },
         { q: "Quels papiers faut-il ?", a: "Un passeport (ou une carte d'identité) et un permis de conduire valides. Pas de caution bloquée." },
-        { q: "Peut-on louer pour une seule journée ?", a: "Oui. Une journée de location = 24 heures, du moment où vous prenez la voiture jusqu'au même horaire le lendemain." },
+        { q: "Quelle est la durée minimum ?", a: "4 jours minimum. Une journée de location = 24 heures, du moment où vous prenez la voiture jusqu'au même horaire le lendemain." },
         { q: "FK Location et Fik Conciergerie, c'est la même chose ?", a: "Oui. FK Location est le service de location de voitures de Fik Conciergerie, à Hay Badr, Oran." },
       ]}
       carsTitle="Nos voitures à louer à Oran"
