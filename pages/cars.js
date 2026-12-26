@@ -7,7 +7,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
 import { PUBLIC_CAR } from '../lib/publicCar';
-import { useLang, localizeValue } from '../lib/i18n';
+import { useLang, localizeValue, plural } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
 import { carHref } from '../lib/carUrl';
@@ -157,7 +157,7 @@ export default function CarsPage({ cars: initialCars }) {
 
             {/* Count */}
             <p className="text-white/25 text-xs font-semibold uppercase tracking-widest mb-6">
-              <span className="text-white/50">{filtered.length}</span> {t('cars.title2')} {t('b.found')}
+              <span className="text-white/50">{filtered.length}</span> {plural(filtered.length, t('sale.count'))}
             </p>
 
             {/* Grid */}
@@ -236,7 +236,7 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav 
   );
 
   return (
-    <div className="group relative flex sm:block rounded-2xl sm:rounded-3xl overflow-hidden border border-white/[0.07] bg-gradient-to-b from-[#141414] to-[#0d0d0d] hover:border-gold-500/40 sm:hover:-translate-y-2 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(226,182,20,0.1)] transition-all duration-500">
+    <div className="group relative flex sm:flex-col rounded-2xl sm:rounded-3xl overflow-hidden border border-white/[0.07] bg-gradient-to-b from-[#141414] to-[#0d0d0d] hover:border-gold-500/40 sm:hover:-translate-y-2 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(226,182,20,0.1)] transition-all duration-500">
 
       {/* Photo — carré à gauche sur téléphone, 4/3 en haut sur tablette/PC */}
       <Link href={carHref(car)} className="relative block w-[40%] min-h-[150px] sm:min-h-0 sm:w-auto flex-shrink-0 overflow-hidden sm:aspect-[4/3]">
@@ -247,26 +247,27 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav 
         ) : (
           <div className="absolute inset-0 bg-[#111] flex items-center justify-center"><Car size={36} className="text-white/[0.06]" /></div>
         )}
-        <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/30 to-transparent" />
         {!availMode && !available && <div className="absolute inset-0 bg-[#0a0a0a]/60 backdrop-blur-[2px]" />}
 
         <div className="hidden sm:flex absolute top-3 left-3 right-3 items-start justify-between">
           <span className="tag-category">{localizeValue(car.category, lang)}</span>
           {status}
         </div>
-        <div className="hidden sm:block absolute inset-x-0 bottom-0 p-4 pr-14">
-          <h2 className="font-body text-white font-semibold text-xl tracking-tight leading-tight mb-2">{car.name}</h2>
-          {specs}
-        </div>
-        <div className="hidden sm:block [&>button]:bottom-4 [&>button]:right-4">{fav}</div>
+        <div className="hidden sm:block [&>button]:bottom-3 [&>button]:right-3">{fav}</div>
       </Link>
+
+      {/* Nom + détails sous la photo — tablette/PC (sur la photo, une voiture claire les cachait) */}
+      <div className="hidden sm:block px-4 pt-4 pb-4 flex-1">
+        <Link href={carHref(car)}><h2 className="font-body text-white font-semibold text-xl tracking-tight leading-tight mb-2.5">{car.name}</h2></Link>
+        {specs}
+      </div>
 
       {/* Infos — à droite sur téléphone */}
       <div className="sm:hidden flex-1 min-w-0 p-3.5 flex flex-col">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-gold-500/80 text-[10px] font-bold uppercase tracking-wider capitalize">{localizeValue(car.category, lang)}</p>
-            <Link href={carHref(car)}><h2 className="font-body text-white font-semibold text-lg tracking-tight leading-tight truncate">{car.name}</h2></Link>
+            <Link href={carHref(car)}><h2 className="font-body text-white font-semibold text-lg tracking-tight leading-tight line-clamp-2">{car.name}</h2></Link>
           </div>
           <div className="relative w-9 h-9 flex-shrink-0 [&>button]:inset-0">{fav}</div>
         </div>

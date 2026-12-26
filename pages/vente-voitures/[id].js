@@ -78,7 +78,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
   const specs = [
     vehicle.year     && { icon: Calendar, label: t('d.year'),       value: vehicle.year },
     vehicle.mileage != null && { icon: Gauge, label: t('d.mileage'), value: `${Number(vehicle.mileage).toLocaleString()} km` },
-    vehicle.fuel     && { icon: Fuel,     label: t('d.fuel'),   value: vehicle.fuel },
+    vehicle.fuel     && { icon: Fuel,     label: t("d.fuel"),   value: localizeValue(vehicle.fuel, lang) },
     vehicle.transmission && { icon: Settings, label: t('d.transmission'),   value: vehicle.transmission },
     vehicle.city     && { icon: MapPin,   label: t('d.city'),       value: vehicle.city },
     vehicle.condition && { icon: CheckCircle, label: t('d.condition'),    value: vehicle.condition },

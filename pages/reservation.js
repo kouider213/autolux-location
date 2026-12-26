@@ -12,7 +12,7 @@ import { agencyFor, citiesOf, daysTxt, cityIdOf, cityName, visibleCars } from '.
 import CityChips from '../components/CityChips';
 import { supabase } from '../lib/supabase';
 import { PUBLIC_CAR } from '../lib/publicCar';
-import { localizeValue, useLang } from '../lib/i18n';
+import { localizeValue, plural, useLang } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { trackEvent } from '../lib/tracker';
 import { rentalDays } from '../lib/date';
@@ -488,7 +488,7 @@ export default function ReservationPage({ cars: initialCars }) {
                 [t('res.vehicle').replace(' *',''), selectedCar.name],
                 [t('res.depart'),   form.startDate],
                 [t('res.retour'),   form.endDate],
-                [t('res.duree'),    `${days} ${t('res.days')}`],
+                [t('res.duree'),    `${days} ${plural(days, t('res.days'))}`],
                 [t('res.total'),    `${fmt(total)} ${sym(selectedCar?.currency)}`],
                 [t('res.client'),   form.name],
                 [t('res.tel'),      form.phone],
@@ -745,7 +745,7 @@ export default function ReservationPage({ cars: initialCars }) {
 
                         {form.startDate && (
                           <div className="mt-4 grid grid-cols-3 gap-2">
-                            {[[t('res.depart'), nice(form.startDate)], [t('res.retour'), form.endDate ? nice(form.endDate) : '—'], [t('res.duree'), days > 0 ? `${days} ${t('res.days')}` : '—']].map(([l, v]) => (
+                            {[[t('res.depart'), nice(form.startDate)], [t('res.retour'), form.endDate ? nice(form.endDate) : '—'], [t('res.duree'), days > 0 ? `${days} ${plural(days, t('res.days'))}` : '—']].map(([l, v]) => (
                               <div key={l} className="glass rounded-xl px-3 py-2.5 text-center">
                                 <p className="text-white/35 text-[11px] mb-0.5">{l}</p>
                                 <p className="text-white font-semibold text-sm">{v}</p>
@@ -1028,7 +1028,7 @@ export default function ReservationPage({ cars: initialCars }) {
                     {[
                       [t('res.depart'), form.startDate ? nice(form.startDate) : '—'],
                       [t('res.retour'), form.endDate ? nice(form.endDate) : '—'],
-                      [t('res.duree'),  days > 0 ? `${days} ${t('res.days')}` : '—'],
+                      [t('res.duree'),  days > 0 ? `${days} ${plural(days, t('res.days'))}` : '—'],
                       [L('Prix / jour', 'Price / day', 'السعر / يوم'), selectedCar ? `${fmt(selectedCar.resale_price)} ${sym(selectedCar.currency)}` : '—'],
                       ...cost.items.map(i => [i.label, i.amount === null ? L('sur demande', 'on request', 'حسب الطلب') : i.amount === 0 ? L('Offert', 'Free', 'مجاني') : `${fmt(i.amount)} €`]),
                     ].map(([l, v]) => (
@@ -1069,7 +1069,7 @@ export default function ReservationPage({ cars: initialCars }) {
           <div className="flex-1 min-w-0">
             {total > 0 ? (
               <>
-                <p className="text-white/40 text-[11px] truncate">{selectedCar?.name} · {days} {t('res.days')}</p>
+                <p className="text-white/40 text-[11px] truncate">{selectedCar?.name} · {days} {plural(days, t('res.days'))}</p>
                 <p className="font-display text-2xl font-bold text-gold-gradient leading-tight">{fmt(total)} {sym(selectedCar?.currency)}</p>
               </>
             ) : (

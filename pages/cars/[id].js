@@ -4,7 +4,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Car, Fuel, Users, Settings, ArrowLeft, CalendarCheck, MessageCircle, Wind, Star, CheckCircle } from 'lucide-react';
+import { Car, Fuel, Users, Settings, ArrowLeft, CalendarCheck, MessageCircle, Wind, Star, CheckCircle, Gauge } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import Lightbox from '../../components/Lightbox';
@@ -18,7 +18,7 @@ import { carHref, carIdFromParam } from '../../lib/carUrl';
 import { thumb } from '../../lib/img';
 import { ORAN, cityHref, cityIdOf, visibleCars } from '../../lib/agencies';
 
-export default function CarDetail({ car, photos: initialPhotos }) {
+export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
   const { t, lang, rules, agency, P } = useLang();
   const descTr = useTranslated(car?.description || '');
   const settings = useSettings();
@@ -68,12 +68,17 @@ export default function CarDetail({ car, photos: initialPhotos }) {
   );
   const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${whatsappMsg}`;
 
+  // Ville avec un nombre de km par jour (page AGENCES) : P() remplace « illimité » par la vraie limite
+  const kmFr = 'Kilométrage illimité';
+  const km = P(kmFr) !== kmFr ? P({ en: 'Unlimited mileage', ar: 'كيلومتراج غير محدود' }[lang] || es(lang, kmFr)) : { en: 'Unlimited', ar: 'غير محدود', es: 'Ilimitado' }[lang] || 'Illimité';
+
   const specs = [
     { icon: Fuel,     label: t('d.fuel'),         value: localizeValue(car.fuel || 'Essence', lang) },
     { icon: Settings, label: t('d.transmission'), value: localizeValue(car.transmission || 'Manuelle', lang) },
     { icon: Users,    label: t('d.seats'),        value: `${car.seats || 5} ${t('b.places')}` },
     { icon: Wind,     label: t('d.clim'),         value: car.clim ? t('common.all') : t('d.included') },
     { icon: Car,      label: t('d.category'),     value: localizeValue(car.category, lang) },
+    { icon: Gauge,    label: { en: 'Mileage', ar: 'الكيلومتراج' }[lang] || es(lang, 'Kilométrage'), value: km },
   ].filter(s => s.value);
 
   const perks = [t('d.perk1'), t('d.perk2'), t('d.perk3'), t('d.perk4')];
@@ -240,7 +245,7 @@ export default function CarDetail({ car, photos: initialPhotos }) {
               {car.description && (
                 <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
                   <h2 className="text-gold-500 font-semibold text-sm mb-3 font-body tracking-wide uppercase">{t("d.about")}</h2>
-                  <p className="text-white/55 leading-relaxed text-sm font-body">{descTr || car.description}</p>
+                  <p className="text-white/65 leading-relaxed text-sm font-body whitespace-pre-line">{(descTr || car.description).trim()}</p>
                 </div>
               )}
 
@@ -296,6 +301,30 @@ export default function CarDetail({ car, photos: initialPhotos }) {
               </p>
             </div>
           </div>
+
+          {/* Autres voitures : la page ne s'arrête plus sur une seule voiture */}
+          {others.length > 0 && (
+            <section className="mt-16 md:mt-24">
+              <div className="flex items-end justify-between gap-4 mb-6">
+                <h2 className="font-display font-black text-white text-2xl md:text-3xl">{{ en: 'You may also like', ar: 'سيارات أخرى قد تعجبك', es: 'También te puede gustar' }[lang] || 'À voir aussi'}</h2>
+                <Link href="/cars" className="text-gold-400 hover:text-gold-300 text-sm font-semibold whitespace-nowrap">{t('d.all_cars')}</Link>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+                {others.map((c) => (
+                  <Link key={c.id} href={carHref(c)} className="group rounded-2xl overflow-hidden border border-white/[0.07] bg-[#131313] hover:border-gold-500/40 transition-colors">
+                    <div className="aspect-[4/3] overflow-hidden bg-[#111]">
+                      <img src={thumb(c.image_url, 500)} alt={c.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    </div>
+                    <div className="p-3.5 md:p-4">
+                      <h3 className="font-body text-white font-semibold text-sm md:text-base leading-tight line-clamp-1">{c.name}</h3>
+                      <p className="text-white/50 text-xs mt-1 line-clamp-1">{[`${c.seats || 5} ${t('b.places').toLowerCase()}`, localizeValue(c.fuel, lang)?.toLowerCase()].filter(Boolean).join(' · ')}</p>
+                      <p className="mt-2 text-gold-400 font-bold tabular-nums">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 font-normal text-xs ml-1">{t('d.perday')}</span></p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
       <Footer />
@@ -320,7 +349,15 @@ export async function getServerSideProps({ params, resolvedUrl, res }) {
       return { redirect: { destination: qs ? `${want}?${qs}` : want, permanent: true } };
     }
     const city = car ? cityIdOf(rules, car.id) : ORAN;
-    return { props: { car: car || null, rules, ...(city !== ORAN ? { agencyId: city } : {}) } };
+    // 4 voitures proches (même ville, même genre d'abord, puis prix voisin) ; une panne ici n'empêche jamais la fiche
+    let others = [];
+    if (car) try {
+      const { data } = await supabaseClient.from('cars').select(PUBLIC_CAR).eq('available', true).neq('id', car.id);
+      const gap = (c) => (c.category === car.category ? 0 : 1000) + Math.abs((Number(c.resale_price) || 0) - (Number(car.resale_price) || 0));
+      others = visibleCars(data || [], rules).filter((c) => c.image_url && Number(c.resale_price) > 0 && c.currency === car.currency && cityIdOf(rules, c.id) === city)
+        .sort((a, b) => gap(a) - gap(b)).slice(0, 4).map(({ id, name, image_url, seats, fuel, resale_price, currency, category }) => ({ id, name, image_url, seats, fuel, resale_price, currency, category }));
+    } catch {}
+    return { props: { car: car || null, others, rules, ...(city !== ORAN ? { agencyId: city } : {}) } };
   } catch {
     res.statusCode = 503;
     return { props: { car: null } };

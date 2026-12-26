@@ -6,7 +6,7 @@ import { Tag, Fuel, Gauge, Calendar, MapPin, Search, X, ArrowRight, Star, Messag
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
-import { useLang } from '../lib/i18n';
+import { useLang, localizeValue, plural } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
 import { thumb } from '../lib/img';
@@ -80,7 +80,7 @@ function SaleEmpty({ lang, whatsapp, proposeMsg }) {
 }
 
 function VehicleCard({ v }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const WHATSAPP = waNumber(useSettings());
   const { isFav, toggle } = useFavorites();
   const photos = (v.vehicle_sale_photos || []).sort((a, b) => a.position - b.position).map(p => p.url);
@@ -99,26 +99,25 @@ function VehicleCard({ v }) {
         ) : (
           <div className="w-full h-full bg-[#111] flex items-center justify-center"><Tag size={36} className="text-white/[0.06]" /></div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/40 to-transparent" />
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
           {v.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {t('b.featured')}</span>}
           <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ml-auto ${st.cls}`}>{stLabel}</span>
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <h3 className="text-white font-bold text-lg leading-tight mb-1.5">{v.brand} {v.model}</h3>
-          <div className="flex items-center gap-3 flex-wrap">
-            {v.year && <span className="flex items-center gap-1 text-white/35 text-xs"><Calendar size={10} /> {v.year}</span>}
-            {v.mileage != null && <span className="flex items-center gap-1 text-white/35 text-xs"><Gauge size={10} /> {Number(v.mileage).toLocaleString()} km</span>}
-            {v.fuel && <span className="flex items-center gap-1 text-white/35 text-xs"><Fuel size={10} /> {v.fuel}</span>}
-          </div>
-        </div>
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(v.id, 'vente'); }}
           aria-label="Favori"
           className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border transition-all ${isFav(v.id, 'vente') ? 'bg-red-500/90 border-red-400 text-white' : 'bg-black/40 border-white/20 text-white/70 hover:text-white backdrop-blur-md'}`}>
           <Heart size={15} className={isFav(v.id, 'vente') ? 'fill-current' : ''} />
         </button>
       </Link>
+      <div className="px-4 pt-4">
+        <h3 className="text-white font-bold text-lg leading-tight mb-1.5">{v.brand} {v.model}</h3>
+        <div className="flex items-center gap-3 flex-wrap">
+          {v.year && <span className="flex items-center gap-1 text-white/60 text-xs"><Calendar size={11} className="text-gold-500/70" /> {v.year}</span>}
+          {v.mileage != null && <span className="flex items-center gap-1 text-white/60 text-xs"><Gauge size={11} className="text-gold-500/70" /> {Number(v.mileage).toLocaleString()} km</span>}
+          {v.fuel && <span className="flex items-center gap-1 text-white/60 text-xs"><Fuel size={11} /> {localizeValue(v.fuel, lang)}</span>}
+        </div>
+      </div>
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-baseline gap-1">
           <span className="font-body font-bold tracking-tight text-2xl text-gold-400 leading-none tabular-nums">{v.price ? Number(v.price).toLocaleString() : '—'}</span>
@@ -235,7 +234,7 @@ export default function VenteVoituresPage({ vehicles }) {
                   </div>
                 </div>
 
-                <p className="text-white/25 text-xs font-semibold uppercase tracking-widest mb-6">{filtered.length} {t('sale.count')}</p>
+                <p className="text-white/25 text-xs font-semibold uppercase tracking-widest mb-6">{filtered.length} {plural(filtered.length, t('sale.count'))}</p>
 
                 {filtered.length === 0 ? (
                   <div className="text-center py-24"><Search size={22} className="text-white/15 mx-auto mb-4" /><p className="text-white/35">{t('sale.none')}</p></div>

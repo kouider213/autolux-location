@@ -9,7 +9,7 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
-import { useLang } from '../lib/i18n';
+import { useLang, plural } from '../lib/i18n';
 import { useTranslated } from '../lib/autoTranslate';
 import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
@@ -116,7 +116,6 @@ function PropertyCard({ property: p }) {
         ) : (
           <div className="w-full h-full bg-[#111] flex items-center justify-center"><Building2 size={36} className="text-white/[0.06]" /></div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/40 to-transparent" />
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1.5">
             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md w-fit ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
@@ -125,21 +124,21 @@ function PropertyCard({ property: p }) {
           <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${st.cls}`}>{stLabel}</span>
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <h3 className="text-white font-bold text-base leading-tight mb-1.5 line-clamp-1">{titleTr || p.title}</h3>
-          <p className="flex items-center gap-1 text-white/40 text-xs mb-2"><MapPin size={10} />{p.district ? `${p.district}, ` : ''}{p.city}</p>
-          <div className="flex items-center gap-3 flex-wrap">
-            {p.surface && <span className="flex items-center gap-1 text-white/35 text-xs"><Maximize size={10} /> {p.surface}m²</span>}
-            {(p.bedrooms || p.rooms) && <span className="flex items-center gap-1 text-white/35 text-xs"><BedDouble size={10} /> {p.bedrooms || p.rooms}</span>}
-            {p.bathrooms && <span className="flex items-center gap-1 text-white/35 text-xs"><Bath size={10} /> {p.bathrooms}</span>}
-          </div>
-        </div>
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(p.id, 'immo'); }}
           aria-label="Favori"
           className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border transition-all ${isFav(p.id, 'immo') ? 'bg-red-500/90 border-red-400 text-white' : 'bg-black/40 border-white/20 text-white/70 hover:text-white backdrop-blur-md'}`}>
           <Heart size={15} className={isFav(p.id, 'immo') ? 'fill-current' : ''} />
         </button>
       </Link>
+      <div className="px-4 pt-4">
+        <h3 className="text-white font-bold text-base leading-tight mb-1.5 line-clamp-1">{titleTr || p.title}</h3>
+        <p className="flex items-center gap-1 text-white/60 text-xs mb-2"><MapPin size={11} className="text-gold-500/70" />{p.district ? `${p.district}, ` : ''}{p.city}</p>
+        <div className="flex items-center gap-3 flex-wrap">
+          {p.surface && <span className="flex items-center gap-1 text-white/60 text-xs"><Maximize size={11} className="text-gold-500/70" /> {p.surface}m²</span>}
+          {(p.bedrooms || p.rooms) && <span className="flex items-center gap-1 text-white/60 text-xs"><BedDouble size={11} className="text-gold-500/70" /> {p.bedrooms || p.rooms}</span>}
+          {p.bathrooms && <span className="flex items-center gap-1 text-white/60 text-xs"><Bath size={11} className="text-gold-500/70" /> {p.bathrooms}</span>}
+        </div>
+      </div>
       <div className="p-4 flex items-center justify-between">
         <div>
           {p.price ? (
@@ -272,7 +271,7 @@ export default function ImmoPage({ properties }) {
                   </div>
                 </div>
 
-                <p className="text-white/25 text-xs font-semibold uppercase tracking-widest mb-6">{filtered.length} {t('immo.count')}</p>
+                <p className="text-white/25 text-xs font-semibold uppercase tracking-widest mb-6">{filtered.length} {plural(filtered.length, t('immo.count'))}</p>
 
                 {filtered.length === 0 ? (
                   <div className="text-center py-24"><Search size={22} className="text-white/15 mx-auto mb-4" /><p className="text-white/35">{t('immo.none')}</p></div>

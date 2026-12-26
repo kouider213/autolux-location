@@ -151,23 +151,22 @@ function PackCard({ p, lang }) {
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#1a1a1a] to-[#0e0e0e] flex items-center justify-center"><Package size={40} className="text-white/[0.08]" /></div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/30 to-transparent" />
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
           <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${tier.cls}`}>{lang === 'ar' ? tier.ar : lang === 'en' ? tier.en : es(lang, tier.label)}</span>
           {p.featured && available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : es(lang, 'Populaire')}</span>}
           {!available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 border border-red-500/25 backdrop-blur-md ml-auto">{lang === 'ar' ? 'غير متوفر حاليا' : lang === 'en' ? 'Unavailable' : es(lang, 'Indisponible')}</span>}
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <h3 className="text-white font-bold text-xl leading-tight mb-1">{titleTr || p.title}</h3>
-          {p.tagline && <p className="text-white/45 text-xs leading-snug line-clamp-1">{taglineTr || p.tagline}</p>}
-        </div>
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(p.id, 'pack'); }}
           aria-label="Favori"
           className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border transition-all ${isFav(p.id, 'pack') ? 'bg-red-500/90 border-red-400 text-white' : 'bg-black/40 border-white/20 text-white/70 hover:text-white backdrop-blur-md'}`}>
           <Heart size={15} className={isFav(p.id, 'pack') ? 'fill-current' : ''} />
         </button>
       </Link>
+      <div className="px-4 pt-4">
+        <h3 className="text-white font-bold text-xl leading-tight mb-1">{titleTr || p.title}</h3>
+        {p.tagline && <p className="text-white/45 text-xs leading-snug line-clamp-1">{taglineTr || p.tagline}</p>}
+      </div>
 
       <div className="p-4 flex flex-col gap-3 flex-1">
         {/* Inclusions */}
