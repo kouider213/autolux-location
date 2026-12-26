@@ -301,7 +301,7 @@ export default function ContactPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold py-4 px-8 rounded-xl transition-all shadow-[0_4px_20px_rgba(37,211,102,0.3)] hover:shadow-[0_8px_30px_rgba(37,211,102,0.4)]">
+                    className="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-4 px-8 rounded-xl transition-all shadow-[0_4px_20px_rgba(37,211,102,0.3)] hover:shadow-[0_8px_30px_rgba(37,211,102,0.4)]">
                     <MessageCircle size={18} />{t('ct.contact_us')}
                   </a>
                   <Link href="/reservation" className="btn-gold py-4 px-8">

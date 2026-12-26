@@ -36,7 +36,7 @@ export default function InvestirPage() {
     <>
       <Head>
         <title>{{ en: "Invest in Oran from abroad — Fik Conciergerie", ar: "الاستثمار في وهران من الخارج — فيك كونسيرجري", es: "Invertir en Orán desde el extranjero — Fik Conciergerie" }[lang] || "Investir à Oran depuis l'étranger — Fik Conciergerie"}</title>
-        <meta name="description" content={{ en: "Invest in Oran with confidence from abroad: rental property, resale, vehicles, all managed locally by Fik Conciergerie.", ar: "استثمر في وهران بكل ثقة من الخارج: عقارات، سيارات وتسيير محلي من فيك كونسيرجري." }[lang] || "Algériens du monde : investissez à Oran en toute confiance. Immobilier locatif, achat/revente, véhicules, conciergerie clé en main gérée sur place par Fik Conciergerie."} />
+        <meta name="description" content={{ en: "Invest in Oran with confidence from abroad: rental property, resale, vehicles, all managed locally by Fik Conciergerie.", ar: "استثمر في وهران بكل ثقة من الخارج: عقارات، سيارات وتسيير محلي من فيك كونسيرجري." }[lang] || "Algériens du monde : investissez à Oran. Immobilier locatif, achat-revente, véhicules, le tout géré sur place par Fik Conciergerie."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -59,7 +59,7 @@ export default function InvestirPage() {
             </p>
             <a href={wa('Bonjour Fik Conciergerie, je vis à l\'étranger et je souhaite investir / acheter / louer à Oran. Pouvez-vous m\'accompagner ?')}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold py-4 px-8 rounded-xl transition-all shadow-[0_4px_16px_rgba(37,211,102,0.3)]">
+              className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-4 px-8 rounded-xl transition-all shadow-[0_4px_16px_rgba(37,211,102,0.3)]">
               <MessageCircle size={18} /> <T>Parler à un conseiller</T>
             </a>
           </div>
@@ -108,7 +108,7 @@ export default function InvestirPage() {
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link href="/immo" className="inline-flex items-center gap-2 btn-gold py-3 px-6"><Building2 size={15} /> <T>Voir les biens</T></Link>
                 <Link href="/vente-voitures" className="inline-flex items-center gap-2 btn-outline py-3 px-6"><Car size={15} /> <T>Voitures à vendre</T></Link>
-                <a href={wa('Bonjour, je souhaite investir à Oran depuis l\'étranger.')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white font-bold py-3 px-6 rounded-xl"><MessageCircle size={15} /> WhatsApp</a>
+                <a href={wa('Bonjour, je souhaite investir à Oran depuis l\'étranger.')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3 px-6 rounded-xl"><MessageCircle size={15} /> WhatsApp</a>
               </div>
             </div>
 

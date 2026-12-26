@@ -432,8 +432,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     <>
       <Head>
         {!settings.hero_media_url && <link rel="preload" as="image" type="image/webp" imageSrcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" imageSizes="100vw" fetchPriority="high" />}
-        <title>{P('Location voiture Oran sans caution | Fik Conciergerie (FK Location)')}</title>
-        <meta name="description" content={P("Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Tout Oran sous une clé. Sans caution, 7j/7, FR/AR/EN.")} />
+        <title>{P('Location voiture Oran sans caution | Fik Conciergerie')}</title>
+        <meta name="description" content={P("Location de voiture à Oran sans caution, remise à l'aéroport. Vente de voitures, immobilier, importation et packs séjour : une seule équipe, 7j/7.")} />
         {reviewStats?.count > 0 && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             '@context': 'https://schema.org',
@@ -586,7 +586,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
               {/* Scroll hint */}
               <div className="hero-css-hint hidden md:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-1.5 text-white/25 pointer-events-none">
-                <span className="text-[8px] tracking-[0.3em] uppercase font-body">{t('home.scroll')}</span>
+                <span className="text-[11px] tracking-[0.3em] uppercase font-body">{t('home.scroll')}</span>
                 <ChevronDown size={12} className="animate-bounce" />
               </div>
             </div>
@@ -771,7 +771,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 image: photoOf(v.vehicle_sale_photos, v.image_url),
                 emptyIcon: <Tag size={100} className="text-white/[0.05]" />,
                 title: `${v.brand} ${v.model}`,
-                badges: <><span className="tag-category">{v.year || t('home.sale_badge')}</span>{v.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}</>,
+                badges: <><span className="tag-category">{v.year || t('home.sale_badge')}</span>{v.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}</>,
                 specs: <>
                   {v.mileage != null && <span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><Gauge size={12} className="text-gold-500/60" />{Number(v.mileage).toLocaleString('fr-FR')} km</span>}
                   {v.fuel && <><span className="text-white/20">·</span><span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><Fuel size={12} className="text-gold-500/60" />{localizeValue(v.fuel, lang)}</span></>}
@@ -804,8 +804,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   emptyIcon: <Building2 size={100} className="text-white/[0.05]" />,
                   title: p.title,
                   badges: <>
-                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
-                    {p.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
+                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
+                    {p.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
                   </>,
                   specs: <>
                     {(p.district || p.city) && <span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><MapPin size={12} className="text-gold-500/60" />{[p.district, p.city].filter(Boolean).join(', ')}</span>}
@@ -848,8 +848,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   emptyIcon: <Package size={100} className="text-white/[0.05]" />,
                   title: p.title,
                   badges: <>
-                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border ${tier.cls}`}>{tier[lang] || tier.label}</span>
-                    {p.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
+                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${tier.cls}`}>{tier[lang] || tier.label}</span>
+                    {p.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
                   </>,
                   specs: incs.map(({ key, icon: Icon, label, ar, en }) => (
                     <span key={key} className="flex items-center gap-1.5 text-white/50 text-sm font-body"><Icon size={12} className="text-gold-500/60" />{({ ar, en })[lang] || label}</span>

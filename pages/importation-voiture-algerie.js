@@ -11,8 +11,8 @@ export default function ImportationVoitureAlgerie() {
   return (
     <SeoLanding
       slug="importation-voiture-algerie"
-      metaTitle="Importation de voiture en Algérie — recherche, achat, dédouanement | Fik Conciergerie"
-      metaDesc="Importez la voiture de vos rêves en Algérie. Fik Conciergerie la recherche, organise l'achat à votre nom et l'acheminement jusqu'à Oran. Suivi A→Z avec votre numéro de commande."
+      metaTitle="Importation voiture Algérie : achat et dédouanement | Fik"
+      metaDesc="Importez votre voiture en Algérie : on la cherche, on organise l'achat à votre nom et le transport jusqu'à Oran. Suivi avec votre numéro de commande."
       breadcrumbName="Importation voiture Algérie"
       serviceType="Service"
       guide={GUIDE}

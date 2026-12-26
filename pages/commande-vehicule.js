@@ -1,7 +1,7 @@
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, cloneElement, isValidElement } from 'react';
 import {
   Globe, Search, FileCheck, Wallet, Truck, ShieldCheck, AlertTriangle,
   Send, Car, MapPin, Gauge, Fuel, Settings, Calendar, Palette, MessageCircle, CheckCircle2, Copy, Loader2,
@@ -24,6 +24,16 @@ const emptyForm = {
   origine: '', delai: '', couleur: '', options: '',
   etat: 'occasion', liens: '', message: '', referral: '',
 };
+
+// 26/12 : défini ICI et pas dans la page (sinon chaque lettre tapée recrée la case et le client perd son curseur)
+const Field = ({ label, icon: Icon, children }) => (
+  <label className="block">
+    <span className="flex items-center gap-1.5 text-white/65 text-xs font-semibold mb-1.5">
+      {Icon && <Icon size={12} className="text-gold-500/70" />}{label}
+    </span>
+    {isValidElement(children) ? cloneElement(children, { 'aria-label': label }) : children}
+  </label>
+);
 
 export default function CommandeVehiculePage() {
   const { t, lang } = useLang();
@@ -173,14 +183,6 @@ export default function CommandeVehiculePage() {
 
   const copyRef = () => { if (result?.ref) { navigator.clipboard.writeText(result.ref); } };
 
-  const Field = ({ label, icon: Icon, children }) => (
-    <div>
-      <label className="flex items-center gap-1.5 text-white/40 text-xs font-semibold mb-1.5">
-        {Icon && <Icon size={12} className="text-gold-500/70" />}{label}
-      </label>
-      {children}
-    </div>
-  );
 
   const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-4 py-3 text-white text-base sm:text-sm placeholder-white/25 outline-none transition-colors";
 
@@ -263,10 +265,10 @@ export default function CommandeVehiculePage() {
               <div>
                 <p className="text-gold-400/80 text-[11px] font-black uppercase tracking-widest mb-4">{t('os.coords')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label={t('f.nom')}><input value={form.nom} onChange={set('nom')} placeholder="Benali" className={inputCls} /></Field>
-                  <Field label={t('f.prenom')}><input value={form.prenom} onChange={set('prenom')} placeholder="Karim" className={inputCls} /></Field>
-                  <Field label={t('f.wa')} icon={MessageCircle}><input value={form.whatsapp} onChange={set('whatsapp')} placeholder="+33 6… ou +213 6…" className={inputCls} inputMode="tel" /></Field>
-                  <Field label={t('f.ville')} icon={MapPin}><input value={form.ville} onChange={set('ville')} placeholder="Oran, Algérie" className={inputCls} /></Field>
+                  <Field label={t('f.nom')}><input aria-label="Benali" value={form.nom} onChange={set('nom')} placeholder="Benali" className={inputCls} /></Field>
+                  <Field label={t('f.prenom')}><input aria-label="Karim" value={form.prenom} onChange={set('prenom')} placeholder="Karim" className={inputCls} /></Field>
+                  <Field label={t('f.wa')} icon={MessageCircle}><input aria-label="+33 6… ou +213 6…" value={form.whatsapp} onChange={set('whatsapp')} placeholder="+33 6… ou +213 6…" className={inputCls} inputMode="tel" /></Field>
+                  <Field label={t('f.ville')} icon={MapPin}><input aria-label="Oran, Algérie" value={form.ville} onChange={set('ville')} placeholder="Oran, Algérie" className={inputCls} /></Field>
                 </div>
               </div>
 
@@ -274,16 +276,16 @@ export default function CommandeVehiculePage() {
               <div>
                 <p className="text-gold-400/80 text-[11px] font-black uppercase tracking-widest mb-4">{t('os.vehicle')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label={t('f.type')} icon={Car}><input value={form.type} onChange={set('type')} placeholder={lang === 'ar' ? 'SUV، سيدان، مدينية...' : lang === 'en' ? 'SUV, sedan, city car...' : es(lang, 'SUV, berline, citadine...')} className={inputCls} /></Field>
-                  <Field label={t('f.marque')}><input value={form.marque} onChange={set('marque')} placeholder="Volkswagen" className={inputCls} /></Field>
-                  <Field label={t('f.modele')}><input value={form.modele} onChange={set('modele')} placeholder="Golf 8" className={inputCls} /></Field>
+                  <Field label={t('f.type')} icon={Car}><input aria-label={lang === 'ar' ? 'SUV، سيدان، مدينية...' : lang === 'en' ? 'SUV, sedan, city car...' : es(lang, 'SUV, berline, citadine...')} value={form.type} onChange={set('type')} placeholder={lang === 'ar' ? 'SUV، سيدان، مدينية...' : lang === 'en' ? 'SUV, sedan, city car...' : es(lang, 'SUV, berline, citadine...')} className={inputCls} /></Field>
+                  <Field label={t('f.marque')}><input aria-label="Volkswagen" value={form.marque} onChange={set('marque')} placeholder="Volkswagen" className={inputCls} /></Field>
+                  <Field label={t('f.modele')}><input aria-label="Golf 8" value={form.modele} onChange={set('modele')} placeholder="Golf 8" className={inputCls} /></Field>
                   <Field label={t('f.etat')}><select value={form.etat} onChange={set('etat')} className={inputCls}><option value="occasion">{t('f.etat_occ')}</option><option value="neuf">{t('f.etat_neuf')}</option><option value="indifferent">{t('f.etat_ind')}</option></select></Field>
-                  <Field label={t('f.annee')} icon={Calendar}><input type="number" value={form.annee_min} onChange={set('annee_min')} placeholder="2018" className={inputCls} /></Field>
-                  <Field label={t('f.km')} icon={Gauge}><input type="number" value={form.km_max} onChange={set('km_max')} placeholder="80000" className={inputCls} /></Field>
+                  <Field label={t('f.annee')} icon={Calendar}><input aria-label="2018" type="number" value={form.annee_min} onChange={set('annee_min')} placeholder="2018" className={inputCls} /></Field>
+                  <Field label={t('f.km')} icon={Gauge}><input aria-label="80000" type="number" value={form.km_max} onChange={set('km_max')} placeholder="80000" className={inputCls} /></Field>
                   <Field label={t('f.carburant')} icon={Fuel}><select value={form.carburant} onChange={set('carburant')} className={inputCls}><option value="">{t('f.indifferent')}</option><option value="essence">{lang === 'ar' ? 'بنزين' : lang === 'en' ? 'Petrol' : es(lang, 'Essence')}</option><option value="diesel">{lang === 'ar' ? 'ديزل' : 'Diesel'}</option><option value="hybride">{lang === 'ar' ? 'هجين' : lang === 'en' ? 'Hybrid' : es(lang, 'Hybride')}</option><option value="électrique">{lang === 'ar' ? 'كهربائي' : lang === 'en' ? 'Electric' : es(lang, 'Électrique')}</option></select>{form.carburant === 'diesel' && <span className="block text-amber-300/90 text-xs mt-2 leading-relaxed">{L('Le diesel de moins de 3 ans n’est pas accepté à l’importation. On peut le chercher en Algérie.', 'الديزل أقل من 3 سنوات غير مقبول للاستيراد. يمكننا البحث عنه في الجزائر.', 'Diesel cars under 3 years old cannot be imported. We can look for one in Algeria.')}</span>}</Field>
                   <Field label={t('f.boite')} icon={Settings}><select value={form.boite} onChange={set('boite')} className={inputCls}><option value="">{t('f.indifferent')}</option><option value="automatique">{lang === 'ar' ? 'أوتوماتيك' : lang === 'en' ? 'Automatic' : es(lang, 'Automatique')}</option><option value="manuelle">{lang === 'ar' ? 'يدوي' : lang === 'en' ? 'Manual' : es(lang, 'Manuelle')}</option></select></Field>
-                  <Field label={t('f.couleur')} icon={Palette}><input value={form.couleur} onChange={set('couleur')} placeholder={lang === 'ar' ? 'أسود، أبيض...' : lang === 'en' ? 'Black, white...' : es(lang, 'Noir, blanc...')} className={inputCls} /></Field>
-                  <Field label={t('f.options')}><input value={form.options} onChange={set('options')} placeholder={lang === 'ar' ? 'GPS، فتحة سقف، جلد...' : lang === 'en' ? 'GPS, sunroof, leather...' : es(lang, 'GPS, toit ouvrant, cuir...')} className={inputCls} /></Field>
+                  <Field label={t('f.couleur')} icon={Palette}><input aria-label={lang === 'ar' ? 'أسود، أبيض...' : lang === 'en' ? 'Black, white...' : es(lang, 'Noir, blanc...')} value={form.couleur} onChange={set('couleur')} placeholder={lang === 'ar' ? 'أسود، أبيض...' : lang === 'en' ? 'Black, white...' : es(lang, 'Noir, blanc...')} className={inputCls} /></Field>
+                  <Field label={t('f.options')}><input aria-label={lang === 'ar' ? 'GPS، فتحة سقف، جلد...' : lang === 'en' ? 'GPS, sunroof, leather...' : es(lang, 'GPS, toit ouvrant, cuir...')} value={form.options} onChange={set('options')} placeholder={lang === 'ar' ? 'GPS، فتحة سقف، جلد...' : lang === 'en' ? 'GPS, sunroof, leather...' : es(lang, 'GPS, toit ouvrant, cuir...')} className={inputCls} /></Field>
                 </div>
               </div>
 
@@ -292,23 +294,23 @@ export default function CommandeVehiculePage() {
                 <p className="text-gold-400/80 text-[11px] font-black uppercase tracking-widest mb-4">{t('os.budget')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="col-span-2"><Field label={t('f.budget')}><input type="number" value={form.budget} onChange={set('budget')} placeholder="15000" className={inputCls} /></Field></div>
+                    <div className="col-span-2"><Field label={t('f.budget')}><input aria-label="15000" type="number" value={form.budget} onChange={set('budget')} placeholder="15000" className={inputCls} /></Field></div>
                     <Field label={t('f.devise')}><select value={form.devise} onChange={set('devise')} className={inputCls}><option value="EUR">EUR</option><option value="DZD">DZD</option></select></Field>
                   </div>
-                  <Field label={t('f.origine')} icon={Globe}><input value={form.origine} onChange={set('origine')} placeholder={lang === 'ar' ? 'فرنسا، ألمانيا...' : lang === 'en' ? 'France, Germany...' : es(lang, 'France, Allemagne...')} className={inputCls} /></Field>
-                  <Field label={t('f.delai')}><input value={form.delai} onChange={set('delai')} placeholder={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} className={inputCls} /></Field>
-                  <Field label={t('f.liens')}><input value={form.liens} onChange={set('liens')} placeholder="https://..." className={inputCls} /></Field>
+                  <Field label={t('f.origine')} icon={Globe}><input aria-label={lang === 'ar' ? 'فرنسا، ألمانيا...' : lang === 'en' ? 'France, Germany...' : es(lang, 'France, Allemagne...')} value={form.origine} onChange={set('origine')} placeholder={lang === 'ar' ? 'فرنسا، ألمانيا...' : lang === 'en' ? 'France, Germany...' : es(lang, 'France, Allemagne...')} className={inputCls} /></Field>
+                  <Field label={t('f.delai')}><input aria-label={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} value={form.delai} onChange={set('delai')} placeholder={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} className={inputCls} /></Field>
+                  <Field label={t('f.liens')}><input aria-label="https://..." value={form.liens} onChange={set('liens')} placeholder="https://..." className={inputCls} /></Field>
                 </div>
               </div>
 
               {/* Message */}
               <Field label={t('f.message')}>
-                <textarea value={form.message} onChange={set('message')} rows={3} className={`${inputCls} resize-none`} />
+                <textarea aria-label="Message" value={form.message} onChange={set('message')} rows={3} className={`${inputCls} resize-none`} />
               </Field>
 
               {/* Code parrainage (optionnel) */}
               <Field label={lang === 'ar' ? 'رمز الإحالة (اختياري)' : lang === 'en' ? 'Referral code (optional)' : es(lang, 'Code parrainage (optionnel)')}>
-                <input value={form.referral} onChange={set('referral')} placeholder={lang === 'ar' ? 'إن كان لديك رمز' : lang === 'en' ? 'If you have a code' : es(lang, 'Si vous avez un code')} className={inputCls} />
+                <input aria-label={lang === 'ar' ? 'إن كان لديك رمز' : lang === 'en' ? 'If you have a code' : es(lang, 'Si vous avez un code')} value={form.referral} onChange={set('referral')} placeholder={lang === 'ar' ? 'إن كان لديك رمز' : lang === 'en' ? 'If you have a code' : es(lang, 'Si vous avez un code')} className={inputCls} />
               </Field>
 
               {/* Case obligatoire */}
@@ -329,7 +331,7 @@ export default function CommandeVehiculePage() {
               )}
 
               {/* Submit */}
-              <button onClick={handleSubmit} disabled={submitting} className="w-full bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold py-4 rounded-xl transition-all shadow-[0_4px_20px_rgba(37,211,102,0.3)] flex items-center justify-center gap-2 px-3 text-sm sm:text-base whitespace-nowrap disabled:opacity-60">
+              <button onClick={handleSubmit} disabled={submitting} className="w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-4 rounded-xl transition-all shadow-[0_4px_20px_rgba(37,211,102,0.3)] flex items-center justify-center gap-2 px-3 text-sm sm:text-base whitespace-nowrap disabled:opacity-60">
                 {submitting ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} className="flex-shrink-0" />} <span>{t('order.send')}</span>
               </button>
               <p className="text-white/25 text-xs text-center">{t('os.submit_note')}</p>

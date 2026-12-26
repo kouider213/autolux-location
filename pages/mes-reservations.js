@@ -63,7 +63,7 @@ export default function MesReservations() {
     <>
       <Head>
         <title>{`${L('Mes réservations', 'حجوزاتي', 'My bookings')} — Fik Conciergerie`}</title>
-        <meta name="description" content={L('Retrouvez vos réservations Fik Conciergerie.', 'تتبّع حجوزاتك لدى Fik Conciergerie.', 'Track your Fik Conciergerie bookings.')} />
+        <meta name="description" content={L('Suivez votre location, votre importation ou votre dossier Fik Conciergerie avec votre numéro, email ou téléphone.', 'تتبّع حجوزاتك لدى Fik Conciergerie.', 'Track your Fik Conciergerie bookings.')} />
       </Head>
       <div className="grain min-h-screen bg-[#0e0e0e]" dir={ar ? 'rtl' : 'ltr'}>
         <Navbar />
@@ -77,7 +77,7 @@ export default function MesReservations() {
           <div className="flex gap-2 mb-8">
             <div className="relative flex-1">
               <Search size={15} className={`absolute ${ar ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-white/30 pointer-events-none z-10`} />
-              <input value={phone} onChange={e => setPhone(e.target.value)} onKeyDown={e => e.key === 'Enter' && search()}
+              <input aria-label={L('Numéro, email ou téléphone', 'رقم، بريد أو هاتف', 'Number, email or phone')} value={phone} onChange={e => setPhone(e.target.value)} onKeyDown={e => e.key === 'Enter' && search()}
                 placeholder={L('Numéro, email ou téléphone', 'رقم، بريد أو هاتف', 'Number, email or phone')}
                 dir={ar ? 'rtl' : 'ltr'}
                 style={ar ? { paddingRight: '2.85rem' } : { paddingLeft: '2.85rem' }}
@@ -105,9 +105,9 @@ export default function MesReservations() {
                       <div className="flex-1 p-4">
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <p className="text-white font-semibold text-sm">{veh}</p>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-gold-500/15 text-gold-400">{statusLabel(o.status, lang)}</span>
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-gold-500/15 text-gold-400">{statusLabel(o.status, lang)}</span>
                         </div>
-                        <p className="text-white/30 text-[10px] font-mono mb-1">{L('Importation', 'استيراد', 'Import')} · {o.ref}</p>
+                        <p className="text-white/30 text-[11px] font-mono mb-1">{L('Importation', 'استيراد', 'Import')} · {o.ref}</p>
                         <p className="text-white/40 text-xs mb-3">{L('Suivi de votre importation A→Z', 'تتبّع استيرادك من الألف إلى الياء', 'Track your import A→Z')}</p>
                         <Link href={`/suivi-import/${o.ref}`} className="inline-flex items-center gap-1 text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-white/70 px-3 py-1.5 rounded-lg">
                           {L('Suivi', 'تتبّع', 'Track')} <ArrowRight size={12} />
@@ -132,9 +132,9 @@ export default function MesReservations() {
                     <div className="flex-1 p-4">
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <p className="text-white font-semibold text-sm">{o.subject || (o.kind === 'immo' ? L('Dossier immobilier', 'ملف عقاري', 'Real estate file') : L('Dossier achat', 'ملف اقتناء', 'Purchase file'))}</p>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-gold-500/15 text-gold-400">{dossierStatusLabel(o.kind, o.status, lang)}</span>
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-gold-500/15 text-gold-400">{dossierStatusLabel(o.kind, o.status, lang)}</span>
                       </div>
-                      <p className="text-white/30 text-[10px] font-mono mb-1">{o.kind === 'immo' ? L('Immobilier', 'عقار', 'Real estate') : L('Achat véhicule', 'اقتناء سيارة', 'Vehicle purchase')} · {o.ref}</p>
+                      <p className="text-white/30 text-[11px] font-mono mb-1">{o.kind === 'immo' ? L('Immobilier', 'عقار', 'Real estate') : L('Achat véhicule', 'اقتناء سيارة', 'Vehicle purchase')} · {o.ref}</p>
                       <Link href={`/suivi-dossier/${o.ref}`} className="inline-flex items-center gap-1 text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-white/70 px-3 py-1.5 rounded-lg mt-2">
                         {L('Suivi', 'تتبّع', 'Track')} <ArrowRight size={12} />
                       </Link>
@@ -165,9 +165,9 @@ export default function MesReservations() {
                         <div className="flex-1 p-4">
                           <div className="flex items-start justify-between gap-2 mb-2">
                             <p className="text-white font-semibold text-sm">{b.car}</p>
-                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${stCls}`}>{stLabel}</span>
+                            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${stCls}`}>{stLabel}</span>
                           </div>
-                          <p className="text-white/30 text-[10px] font-mono mb-1">{L('N°', 'رقم', 'No.')} {b.ref}</p>
+                          <p className="text-white/30 text-[11px] font-mono mb-1">{L('N°', 'رقم', 'No.')} {b.ref}</p>
                           <p className="text-white/40 text-xs mb-1">{b.start} → {b.end}</p>
                           {b.total ? <p className="text-gold-400 text-sm font-bold">{Number(b.total).toLocaleString('fr-FR')} {sym(b.currency)}</p> : null}
                           <div className="flex flex-wrap gap-2 mt-3">

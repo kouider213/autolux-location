@@ -1,12 +1,13 @@
 import SeoLanding from '../components/SeoLanding';
+import { CAR_TYPES, typeHref } from '../lib/carTypes';
 import { seoCarsProps } from '../lib/seoCars';
 
-export default function LocationVoitureOran({ cars = [], fromPrice = '', toPrice = '' }) {
+export default function LocationVoitureOran({ cars = [], types = [], fromPrice = '', toPrice = '' }) {
   return (
     <SeoLanding
       slug="location-voiture-oran"
       metaTitle={`Location voiture Oran sans caution${fromPrice ? ` — dès ${fromPrice}/jour` : ''} | Fik Conciergerie`}
-      metaDesc={`Louez une voiture à Oran sans caution${fromPrice ? `, à partir de ${fromPrice} par jour` : ''} : citadines, SUV, 9 places et premium. Kilométrage illimité, livraison à l'aéroport, réservation en ligne ou par WhatsApp 7j/7.`}
+      metaDesc={`Louez une voiture à Oran sans caution${fromPrice ? `, à partir de ${fromPrice} par jour` : ''} : citadines, SUV, 9 places. Kilométrage illimité, remise à l'aéroport, réponse 7j/7.`}
       breadcrumbName="Location voiture Oran"
       serviceType="Service"
       h1a="Location de voiture à Oran" h1b="sans caution"
@@ -49,6 +50,7 @@ export default function LocationVoitureOran({ cars = [], fromPrice = '', toPrice
         { h: "Pour les Algériens de l'étranger", p: "Vous réservez depuis la France ou ailleurs en Europe avant votre départ, et la voiture vous attend à l'aéroport d'Oran à votre arrivée. On reste joignables sur WhatsApp pendant tout le séjour." },
       ]}
       related={[
+        ...types.map((s) => CAR_TYPES.find((x) => x.slug === s)).filter(Boolean).map((x) => ({ href: typeHref(x), label: x.label })),
         { href: '/location-voiture-aeroport-oran', label: "Location voiture aéroport d'Oran" },
         { href: '/cars', label: 'Toutes nos voitures et prix' },
         { href: '/conditions', label: 'Conditions de location' },

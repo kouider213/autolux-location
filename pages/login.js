@@ -101,7 +101,7 @@ export default function LoginPage() {
                 <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Email ou nom d'utilisateur</label>
                 <div className="relative">
                   <User size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
-                  <input
+                  <input aria-label="kouider ou email@..."
                     type="text"
                     value={identifier}
                     onChange={e => setIdentifier(e.target.value)}
@@ -119,7 +119,7 @@ export default function LoginPage() {
                 <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Mot de passe</label>
                 <div className="relative">
                   <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
-                  <input
+                  <input aria-label="••••••••"
                     type={showPwd ? 'text' : 'password'}
                     value={password}
                     onChange={e => setPassword(e.target.value)}

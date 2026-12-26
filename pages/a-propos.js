@@ -60,7 +60,7 @@ export default function AProposPage() {
         <meta name="description" content={L("Fik Conciergerie, conciergerie à Oran : location de voiture sans caution, vente de véhicules, immobilier, importation et packs séjour. Une équipe joignable 7j/7.", 'فيك كونسيرجري في وهران: كراء سيارات بدون ضمان، بيع سيارات، عقار، استيراد وباقات إقامة.', 'Fik Conciergerie in Oran: no-deposit car rental, car sales, real estate, import and stay packs. A team available 7/7.')} />
       </Head>
       <Navbar />
-      <main className="overflow-x-clip">
+      <div className="overflow-x-clip">
         {/* Héros : texte + carte preuves (côte à côte sur PC) */}
         <section className="relative max-w-7xl mx-auto px-5 md:px-10 pt-28 lg:pt-36 pb-14 lg:pb-24 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7">
@@ -160,7 +160,7 @@ export default function AProposPage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
       <Footer />
     </div>
   );

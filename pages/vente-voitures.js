@@ -47,8 +47,8 @@ function SaleEmpty({ lang, whatsapp, proposeMsg }) {
         <p className="text-white/50 text-sm md:text-base mb-7">{L('Dites-nous ce que vous voulez, on la trouve pour vous à Oran.', 'قل لنا ما تريد، ونجدها لك في وهران.', 'Tell us what you want, we find it for you in Oran.')}</p>
         <div className="space-y-3 flex-1">
           <div className="grid sm:grid-cols-2 gap-3">
-            <input value={model} onChange={(e) => setModel(e.target.value)} placeholder={L('Marque / modèle (ex. Clio 5)', 'العلامة / الطراز', 'Make / model (e.g. Clio 5)')} className="input-dark w-full" />
-            <input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={L('Budget max (€ ou DA)', 'الميزانية القصوى', 'Max budget (€ or DA)')} className="input-dark w-full" />
+            <input aria-label={L('Marque / modèle (ex. Clio 5)', 'العلامة / الطراز', 'Make / model (e.g. Clio 5)')} value={model} onChange={(e) => setModel(e.target.value)} placeholder={L('Marque / modèle (ex. Clio 5)', 'العلامة / الطراز', 'Make / model (e.g. Clio 5)')} className="input-dark w-full" />
+            <input aria-label={L('Budget max (€ ou DA)', 'الميزانية القصوى', 'Max budget (€ or DA)')} value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={L('Budget max (€ ou DA)', 'الميزانية القصوى', 'Max budget (€ or DA)')} className="input-dark w-full" />
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
             {FUELS.map(([k, lbl]) => (
@@ -68,7 +68,7 @@ function SaleEmpty({ lang, whatsapp, proposeMsg }) {
           {STEPS.map((st, i) => { const Icon = st.icon; return (
             <li key={i} className="flex items-start gap-4">
               <span className="relative w-11 h-11 rounded-2xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-gold-400 flex-shrink-0"><Icon size={18} />
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gold-500 text-black text-[10px] font-bold flex items-center justify-center">{i + 1}</span></span>
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gold-500 text-black text-[11px] font-bold flex items-center justify-center">{i + 1}</span></span>
               <span><span className="block text-white font-semibold">{st.h}</span><span className="block text-white/50 text-sm leading-relaxed">{st.p}</span></span>
             </li>
           ); })}
@@ -100,8 +100,8 @@ function VehicleCard({ v }) {
           <div className="w-full h-full bg-[#111] flex items-center justify-center"><Tag size={36} className="text-white/[0.06]" /></div>
         )}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
-          {v.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {t('b.featured')}</span>}
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ml-auto ${st.cls} !bg-black/70`}>{stLabel}</span>
+          {v.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {t('b.featured')}</span>}
+          <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ml-auto ${st.cls} !bg-black/70`}>{stLabel}</span>
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(v.id, 'vente'); }}
@@ -210,7 +210,7 @@ export default function VenteVoituresPage({ vehicles }) {
                 <div className="bg-[#111]/80 backdrop-blur-xl border border-white/[0.07] rounded-2xl p-5 mb-8 space-y-4">
                   <div className="relative">
                     <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25" />
-                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
+                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
                     {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -220,8 +220,8 @@ export default function VenteVoituresPage({ vehicles }) {
                   </div>
                   {/* Prix + tri */}
                   <div className="flex flex-wrap gap-2 items-center">
-                    <input value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
-                    <input value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
+                    <input aria-label={t('common.price_min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
+                    <input aria-label={t('common.price_max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
                     <select value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none ml-auto">
                       <option value="recent" className="bg-[#111]">{t('common.sort_recent')}</option>
                       <option value="price_asc" className="bg-[#111]">{t('common.sort_price_asc')}</option>

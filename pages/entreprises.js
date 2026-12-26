@@ -131,9 +131,9 @@ export default function Entreprises() {
   return (
     <div dir={rtl ? 'rtl' : 'ltr'}>
       <Head>
-        <title>{L('Offres Entreprises à Oran — Voiture, Logement & Conciergerie | Fik', 'عروض الشركات في وهران | فيك', 'Corporate Offers in Oran — Car, Housing & Concierge | Fik')}</title>
+        <title>{L('Entreprises à Oran : voiture, logement, conciergerie | Fik', 'عروض الشركات في وهران | فيك', 'Corporate Offers in Oran — Car, Housing & Concierge | Fik')}</title>
         <meta name="description" content={L(
-          'Packs entreprises à Oran pour vos collaborateurs et délégations : voiture (luxe/van), logement, chauffeur, guide et accompagnement avec les sociétés algériennes. Sur devis, facturation société.',
+          'Vos équipes à Oran : voiture ou van, logement, chauffeur, guide et accompagnement auprès des sociétés algériennes. Sur devis, facture au nom de la société.',
           'باقات الشركات في وهران: سيارة، سكن، سائق ومرافقة. عرض سعر وفاتورة للشركة.',
           'Corporate packs in Oran for your staff and delegations: car (luxury/van), housing, driver, guide and support with Algerian companies. On quote, company invoicing.',
         )} />
@@ -153,7 +153,7 @@ export default function Entreprises() {
       </Head>
       <Navbar />
 
-      <main className="min-h-screen bg-[#080808] text-white overflow-x-clip">
+      <div className="min-h-screen bg-[#080808] text-white overflow-x-clip">
         {/* Hero — téléphone/tablette : texte puis photo ; PC : texte à gauche, photo COMPLÈTE (jamais recadrée) à droite */}
         <section className="relative">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-500/60 to-transparent" />
@@ -240,7 +240,7 @@ export default function Entreprises() {
           <div className="snap-row md:grid md:grid-cols-3 md:gap-4 lg:gap-6 md:overflow-visible md:mx-0 md:px-0 lg:items-center">
             {PACKS.map((p, i) => (
               <div key={p.key} className={`relative w-[84%] sm:w-[60%] md:w-auto rounded-3xl p-6 lg:p-8 flex flex-col ${p.featured ? 'gold-frame shadow-[0_0_60px_rgba(226,182,20,0.14)] lg:py-11' : 'lux-card'}`}>
-                {p.featured && <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-gold-500 text-black text-[10px] font-bold tracking-wider uppercase">{L('Le plus demandé', 'الأكثر طلبا', 'Most popular')}</div>}
+                {p.featured && <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-gold-500 text-black text-[11px] font-bold tracking-wider uppercase">{L('Le plus demandé', 'الأكثر طلبا', 'Most popular')}</div>}
                 <div className="num-outline font-display text-5xl lg:text-6xl font-black leading-none mb-3">0{i + 1}</div>
                 <div className="font-display text-3xl lg:text-[2.1rem] font-black mb-2" style={{ color: p.color }}>{cText(settings, `ent_pack${i + 1}_name`, lang, pick(p.name))}</div>
                 <p className="text-white/55 text-sm font-body mb-6 md:min-h-[40px]">{cText(settings, `ent_pack${i + 1}_desc`, lang, pick(p.tagline))}</p>
@@ -332,12 +332,12 @@ export default function Entreprises() {
             ) : (
               <form onSubmit={submit} className="space-y-3">
 <div className="grid sm:grid-cols-2 gap-3">
-                <input value={form.company} onChange={set('company')} placeholder={L('Nom de la société *', 'اسم الشركة *', 'Company name *')} className="input-dark w-full" />
-                <input value={form.name} onChange={set('name')} placeholder={L('Votre nom et fonction *', 'اسمك ووظيفتك *', 'Your name and job title *')} className="input-dark w-full" />
+                <input aria-label={L('Nom de la société *', 'اسم الشركة *', 'Company name *')} value={form.company} onChange={set('company')} placeholder={L('Nom de la société *', 'اسم الشركة *', 'Company name *')} className="input-dark w-full" />
+                <input aria-label={L('Votre nom et fonction *', 'اسمك ووظيفتك *', 'Your name and job title *')} value={form.name} onChange={set('name')} placeholder={L('Votre nom et fonction *', 'اسمك ووظيفتك *', 'Your name and job title *')} className="input-dark w-full" />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <input value={form.email} onChange={set('email')} type="email" inputMode="email" placeholder={L('Email professionnel *', 'البريد المهني *', 'Work email *')} className="input-dark w-full" />
-                  <input value={form.phone} onChange={set('phone')} inputMode="tel" placeholder={L('Téléphone (facultatif)', 'الهاتف (اختياري)', 'Phone (optional)')} className="input-dark w-full" />
+                  <input aria-label={L('Email professionnel *', 'البريد المهني *', 'Work email *')} value={form.email} onChange={set('email')} type="email" inputMode="email" placeholder={L('Email professionnel *', 'البريد المهني *', 'Work email *')} className="input-dark w-full" />
+                  <input aria-label={L('Téléphone (facultatif)', 'الهاتف (اختياري)', 'Phone (optional)')} value={form.phone} onChange={set('phone')} inputMode="tel" placeholder={L('Téléphone (facultatif)', 'الهاتف (اختياري)', 'Phone (optional)')} className="input-dark w-full" />
                 </div>
                 <div>
                   <div className="text-white/45 text-xs font-body mb-1.5">{L('Dates de mission', 'تواريخ المهمّة', 'Mission dates')}</div>
@@ -353,13 +353,13 @@ export default function Entreprises() {
                   </div>
                 </div>
                 <div className="grid grid-cols-[1fr_7.5rem] gap-3">
-                  <select value={form.pack} onChange={set('pack')} className="input-dark w-full">
+                  <select aria-label={L('Formule', 'الباقة', 'Package')} value={form.pack} onChange={set('pack')} className="input-dark w-full">
                     <option value="">{L('Pack souhaité', 'الباقة', 'Pack')}</option>
                     {PACKS.map((p) => <option key={p.key} value={p.name.fr}>{pick(p.name)}</option>)}
                   </select>
-                  <input value={form.people} onChange={set('people')} inputMode="numeric" placeholder={L('Personnes', 'الأشخاص', 'People')} className="input-dark w-full" />
+                  <input aria-label={L('Personnes', 'الأشخاص', 'People')} value={form.people} onChange={set('people')} inputMode="numeric" placeholder={L('Personnes', 'الأشخاص', 'People')} className="input-dark w-full" />
                 </div>
-                <textarea value={form.needs} onChange={set('needs')} rows={3} placeholder={L('Vos besoins (véhicules, logement, chauffeur…)', 'احتياجاتكم', 'Your needs (vehicles, housing, driver…)')} className="input-dark w-full resize-none" />
+                <textarea aria-label={L('Vos besoins (véhicules, logement, chauffeur…)', 'احتياجاتكم', 'Your needs (vehicles, housing, driver…)')} value={form.needs} onChange={set('needs')} rows={3} placeholder={L('Vos besoins (véhicules, logement, chauffeur…)', 'احتياجاتكم', 'Your needs (vehicles, housing, driver…)')} className="input-dark w-full resize-none" />
                 {err && <p className="text-red-400 text-sm font-body">{err}</p>}
                 <button type="submit" disabled={sending} className="btn-gold w-full py-3.5 text-sm font-body disabled:opacity-50">
                   <Send size={15} />{sending ? L('Envoi…', 'جارٍ الإرسال…', 'Sending…') : L('Envoyer la demande', 'إرسال الطلب', 'Send request')}
@@ -369,7 +369,7 @@ export default function Entreprises() {
             )}
           </div>
         </section>
-      </main>
+      </div>
       <Footer />
     </div>
   );

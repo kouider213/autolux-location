@@ -113,7 +113,7 @@ export default function PropertyDetail({ property, photos }) {
             <p className="text-white/40 text-xs">{isSale ? t('d.sale_price') : t('d.rent_price')}</p>
             <p className="font-display font-black text-gold-400 text-lg leading-none">{priceTxt}</p>
           </div>
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] text-white font-bold py-3 px-6 rounded-xl text-sm flex-1 max-w-[200px]"><MessageCircle size={16} /> {t('d.contact_short')}</a>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3 px-6 rounded-xl text-sm flex-1 max-w-[200px]"><MessageCircle size={16} /> {t('d.contact_short')}</a>
         </div>
 
         <div className="pt-24 pb-0 px-5 max-w-6xl mx-auto">
@@ -189,9 +189,9 @@ export default function PropertyDetail({ property, photos }) {
             <div className="flex flex-col gap-6">
               <div>
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? 'À VENDRE' : 'À LOUER'}</span>
-                  <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border ${st.cls}`}>{stLabel}</span>
-                  {property.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">EN AVANT</span>}
+                  <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? 'À VENDRE' : 'À LOUER'}</span>
+                  <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${st.cls}`}>{stLabel}</span>
+                  {property.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">EN AVANT</span>}
                 </div>
                 <h1 className="font-display text-2xl md:text-3xl font-bold text-white mb-3 leading-tight">{property.title}</h1>
                 <div className="mb-3"><ShareButtons title={property.title} /></div>
@@ -218,7 +218,7 @@ export default function PropertyDetail({ property, photos }) {
                       <Icon size={14} className="text-blue-400" />
                     </div>
                     <div>
-                      <p className="text-white/25 text-[10px]">{label}</p>
+                      <p className="text-white/25 text-[11px]">{label}</p>
                       <p className="text-white font-semibold text-sm first-letter:uppercase">{value}</p>
                     </div>
                   </div>
@@ -244,7 +244,7 @@ export default function PropertyDetail({ property, photos }) {
               {/* CTA desktop */}
               <div className="space-y-3 mt-auto hidden md:block">
                 <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold py-4 rounded-xl transition-all shadow-[0_4px_16px_rgba(37,211,102,0.3)] text-base">
+                  className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-4 rounded-xl transition-all shadow-[0_4px_16px_rgba(37,211,102,0.3)] text-base">
                   <MessageCircle size={18} />{t('d.contact_this')}
                 </a>
                 <LeadCapture category={isSale ? 'immo_vente' : 'immo_location'} criteria={property.title}

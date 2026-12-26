@@ -18,7 +18,7 @@ const BASE = 'https://fikconciergerie.com';
 export default function SeoLanding({
   slug, metaTitle, metaDesc, h1a, h1b, intro, bullets = [], why = [], faq = [],
   ctaPrimary, ctaSecondary, breadcrumbName, serviceType = 'Service',
-  guide = [], cars = [], carsTitle, related = [],
+  guide = [], cars = [], carsTitle, related = [], carsFirst = false,
   ctaTitle = 'Prêt à réserver ?', ctaText = 'Réponse rapide sur WhatsApp, 7j/7. Sans caution, papiers gérés sur place.',
 }) {
   const { lang, rules, agency, P } = useLang();
@@ -26,9 +26,29 @@ export default function SeoLanding({
   intro = R(intro); bullets = R(bullets); why = R(why); faq = R(faq); guide = R(guide);
   h1b = R(h1b); ctaText = R(ctaText); metaTitle = R(metaTitle); metaDesc = R(metaDesc);
   if (agency) { h1a = P(h1a); metaTitle = P(metaTitle); metaDesc = P(metaDesc); breadcrumbName = P(breadcrumbName); carsTitle = P(carsTitle); related = related.map((r) => (r.keep ? r : R(r))); ctaPrimary = R(ctaPrimary); ctaSecondary = R(ctaSecondary); }
+  if (metaTitle.length > 62) metaTitle = metaTitle.replace(/\s*\|\s*Fik Conciergerie$/, ' | Fik');   // Google coupe après ~60 caractères
   const settings = useSettings();
   const wa = (msg) => waLink(settings, msg);
   const [open, setOpen] = useState(0);
+
+  // Voitures (vraies, depuis la base) : liens directs vers chaque fiche
+  const carsBlock = cars.length > 0 && (
+    <div className="mb-16">
+      <h2 className="font-display text-2xl font-bold text-white mb-6"><T>{carsTitle || 'Nos voitures'}</T></h2>
+      <div className={`grid gap-3 ${cars.length === 1 ? 'grid-cols-1 max-w-xl mx-auto' : cars.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : cars.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 md:grid-cols-3'}`}>
+        {cars.map((c) => (
+          <Link key={c.id} href={carHref(c)} className="group block bg-[#111]/80 border border-white/[0.07] rounded-2xl overflow-hidden hover:border-gold-500/30 transition-colors">
+            {c.image_url && <div className="aspect-[4/3] overflow-hidden bg-[#161616]"><img src={thumb(c.image_url, 900)} alt={`Location ${c.name} ${agency?.city || 'Oran'}`} loading={carsFirst ? 'eager' : 'lazy'} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /></div>}
+            <div className="p-4">
+              <p className="text-white font-semibold">{c.name}</p>
+              {c.seats ? <p className="text-white/55 text-xs mt-1"><T>{`${c.seats} places`}</T>{c.transmission ? <> · <T>{String(c.transmission).toLowerCase()}</T></> : null}{c.fuel ? <> · <T>{String(c.fuel).toLowerCase()}</T></> : null}</p> : null}
+              {c.resale_price ? <p className="text-gold-400 font-bold mt-2 whitespace-nowrap">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/50 text-xs font-normal"> / <T>jour</T></span></p> : null}
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
 
   const schema = {
     '@context': 'https://schema.org',
@@ -79,16 +99,18 @@ export default function SeoLanding({
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-5">
               <T>{h1a}</T> <span className="bg-gradient-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-transparent italic"><T>{h1b}</T></span>
             </h1>
-            <p className="text-white/45 max-w-2xl mx-auto text-base leading-relaxed mb-8"><T>{intro}</T></p>
+            <p className="text-white/60 max-w-2xl mx-auto text-base leading-relaxed mb-8"><T>{intro}</T></p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               {ctaPrimary && <Link href={ctaPrimary.href} className="inline-flex items-center gap-2 btn-gold py-3.5 px-7"><T>{ctaPrimary.label}</T> <ArrowRight size={15} /></Link>}
-              {ctaSecondary && <a href={wa(ctaSecondary.wa)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white font-bold py-3.5 px-7 rounded-xl"><MessageCircle size={16} /> WhatsApp</a>}
+              {ctaSecondary && <a href={wa(ctaSecondary.wa)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3.5 px-7 rounded-xl"><MessageCircle size={16} /> WhatsApp</a>}
             </div>
           </div>
         </div>
 
         <div className="pb-28 px-5">
           <div className="max-w-4xl mx-auto">
+
+            {carsFirst && carsBlock}
 
             {/* Bullets */}
             {bullets.length > 0 && (
@@ -108,29 +130,13 @@ export default function SeoLanding({
                 {why.map((w, i) => (
                   <div key={i}>
                     {w.h && <h2 className="font-display text-xl md:text-2xl font-bold text-white mb-2"><T>{w.h}</T></h2>}
-                    <p className="text-white/45 text-sm leading-relaxed"><T>{w.p}</T></p>
+                    <p className="text-white/60 text-sm leading-relaxed"><T>{w.p}</T></p>
                   </div>
                 ))}
               </div>
             )}
 
-            {/* Voitures (vraies, depuis la base) : liens directs vers chaque fiche */}
-            {cars.length > 0 && (
-              <div className="mb-16">
-                <h2 className="font-display text-2xl font-bold text-white mb-6"><T>{carsTitle || 'Nos voitures'}</T></h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {cars.map((c) => (
-                    <Link key={c.id} href={carHref(c)} className="block bg-[#111]/80 border border-white/[0.07] rounded-2xl overflow-hidden hover:border-gold-500/30 transition-colors">
-                      {c.image_url && <img src={thumb(c.image_url, 600)} alt={`Location ${c.name} ${agency?.city || 'Oran'}`} loading="lazy" className="w-full h-28 object-cover" />}
-                      <div className="p-3">
-                        <p className="text-white text-sm font-semibold">{c.name}</p>
-                        {c.resale_price ? <p className="text-gold-400 text-xs mt-1">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'} / <T>jour</T></p> : null}
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+            {!carsFirst && carsBlock}
 
             {/* Guide : vrai contenu texte (ce que Google lit pour classer la page) */}
             {guide.length > 0 && (
@@ -138,9 +144,9 @@ export default function SeoLanding({
                 {guide.map((g, i) => (
                   <section key={i}>
                     <h2 className="font-display text-xl md:text-2xl font-bold text-white mb-3"><T>{g.h}</T></h2>
-                    {g.p && <p className="text-white/50 text-sm leading-relaxed mb-3"><T>{g.p}</T></p>}
+                    {g.p && <p className="text-white/60 text-sm leading-relaxed mb-3"><T>{g.p}</T></p>}
                     {g.list && (
-                      <ol className="space-y-2 list-decimal ps-5 text-white/50 text-sm leading-relaxed">
+                      <ol className="space-y-2 list-decimal ps-5 text-white/60 text-sm leading-relaxed">
                         {g.list.map((li, j) => <li key={j}><T>{li}</T></li>)}
                       </ol>
                     )}
@@ -156,11 +162,11 @@ export default function SeoLanding({
                 <div className="space-y-2.5">
                   {faq.map((f, i) => (
                     <div key={i} className="bg-[#111]/70 border border-white/[0.07] rounded-2xl overflow-hidden">
-                      <button onClick={() => setOpen(open === i ? -1 : i)} className="w-full flex items-center justify-between gap-3 p-4 text-start">
+                      <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i} className="w-full flex items-center justify-between gap-3 p-4 text-start">
                         <span className="text-white font-semibold text-sm"><T>{f.q}</T></span>
                         <ChevronDown size={16} className={`text-gold-400 shrink-0 transition-transform ${open === i ? 'rotate-180' : ''}`} />
                       </button>
-                      {open === i && <div className="px-4 pb-4 text-white/45 text-sm leading-relaxed"><T>{f.a}</T></div>}
+                      <div className={`px-4 pb-4 text-white/60 text-sm leading-relaxed ${open === i ? '' : 'hidden'}`}><T>{f.a}</T></div>
                     </div>
                   ))}
                 </div>
@@ -170,10 +176,10 @@ export default function SeoLanding({
             {/* CTA final */}
             <div className="bg-gradient-to-br from-gold-500/[0.08] to-transparent border border-gold-500/15 rounded-3xl p-8 md:p-10 text-center">
               <h2 className="font-display text-2xl font-bold text-white mb-3"><T>{ctaTitle}</T></h2>
-              <p className="text-white/45 text-sm mb-6"><T>{ctaText}</T></p>
+              <p className="text-white/60 text-sm mb-6"><T>{ctaText}</T></p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {ctaPrimary && <Link href={ctaPrimary.href} className="inline-flex items-center gap-2 btn-gold py-3 px-6"><T>{ctaPrimary.label}</T></Link>}
-                {ctaSecondary && <a href={wa(ctaSecondary.wa)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white font-bold py-3 px-6 rounded-xl"><MessageCircle size={15} /> WhatsApp</a>}
+                {ctaSecondary && <a href={wa(ctaSecondary.wa)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3 px-6 rounded-xl"><MessageCircle size={15} /> WhatsApp</a>}
               </div>
             </div>
 
@@ -181,7 +187,7 @@ export default function SeoLanding({
             {related.length > 0 && (
               <div className="mt-10 flex flex-wrap justify-center gap-2">
                 {related.map((r) => (
-                  <Link key={r.href} href={r.href} className="text-xs text-white/50 hover:text-gold-400 border border-white/[0.08] rounded-full px-4 py-2"><T>{r.label}</T></Link>
+                  <Link key={r.href} href={r.href} className="text-sm text-white/70 hover:text-gold-400 border border-white/[0.12] rounded-full px-4 py-2.5"><T>{r.label}</T></Link>
                 ))}
               </div>
             )}

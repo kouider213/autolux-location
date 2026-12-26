@@ -102,7 +102,7 @@ export default function App({ Component, pageProps }) {
               <meta name="apple-mobile-web-app-capable" content="yes" />
               <meta name="apple-mobile-web-app-status-bar-style" content="default" />
               {/* SEO de base */}
-              <meta name="description" content={G("Fik Conciergerie à Oran : votre conciergerie premium clé en main. Location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Sans caution, 7j/7, FR/AR/EN.")} />
+              <meta name="description" content={G("Conciergerie à Oran : location de voiture sans caution, vente de voitures, immobilier, importation et packs séjour. Une seule équipe, 7j/7.")} />
               <meta name="keywords" content="conciergerie Oran, conciergerie Algérie, location voiture Oran, vente voiture Oran, immobilier Oran, importation voiture Algérie, packs séjour Oran, conciergerie diaspora, Fik Conciergerie, services sur-mesure Oran" />
               <meta name="author" content="Fik Conciergerie" />
               <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} key="robots" />
@@ -141,7 +141,10 @@ export default function App({ Component, pageProps }) {
         <Analytics />
         <LangProvider initialRules={rules} agencyId={pageProps.agencyId}>
           {!router.pathname.startsWith('/admin') && <AnnouncementBanner />}
-          <Component {...pageProps} />
+          {router.pathname.startsWith('/admin') ? <Component {...pageProps} /> : <>
+            <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[999] focus:bg-gold-500 focus:text-black focus:font-bold focus:rounded-xl focus:px-5 focus:py-3">Aller au contenu</a>
+            <main id="contenu"><Component {...pageProps} /></main>
+          </>}
           {!router.pathname.startsWith('/admin') && <CookieBanner />}
           {!router.pathname.startsWith('/admin') && <FloatingWhatsApp />}
         </LangProvider>

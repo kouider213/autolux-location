@@ -90,7 +90,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                   <div>
                     <div className="flex gap-1 mb-1.5">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} size={20} className={i < Math.round(avgRating) ? 'text-gold-500 fill-gold-500' : 'text-white/15'} />
+                        <Star key={i} size={20} className={i < Math.round(avgRating) ? 'text-gold-500 fill-gold-500' : 'text-white/30'} />
                       ))}
                     </div>
                     <p className="text-white/45 text-sm">{reviews.length} {lang === 'ar' ? 'تقييم' : lang === 'en' ? 'reviews' : es(lang, 'avis')}</p>
@@ -148,7 +148,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                         <p className="text-white font-medium text-sm flex items-center gap-1.5">
                           {review.client_name}
                           {review.verified && (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-md">
+                            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-md">
                               <ShieldCheck size={9} />Vérifié
                             </span>
                           )}
@@ -202,7 +202,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                     <div className="space-y-5">
                       <div>
                         <label className="label-dark">{t('rv.name')}</label>
-                        <input
+                        <input aria-label={t('rv.name_ph')}
                           type="text"
                           value={form.client_name}
                           onChange={e => setForm(f => ({ ...f, client_name: e.target.value }))}
@@ -221,13 +221,13 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                               onClick={() => setForm(f => ({ ...f, rating: star }))}
                               onMouseEnter={() => setHovered(star)}
                               onMouseLeave={() => setHovered(0)}
-                              className="transition-all duration-150 hover:scale-125 focus:outline-none"
+                              className="p-1 rounded-lg transition-all duration-150 hover:scale-125"
                               aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
                             >
                               <Star
                                 size={28}
                                 className={`transition-colors duration-150 ${
-                                  star <= (hovered || form.rating) ? 'text-gold-500 fill-gold-500' : 'text-white/15'
+                                  star <= (hovered || form.rating) ? 'text-gold-500 fill-gold-500' : 'text-white/30'
                                 }`}
                               />
                             </button>
@@ -240,7 +240,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
 
                       <div>
                         <label className="label-dark">{t('rv.comment')}</label>
-                        <textarea
+                        <textarea aria-label={t('rv.comment_ph')}
                           value={form.comment}
                           onChange={e => setForm(f => ({ ...f, comment: e.target.value }))}
                           rows={4}

@@ -41,7 +41,7 @@ export default function NewsletterSignup() {
         <div className="flex items-center gap-2 text-green-400 text-sm font-semibold"><Check size={15} />{T.done}</div>
       ) : (
         <form onSubmit={submit} className="flex gap-2">
-          <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (state === 'error') setState('idle'); }}
+          <input aria-label={T.ph} type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (state === 'error') setState('idle'); }}
             placeholder={T.ph} dir={lang === 'ar' ? 'rtl' : 'ltr'}
             className="flex-1 min-w-0 bg-[#0e0e0e] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/25 focus:border-gold-500/50 outline-none" />
           <button type="submit" disabled={state === 'loading'}

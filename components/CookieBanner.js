@@ -45,7 +45,7 @@ export default function CookieBanner() {
           <span>{t('cookie.text')}{' '}<Link href="/confidentialite" className="text-gold-400 underline hover:text-gold-300">{t('cookie.privacy')}</Link></span>
         </p>
         <div className="flex items-center gap-2">
-          <button data-ck="declined" onClick={() => decide(false)} className="flex-1 border border-white/12 text-white/60 hover:text-white rounded-lg px-3 py-2 text-xs whitespace-nowrap">{t('cookie.refuse')}</button>
+          <button data-ck="declined" onClick={() => decide(false)} className="flex-1 border border-white/12 text-white/60 hover:text-white rounded-lg px-3 py-2.5 min-h-[40px] text-xs whitespace-nowrap">{t('cookie.refuse')}</button>
           <button data-ck="accepted" onClick={() => decide(true)} className="btn-gold flex-1 px-3 py-2 text-xs whitespace-nowrap justify-center rounded-lg">{t('cookie.accept')}</button>
         </div>
       </div>

@@ -135,7 +135,7 @@ export default function InspectionTool({ booking, onClose }) {
                   <button key={i} onClick={() => setActive(i)}
                     className={`relative flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 ${activePhoto === i ? 'border-gold-500' : 'border-white/10'}`}>
                     <img src={p.url} alt="" className="w-full h-full object-cover" />
-                    <span className="absolute top-0.5 left-0.5 bg-black/60 text-white text-[9px] px-1 rounded">{i + 1}</span>
+                    <span className="absolute top-0.5 left-0.5 bg-black/60 text-white text-[11px] px-1 rounded">{i + 1}</span>
                   </button>
                 ))}
               </div>
@@ -167,7 +167,7 @@ export default function InspectionTool({ booking, onClose }) {
                       <span className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black text-white flex-shrink-0" style={{ background: SEV[m.severity].color }}>
                         {markers.indexOf(m) + 1}
                       </span>
-                      <input value={m.label} onChange={e => updateMarker(m.id, { label: e.target.value })}
+                      <input aria-label="Ex: rayure jante avant droite" value={m.label} onChange={e => updateMarker(m.id, { label: e.target.value })}
                         placeholder="Ex: rayure jante avant droite"
                         className="input-dark flex-1 text-sm py-1.5 min-w-0" />
                       <select value={m.severity} onChange={e => updateMarker(m.id, { severity: e.target.value })}
@@ -185,7 +185,7 @@ export default function InspectionTool({ booking, onClose }) {
                 <input type="checkbox" checked={accident} onChange={e => setAccident(e.target.checked)} className="w-4 h-4" />
                 <AlertTriangle size={14} className="text-red-400" />Signaler un accident
               </label>
-              <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2}
+              <textarea aria-label="Note libre (carburant, propreté, km…)" value={notes} onChange={e => setNotes(e.target.value)} rows={2}
                 placeholder="Note libre (carburant, propreté, km…)" className="input-dark w-full text-sm py-2" />
 
               <button onClick={save} disabled={saving}
@@ -206,8 +206,8 @@ export default function InspectionTool({ booking, onClose }) {
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-white/50">{ins.state_type === 'after' ? 'Au retour' : 'Au départ'}</span>
                       <div className="flex items-center gap-2">
-                        {ins.accident && <span className="text-[10px] text-red-400 bg-red-500/10 px-2 py-0.5 rounded">Accident</span>}
-                        <span className="text-white/25 text-[10px]">{new Date(ins.created_at).toLocaleDateString('fr-FR')}</span>
+                        {ins.accident && <span className="text-[11px] text-red-400 bg-red-500/10 px-2 py-0.5 rounded">Accident</span>}
+                        <span className="text-white/25 text-[11px]">{new Date(ins.created_at).toLocaleDateString('fr-FR')}</span>
                       </div>
                     </div>
                     <div className="flex gap-1.5 overflow-x-auto">

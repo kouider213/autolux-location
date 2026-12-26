@@ -14,6 +14,8 @@ import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
 import { getRules, ruleText } from '../lib/rules';
 import { agencyFor, citiesOf, cityIdOf, cityName, placeText, visibleCars } from '../lib/agencies';
+import { T } from '../lib/autoTranslate';
+import { typeHref, typesFor } from '../lib/carTypes';
 import CityChips from '../components/CityChips';
 
 const CATEGORIES = ['Tous', 'citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
@@ -116,7 +118,7 @@ export default function CarsPage({ cars: initialCars }) {
               <div className="flex flex-col sm:flex-row gap-3 md:w-72 lg:w-80 md:flex-shrink-0">
                 <div className="relative flex-1">
                   <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25" />
-                  <input
+                  <input aria-label={t('cars.search')}
                     type="text"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
@@ -141,7 +143,7 @@ export default function CarsPage({ cars: initialCars }) {
                         : 'bg-white/[0.04] border border-white/[0.07] text-white/55 hover:text-white hover:border-gold-500/30'
                     }`}>
                     {cat === 'Tous' ? (lang === 'ar' ? 'الكل' : lang === 'en' ? 'All' : es(lang, 'Tous')) : localizeValue(cat, lang)}
-                    <span className={`text-[10px] tabular-nums ${filter === cat ? 'text-noir-950/60' : 'text-white/30'}`}>
+                    <span className={`text-[11px] tabular-nums ${filter === cat ? 'text-noir-950/60' : 'text-white/30'}`}>
                       {cat === 'Tous' ? cars.length : cars.filter(c => c.category === cat).length}
                     </span>
                   </button>
@@ -178,6 +180,15 @@ export default function CarsPage({ cars: initialCars }) {
               </div>
             )}
 
+            {/* Recherches fréquentes : une page par besoin (7-9 places, SUV, automatique…) */}
+            <div className="mt-16 text-center">
+              <h2 className="font-display text-xl font-bold text-white mb-5"><T>Vous cherchez un type de voiture ?</T></h2>
+              <div className="flex flex-wrap justify-center gap-2.5">
+                {typesFor(cars).map((x) => (
+                  <Link key={x.slug} href={typeHref(x)} className="text-sm text-white/75 hover:text-gold-400 hover:border-gold-500/40 border border-white/[0.12] rounded-full px-5 py-2.5 transition-colors"><T>{x.label}</T></Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
         <Footer />
@@ -194,13 +205,13 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav 
   const cur = car.currency === 'EUR' ? '€' : 'DA';
 
   const status = availMode ? (
-    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-black/70 text-gold-300 border border-gold-500/40 backdrop-blur-md">{t('d.on_demand')}</span>
+    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/70 text-gold-300 border border-gold-500/40 backdrop-blur-md">{t('d.on_demand')}</span>
   ) : available ? (
-    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 backdrop-blur-md">● {t('b.available')}</span>
+    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 backdrop-blur-md">● {t('b.available')}</span>
   ) : isBookedNow ? (
-    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20 backdrop-blur-md">{t('b.rented')} · {bookedUntil}</span>
+    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20 backdrop-blur-md">{t('b.rented')} · {bookedUntil}</span>
   ) : (
-    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/20 backdrop-blur-md">{t('b.unavailable')}</span>
+    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/20 backdrop-blur-md">{t('b.unavailable')}</span>
   );
 
   const cta = availMode ? (
@@ -266,7 +277,7 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav 
       <div className="sm:hidden flex-1 min-w-0 p-3.5 flex flex-col">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-gold-500/80 text-[10px] font-bold uppercase tracking-wider capitalize">{localizeValue(car.category, lang)}</p>
+            <p className="text-gold-500/80 text-[11px] font-bold uppercase tracking-wider capitalize">{localizeValue(car.category, lang)}</p>
             <Link href={carHref(car)}><h2 className="font-body text-white font-semibold text-lg tracking-tight leading-tight line-clamp-2">{car.name}</h2></Link>
           </div>
           <div className="relative w-9 h-9 flex-shrink-0 [&>button]:inset-0">{fav}</div>
@@ -276,7 +287,7 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav 
           <div className="leading-none">
             <span className="font-body font-bold tracking-tight text-2xl text-gold-gradient tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>
             <span className="text-gold-500/60 text-xs ml-0.5">{cur}</span>
-            <span className="block text-white/30 text-[10px] mt-1">{t('b.per_day')}</span>
+            <span className="block text-white/30 text-[11px] mt-1">{t('b.per_day')}</span>
           </div>
           {cta}
         </div>

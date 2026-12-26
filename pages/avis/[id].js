@@ -89,7 +89,7 @@ export default function AvisBooking() {
                     ))}
                   </div>
                 </div>
-                <textarea value={comment} onChange={e => setComment(e.target.value)} rows={4}
+                <textarea aria-label={L('Racontez votre expérience : accueil, véhicule, service…', 'احكِ لنا عن تجربتك: الاستقبال، السيارة، الخدمة…', 'Tell us about your experience: welcome, vehicle, service…')} value={comment} onChange={e => setComment(e.target.value)} rows={4}
                   placeholder={L('Racontez votre expérience : accueil, véhicule, service…', 'احكِ لنا عن تجربتك: الاستقبال، السيارة، الخدمة…', 'Tell us about your experience: welcome, vehicle, service…')}
                   dir={ar ? 'rtl' : 'ltr'}
                   className="input-dark w-full text-sm resize-none" />

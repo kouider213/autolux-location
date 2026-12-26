@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { carHref } from '../lib/carUrl';
 import { cityHref, visibleCars } from '../lib/agencies';
+import { typeHref, typesFor } from '../lib/carTypes';
 import { getRules } from '../lib/rules';
 
 const BASE = 'https://fikconciergerie.com';
@@ -13,7 +14,7 @@ export async function getServerSideProps({ res }) {
   try {
     if (supabase) {
       const [cars, sale, immo, blog, packs] = await Promise.all([
-        supabase.from('cars').select('id, name').eq('available', true),
+        supabase.from('cars').select('id, name, category, seats, transmission, resale_price, currency').eq('available', true),
         supabase.from('vehicles_for_sale').select('id').neq('status', 'vendu'),
         supabase.from('properties').select('id').neq('status', 'vendu').neq('status', 'loue'),
         supabase.from('blog_posts').select('slug').eq('published', true),
@@ -33,11 +34,11 @@ export async function getServerSideProps({ res }) {
   const immoPages   = immoIds.map(id => `/immo/${id}`);
   const blogPages   = blogSlugs.map(s => `/blog/${s}`);
   const packPages   = packIds.map(id => `/packs/${id}`);
-  const allPages    = [...staticPages, ...cities.map(cityHref), ...carPages, ...salePages, ...immoPages, ...packPages, ...blogPages];
+  const allPages    = [...staticPages, ...cities.map(cityHref), ...typesFor(carIds).map(typeHref), ...carPages, ...salePages, ...immoPages, ...packPages, ...blogPages];
 
   const prio = (page) => {
     if (page === '') return '1.0';
-    if (/-oran$|^\/location-voiture\//.test(page)) return '0.9'; // pages SEO métier
+    if (/-oran$|^\/location-voiture\/|^\/location\//.test(page)) return '0.9'; // pages SEO métier
     if (/^\/(cars|vente-voitures|immo|blog)\//.test(page)) return '0.8';
     return '0.7';
   };

@@ -1,12 +1,13 @@
 import SeoLanding from '../components/SeoLanding';
+import { CAR_TYPES, typeHref } from '../lib/carTypes';
 import { seoCarsProps } from '../lib/seoCars';
 
-export default function LocationVoitureAeroportOran({ cars = [], fromPrice = '' }) {
+export default function LocationVoitureAeroportOran({ cars = [], types = [], fromPrice = '' }) {
   return (
     <SeoLanding
       slug="location-voiture-aeroport-oran"
-      metaTitle="Location voiture aéroport Oran (Es-Sénia) — livraison à l'arrivée | Fik Conciergerie"
-      metaDesc="Louez une voiture à l'aéroport d'Oran Es-Sénia. Véhicule livré dès votre atterrissage, sans caution, kilométrage illimité. Idéal pour la diaspora. Réservez avant de partir."
+      metaTitle="Location voiture aéroport Oran (Es-Sénia) sans caution | Fik"
+      metaDesc="Louez une voiture à l'aéroport d'Oran Es-Sénia : elle vous attend à l'arrivée. Sans caution, kilométrage illimité. Réservez avant de partir."
       breadcrumbName="Location voiture aéroport Oran"
       serviceType="Service"
       h1a="Location de voiture à l'aéroport d'Oran" h1b="livrée à votre arrivée"
@@ -48,6 +49,7 @@ export default function LocationVoitureAeroportOran({ cars = [], fromPrice = '' 
         { h: "Quelle voiture choisir ?", p: "Une citadine (Clio, Fiat 500X…) suffit pour circuler en ville et se garer facilement. Pour une famille avec beaucoup de bagages, prenez un SUV (Duster, Creta…) ou un véhicule 9 places pour les grands groupes. Pour un mariage ou une occasion spéciale, une berline premium fait la différence." },
       ]}
       related={[
+        ...types.map((s) => CAR_TYPES.find((x) => x.slug === s)).filter(Boolean).map((x) => ({ href: typeHref(x), label: x.label })),
         { href: '/location-voiture-oran', label: 'Location de voiture à Oran' },
         { href: '/cars', label: 'Toutes nos voitures' },
         { href: '/conciergerie-oran', label: 'Conciergerie à Oran' },

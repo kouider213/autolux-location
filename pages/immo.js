@@ -64,8 +64,8 @@ function ImmoFinder({ lang, whatsapp }) {
           ))}
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
-          <input value={area} onChange={(e) => setArea(e.target.value)} placeholder={L('Quartier (ex. Akid Lotfi)', 'الحي', 'Area (e.g. Akid Lotfi)')} className="input-dark w-full" />
-          <input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={L('Budget (€ ou DA)', 'الميزانية', 'Budget (€ or DA)')} className="input-dark w-full" />
+          <input aria-label={L('Quartier (ex. Akid Lotfi)', 'الحي', 'Area (e.g. Akid Lotfi)')} value={area} onChange={(e) => setArea(e.target.value)} placeholder={L('Quartier (ex. Akid Lotfi)', 'الحي', 'Area (e.g. Akid Lotfi)')} className="input-dark w-full" />
+          <input aria-label={L('Budget (€ ou DA)', 'الميزانية', 'Budget (€ or DA)')} value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={L('Budget (€ ou DA)', 'الميزانية', 'Budget (€ or DA)')} className="input-dark w-full" />
         </div>
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className="btn-gold w-full py-4 text-sm justify-center mt-6"><Search size={16} />{L('Envoyer ma recherche', 'أرسل بحثي', 'Send my search')}</a>
       </div>
@@ -118,10 +118,10 @@ function PropertyCard({ property: p }) {
         )}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1.5">
-            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md w-fit bg-black/70 ${isSale ? 'text-purple-300 border-purple-500/40' : 'text-blue-300 border-blue-500/40'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
-            {p.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1 w-fit"><Star size={9} className="fill-current" /> {t('b.featured')}</span>}
+            <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md w-fit bg-black/70 ${isSale ? 'text-purple-300 border-purple-500/40' : 'text-blue-300 border-blue-500/40'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
+            {p.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1 w-fit"><Star size={9} className="fill-current" /> {t('b.featured')}</span>}
           </div>
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${st.cls} !bg-black/70`}>{stLabel}</span>
+          <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${st.cls} !bg-black/70`}>{stLabel}</span>
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(p.id, 'immo'); }}
@@ -145,7 +145,7 @@ function PropertyCard({ property: p }) {
             <div className="flex items-baseline gap-1">
               <span className="font-body font-bold tracking-tight text-xl text-gold-400 leading-none tabular-nums">{Number(p.price).toLocaleString('fr-FR')}</span>
               <span className="text-gold-500/50 text-sm">{cur(p.currency)}</span>
-              {!isSale && <span className="text-white/25 text-[10px]">{t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}</span>}
+              {!isSale && <span className="text-white/25 text-[11px]">{t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}</span>}
             </div>
           ) : <span className="text-white/30 text-sm">{t('b.price_request')}</span>}
         </div>
@@ -241,7 +241,7 @@ export default function ImmoPage({ properties }) {
                 <div className="bg-[#111]/80 backdrop-blur-xl border border-white/[0.07] rounded-2xl p-5 mb-8 space-y-4">
                   <div className="relative">
                     <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25" />
-                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
+                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
                     {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -258,8 +258,8 @@ export default function ImmoPage({ properties }) {
                     <select value={city} onChange={e => setCity(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none capitalize">
                       {cities.map(c => <option key={c} value={c} className="bg-[#111]">{c === 'Toutes' ? t('common.all_cities') : c}</option>)}
                     </select>
-                    <input value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
-                    <input value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
+                    <input aria-label={t('common.price_min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
+                    <input aria-label={t('common.price_max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
                     <select value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none ml-auto">
                       <option value="recent" className="bg-[#111]">{t('common.sort_recent')}</option>
                       <option value="price_asc" className="bg-[#111]">{t('common.sort_price_asc')}</option>

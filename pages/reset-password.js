@@ -59,14 +59,14 @@ export default function ResetPasswordPage() {
                   <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Nouveau mot de passe</label>
                   <div className="relative">
                     <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
-                    <input type={show ? 'text' : 'password'} value={pwd} onChange={e => setPwd(e.target.value)} placeholder="••••••••" required
+                    <input aria-label="••••••••" type={show ? 'text' : 'password'} value={pwd} onChange={e => setPwd(e.target.value)} placeholder="••••••••" required
                       className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl pl-10 pr-11 py-3.5 text-white text-sm outline-none" />
                     <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60" tabIndex={-1}>{show ? <EyeOff size={15} /> : <Eye size={15} />}</button>
                   </div>
                 </div>
                 <div>
                   <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Confirmer</label>
-                  <input type={show ? 'text' : 'password'} value={pwd2} onChange={e => setPwd2(e.target.value)} placeholder="••••••••" required
+                  <input aria-label="••••••••" type={show ? 'text' : 'password'} value={pwd2} onChange={e => setPwd2(e.target.value)} placeholder="••••••••" required
                     className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl px-4 py-3.5 text-white text-sm outline-none" />
                 </div>
                 <button type="submit" disabled={loading} className="btn-gold w-full py-3.5 disabled:opacity-50">{loading ? 'Enregistrement…' : 'Changer le mot de passe'}</button>

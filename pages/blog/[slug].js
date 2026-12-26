@@ -38,7 +38,7 @@ export default function BlogPost({ post }) {
   return (
     <>
       <Head>
-        <title>{`${title} — Fik Conciergerie`}</title>
+        <title>{title.length > 48 ? title : `${title} — Fik Conciergerie`}</title>
         <meta name="description" content={excerpt || title} />
         <meta property="og:type" content="article" />
         <meta property="og:title" content={title} />
@@ -97,7 +97,7 @@ export default function BlogPost({ post }) {
             <div className="mt-12 pt-8 border-t border-white/[0.06] text-center">
               <p className="text-white/40 text-sm mb-5">{t('blog.cta')}</p>
               <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold py-3.5 px-8 rounded-xl transition-all">
+                className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-3.5 px-8 rounded-xl transition-all">
                 <MessageCircle size={17} /> {t('blog.cta_btn')}
               </a>
             </div>

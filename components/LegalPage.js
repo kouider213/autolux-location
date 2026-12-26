@@ -12,7 +12,7 @@ export default function LegalPage({ title, subtitle, updated, children }) {
     <>
       <Head>
         <title>{`${title} — Fik Conciergerie`}</title>
-        <meta name="description" content={subtitle || title} />
+        <meta name="description" content={(subtitle?.length > 70 ? subtitle : `${title} de Fik Conciergerie, conciergerie à Oran : location et vente de voitures, immobilier, importation et packs séjour.`).slice(0, 160)} />
       </Head>
       <div className="grain min-h-screen bg-[#0e0e0e]">
         <Navbar />

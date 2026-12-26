@@ -56,7 +56,7 @@ export default function LeadCapture({ category, criteria, budget_max, currency =
                 <p className="text-white/45 text-sm mb-5">{L('Notre équipe vous rappelle très vite.', 'سيتصل بك فريقنا قريباً جداً.', 'Our team will call you back shortly.')}</p>
                 {whatsappUrl && (
                   <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-white font-semibold py-3 rounded-xl transition-colors">
+                    className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-semibold py-3 rounded-xl transition-colors">
                     <MessageCircle size={16} />{L('Discuter maintenant sur WhatsApp', 'تحدّث الآن عبر واتساب', 'Chat now on WhatsApp')}
                   </a>
                 )}
@@ -66,9 +66,9 @@ export default function LeadCapture({ category, criteria, budget_max, currency =
                 <h3 className="text-white font-bold text-lg mb-1">{L('Être rappelé', 'اطلب أن نتصل بك', 'Request a callback')}</h3>
                 <p className="text-white/40 text-sm mb-5">{L('Laissez-nous votre numéro, on vous rappelle.', 'اترك لنا رقمك وسنتصل بك.', 'Leave us your number, we’ll call you back.')}</p>
                 <div className="space-y-3">
-                  <input value={name} onChange={e => setName(e.target.value)} placeholder={L('Votre nom', 'اسمك', 'Your name')} className={inputCls} />
-                  <input value={phone} onChange={e => setPhone(e.target.value)} placeholder={L('Téléphone / WhatsApp', 'الهاتف / واتساب', 'Phone / WhatsApp')} inputMode="tel" className={inputCls} />
-                  <input value={email} onChange={e => setEmail(e.target.value)} placeholder={L('Email (optionnel — pour être tenu informé)', 'البريد (اختياري — لإبقائك على اطلاع)', 'Email (optional — to stay informed)')} inputMode="email" className={inputCls} />
+                  <input aria-label={L('Votre nom', 'اسمك', 'Your name')} value={name} onChange={e => setName(e.target.value)} placeholder={L('Votre nom', 'اسمك', 'Your name')} className={inputCls} />
+                  <input aria-label={L('Téléphone / WhatsApp', 'الهاتف / واتساب', 'Phone / WhatsApp')} value={phone} onChange={e => setPhone(e.target.value)} placeholder={L('Téléphone / WhatsApp', 'الهاتف / واتساب', 'Phone / WhatsApp')} inputMode="tel" className={inputCls} />
+                  <input aria-label={L('Email (optionnel — pour être tenu informé)', 'البريد (اختياري — لإبقائك على اطلاع)', 'Email (optional — to stay informed)')} value={email} onChange={e => setEmail(e.target.value)} placeholder={L('Email (optionnel — pour être tenu informé)', 'البريد (اختياري — لإبقائك على اطلاع)', 'Email (optional — to stay informed)')} inputMode="email" className={inputCls} />
                   {err && <p className="text-red-400 text-xs">{err}</p>}
                   <button onClick={submit} disabled={sending}
                     className="flex items-center justify-center gap-2 w-full bg-gold-500 hover:bg-gold-400 text-noir-950 font-bold py-3 rounded-xl transition-colors disabled:opacity-60">

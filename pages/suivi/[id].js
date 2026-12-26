@@ -134,7 +134,7 @@ export default function SuiviPage() {
                     } ${current ? 'ring-2 ring-gold-500/30 ring-offset-2 ring-offset-[#0e0e0e]' : ''}`}>
                       <Icon size={14} className={done ? 'text-noir-950' : 'text-white/20'} />
                     </div>
-                    <span className={`text-[10px] text-center leading-tight ${done ? 'text-gold-400' : 'text-white/20'}`}>
+                    <span className={`text-[11px] text-center leading-tight ${done ? 'text-gold-400' : 'text-white/20'}`}>
                       {(step.labels && step.labels[lang]) || es(lang, step.labels?.fr)}
                     </span>
                     {i < STEPS.length - 1 && (
@@ -257,7 +257,7 @@ export default function SuiviPage() {
                         {insp.type === 'after' ? L('Au retour', 'عند الإرجاع', 'On return') : L('Au départ', 'عند الانطلاق', 'At pick-up')}
                       </span>
                       {insp.accident && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded-md">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded-md">
                           <AlertTriangle size={10} /> {L('Accident signalé', 'حادث مُبلَّغ عنه', 'Accident reported')}
                         </span>
                       )}
@@ -305,7 +305,7 @@ export default function SuiviPage() {
           {/* Contact */}
           <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(whatsappMsg)}`}
             target="_blank" rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-white font-semibold py-3.5 rounded-xl transition-colors shadow-[0_4px_16px_rgba(37,211,102,0.25)]">
+            className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-semibold py-3.5 rounded-xl transition-colors shadow-[0_4px_16px_rgba(37,211,102,0.25)]">
             <MessageCircle size={17} />{L('Contacter Fik Conciergerie', 'تواصل مع Fik Conciergerie', 'Contact Fik Conciergerie')}
           </a>
 

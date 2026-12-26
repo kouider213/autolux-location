@@ -4,8 +4,8 @@ export default function VenteVoitureOccasionOran() {
   return (
     <SeoLanding
       slug="vente-voiture-occasion-oran"
-      metaTitle="Voitures d'occasion à vendre à Oran — véhicules vérifiés | Fik Conciergerie"
-      metaDesc="Achetez une voiture d'occasion à Oran en toute confiance : véhicules vérifiés, photos réelles, prix clairs. Citadines, berlines, SUV. Contactez Fik Conciergerie par WhatsApp."
+      metaTitle="Voiture d'occasion à Oran — véhicules vérifiés | Fik"
+      metaDesc="Achetez une voiture d'occasion à Oran en toute confiance : véhicules vérifiés, photos réelles, prix clairs. Citadines, berlines, SUV. Contact par WhatsApp."
       breadcrumbName="Voiture occasion Oran"
       serviceType="Service"
       h1a="Voitures d'occasion à vendre" h1b="à Oran"

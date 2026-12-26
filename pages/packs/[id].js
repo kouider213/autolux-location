@@ -190,7 +190,7 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
                           {pack.car.image_url ? <img src={pack.car.image_url} alt={pack.car.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform" /> : <div className="w-full h-full flex items-center justify-center"><Car size={26} className="text-white/10" /></div>}
                         </div>
                         <div className="p-3">
-                          <div className="flex items-center gap-1.5 text-gold-500/80 text-[10px] uppercase tracking-wide mb-1"><Car size={11} /> {lang === 'ar' ? 'السيارة' : lang === 'en' ? 'Vehicle' : es(lang, 'Véhicule')}</div>
+                          <div className="flex items-center gap-1.5 text-gold-500/80 text-[11px] uppercase tracking-wide mb-1"><Car size={11} /> {lang === 'ar' ? 'السيارة' : lang === 'en' ? 'Vehicle' : es(lang, 'Véhicule')}</div>
                           <p className="text-white font-semibold text-sm leading-tight">{pack.car.name}</p>
                           <p className="text-white/35 text-xs mt-0.5">{[pack.car.category, pack.car.seats ? (lang === 'en' ? `${pack.car.seats} seats` : es(lang, lang === 'ar' ? `${pack.car.seats} مقاعد` : `${pack.car.seats} places`)) : null, pack.car.available === false ? (lang === 'ar' ? 'محجوزة' : lang === 'en' ? 'Unavailable' : es(lang, 'Indisponible')) : null].filter(Boolean).join(' · ')}</p>
                         </div>
@@ -202,7 +202,7 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
                           {pack.property.image_url ? <img src={pack.property.image_url} alt={pack.property.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform" /> : <div className="w-full h-full flex items-center justify-center"><Home size={26} className="text-white/10" /></div>}
                         </div>
                         <div className="p-3">
-                          <div className="flex items-center gap-1.5 text-gold-500/80 text-[10px] uppercase tracking-wide mb-1"><Home size={11} /> {lang === 'ar' ? 'العقار' : lang === 'en' ? 'Property' : es(lang, 'Bien immo')}</div>
+                          <div className="flex items-center gap-1.5 text-gold-500/80 text-[11px] uppercase tracking-wide mb-1"><Home size={11} /> {lang === 'ar' ? 'العقار' : lang === 'en' ? 'Property' : es(lang, 'Bien immo')}</div>
                           <p className="text-white font-semibold text-sm leading-tight">{pack.property.title}</p>
                           <p className="text-white/35 text-xs mt-0.5">{[pack.property.district, pack.property.city, (pack.property.status && pack.property.status !== 'disponible') ? (lang === 'ar' ? 'محجوز' : lang === 'en' ? 'Unavailable' : es(lang, 'Indisponible')) : null].filter(Boolean).join(' · ')}</p>
                         </div>

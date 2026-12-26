@@ -1,3 +1,4 @@
+import { CAR_TYPES, typeHref } from '../lib/carTypes';
 import { es } from '../lib/es';
 import { cityHref } from '../lib/agencies';
 import Link from 'next/link';
@@ -45,7 +46,7 @@ export default function Footer() {
               <img src={settings.logo_url || '/logo.png'} alt="Fik Conciergerie" className="w-10 h-10 object-contain" />
               <div>
                 <span className="font-display font-bold text-white text-base block leading-tight">Fik <span className="text-gold-500">Conciergerie</span></span>
-                <span className="text-white/25 text-[10px] tracking-widest uppercase font-body">{t('foot.premium')}</span>
+                <span className="text-white/25 text-[11px] tracking-widest uppercase font-body">{t('foot.premium')}</span>
               </div>
             </div>
             <p className="text-white/45 text-sm font-body leading-relaxed mb-5 max-w-sm">{t('foot.tagline')}</p>
@@ -58,7 +59,7 @@ export default function Footer() {
 
           {/* Navigation */}
           <div>
-            <h3 className="text-gold-500/80 text-[10px] font-black uppercase tracking-[0.2em] mb-5">{t('foot.nav')}</h3>
+            <h2 className="text-gold-500/80 text-[11px] font-black uppercase tracking-[0.2em] mb-5">{t('foot.nav')}</h2>
             <ul className="space-y-3">
               {[
                 { h: '/', l: t('foot.f_home') },
@@ -82,7 +83,7 @@ export default function Footer() {
 
           {/* Informations */}
           <div>
-            <h3 className="text-gold-500/80 text-[10px] font-black uppercase tracking-[0.2em] mb-5">{t('foot.info')}</h3>
+            <h2 className="text-gold-500/80 text-[11px] font-black uppercase tracking-[0.2em] mb-5">{t('foot.info')}</h2>
             <ul className="space-y-3">
               {[
                 { h: '/commande-vehicule', l: t('foot.f_order') },
@@ -103,7 +104,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="col-span-2 lg:col-span-1">
-            <h3 className="text-gold-500/80 text-[10px] font-black uppercase tracking-[0.2em] mb-5">{t('foot.contact')}</h3>
+            <h2 className="text-gold-500/80 text-[11px] font-black uppercase tracking-[0.2em] mb-5">{t('foot.contact')}</h2>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <MapPin size={13} className="text-gold-500 mt-0.5 flex-shrink-0" />
@@ -148,6 +149,7 @@ export default function Footer() {
             { h: '/conciergerie-oran', l: 'Conciergerie Oran' },
             { h: '/location-voiture-oran', l: 'Location voiture Oran' },
             { h: '/location-voiture-aeroport-oran', l: 'Location aéroport Oran' },
+            ...CAR_TYPES.map((t) => ({ h: typeHref(t), l: t.label })),
             { h: '/vente-voiture-oran', l: 'Vente voiture Oran' },
             { h: '/vente-voiture-occasion-oran', l: 'Voiture occasion Oran' },
             { h: '/importation-voiture-algerie', l: 'Importation véhicule' },

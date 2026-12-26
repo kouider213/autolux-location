@@ -64,9 +64,9 @@ export default function StartDossier({ kind = 'voiture', subject, listing_id, bu
                 <h3 className="text-white font-bold text-lg mb-1">{L('Ouvrir un dossier de suivi', 'فتح ملف متابعة', 'Open a tracking file')}</h3>
                 <p className="text-white/40 text-sm mb-4">{subject ? subject : L('Notre équipe vous accompagne et vous tient informé à chaque étape.', 'يرافقك فريقنا ويُبقيك على اطلاع في كل مرحلة.', 'Our team guides you and keeps you informed at every step.')}</p>
                 <div className="space-y-3">
-                  <input value={name} onChange={e => setName(e.target.value)} placeholder={L('Votre nom', 'اسمك', 'Your name')} className={inputCls} />
-                  <input value={phone} onChange={e => setPhone(e.target.value)} placeholder={L('Téléphone / WhatsApp', 'الهاتف / واتساب', 'Phone / WhatsApp')} inputMode="tel" className={inputCls} />
-                  <input value={email} onChange={e => setEmail(e.target.value)} placeholder={L('Email (pour le suivi)', 'البريد (للمتابعة)', 'Email (for tracking)')} inputMode="email" className={inputCls} />
+                  <input aria-label={L('Votre nom', 'اسمك', 'Your name')} value={name} onChange={e => setName(e.target.value)} placeholder={L('Votre nom', 'اسمك', 'Your name')} className={inputCls} />
+                  <input aria-label={L('Téléphone / WhatsApp', 'الهاتف / واتساب', 'Phone / WhatsApp')} value={phone} onChange={e => setPhone(e.target.value)} placeholder={L('Téléphone / WhatsApp', 'الهاتف / واتساب', 'Phone / WhatsApp')} inputMode="tel" className={inputCls} />
+                  <input aria-label={L('Email (pour le suivi)', 'البريد (للمتابعة)', 'Email (for tracking)')} value={email} onChange={e => setEmail(e.target.value)} placeholder={L('Email (pour le suivi)', 'البريد (للمتابعة)', 'Email (for tracking)')} inputMode="email" className={inputCls} />
                   {err && <p className="text-red-400 text-xs">{err}</p>}
                   <button onClick={submit} disabled={sending} className="flex items-center justify-center gap-2 w-full bg-gold-500 hover:bg-gold-400 text-noir-950 font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
                     {sending ? <Loader2 size={16} className="animate-spin" /> : <FolderKanban size={16} />}{L('Ouvrir mon dossier', 'افتح ملفي', 'Open my file')}

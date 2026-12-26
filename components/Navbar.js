@@ -71,7 +71,7 @@ export default function Navbar({ scrollContainerRef }) {
     <div className={`flex items-center gap-0.5 bg-white/[0.05] rounded-xl p-0.5 ${className}`} aria-label="Langue">
       {menuLangs(rules, lang).map(([code, lbl]) => (
         <button key={code} onClick={() => setLang(code)}
-          className={`${menuLangs(rules, lang).length > 3 ? 'px-1.5 sm:px-2.5' : 'px-2 min-[400px]:px-2.5'} py-2.5 sm:py-1.5 rounded-lg text-xs font-bold transition-all ${
+          className={`${menuLangs(rules, lang).length > 3 ? 'px-1.5 sm:px-2.5' : 'px-2 min-[400px]:px-2.5'} min-w-[32px] min-h-[38px] sm:min-h-0 py-2.5 sm:py-1.5 rounded-lg text-xs font-bold transition-all ${
             lang === code ? 'bg-gold-500 text-noir-950' : 'text-white/60 hover:text-gold-400'
           }`}
           aria-pressed={lang === code}>
@@ -108,7 +108,7 @@ export default function Navbar({ scrollContainerRef }) {
             <span className="font-display font-bold text-base min-[400px]:text-lg text-white block leading-tight whitespace-nowrap">
               Fik <span className="text-gold-500">Conciergerie</span>
             </span>
-            <span className="hidden min-[400px]:block text-white/20 text-[9px] tracking-widest uppercase font-body whitespace-nowrap">Conciergerie Premium</span>
+            <span className="hidden min-[400px]:block text-white/20 text-[11px] tracking-widest uppercase font-body whitespace-nowrap">Conciergerie Premium</span>
           </div>
         </Link>
 
@@ -155,7 +155,7 @@ export default function Navbar({ scrollContainerRef }) {
             className="relative w-10 h-10 flex items-center justify-center rounded-xl text-white/55 hover:text-red-400 hover:bg-white/[0.04] transition-all">
             <Heart size={18} className={favCount > 0 ? 'fill-red-500 text-red-500' : ''} />
             {favCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold">{favCount}</span>
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[11px] font-bold">{favCount}</span>
             )}
           </Link>
           <LangToggle />
@@ -197,7 +197,7 @@ export default function Navbar({ scrollContainerRef }) {
           <div className="pt-3 border-t border-white/[0.05] space-y-2">
             <Link href="/favoris" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/55 hover:text-red-400 hover:bg-white/[0.04] font-body transition-all">
               <Heart size={15} className={favCount > 0 ? 'fill-red-500 text-red-500' : ''} />{favLabel}
-              {favCount > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold">{favCount}</span>}
+              {favCount > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[11px] font-bold">{favCount}</span>}
             </Link>
             {user ? (
               <>

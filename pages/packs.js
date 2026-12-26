@@ -101,7 +101,7 @@ function PackBuilder({ lang, whatsapp }) {
       {/* Téléphone : barre fixe en bas */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0b0b]/95 backdrop-blur-xl border-t border-gold-500/20 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <div className="text-white/45 text-[10px] uppercase tracking-[0.2em]">{L('Votre pack', 'باقتك', 'Your pack')}</div>
+          <div className="text-white/45 text-[11px] uppercase tracking-[0.2em]">{L('Votre pack', 'باقتك', 'Your pack')}</div>
           <div className="text-white text-sm font-semibold truncate">{chosen.length ? chosen.map(name).join(' + ') : '—'}</div>
         </div>
         <a href={href} target="_blank" rel="noopener noreferrer" className={`btn-gold px-5 py-3 text-sm flex-shrink-0 ${chosen.length === 0 ? 'pointer-events-none opacity-40' : ''}`}><MessageCircle size={15} />{L('Demander', 'اطلب', 'Request')}</a>
@@ -152,9 +152,9 @@ function PackCard({ p, lang }) {
           <div className="w-full h-full bg-gradient-to-br from-[#1a1a1a] to-[#0e0e0e] flex items-center justify-center"><Package size={40} className="text-white/[0.08]" /></div>
         )}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${tier.cls} !bg-black/70`}>{lang === 'ar' ? tier.ar : lang === 'en' ? tier.en : es(lang, tier.label)}</span>
-          {p.featured && available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : es(lang, 'Populaire')}</span>}
-          {!available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 border border-red-500/25 backdrop-blur-md ml-auto">{lang === 'ar' ? 'غير متوفر حاليا' : lang === 'en' ? 'Unavailable' : es(lang, 'Indisponible')}</span>}
+          <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${tier.cls} !bg-black/70`}>{lang === 'ar' ? tier.ar : lang === 'en' ? tier.en : es(lang, tier.label)}</span>
+          {p.featured && available && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : es(lang, 'Populaire')}</span>}
+          {!available && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 border border-red-500/25 backdrop-blur-md ml-auto">{lang === 'ar' ? 'غير متوفر حاليا' : lang === 'en' ? 'Unavailable' : es(lang, 'Indisponible')}</span>}
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(p.id, 'pack'); }}
@@ -213,7 +213,7 @@ export default function PacksPage({ packs }) {
     <>
       <Head>
         <title>{{ en: "Stay packages — Car, Villa, Jet Ski — Fik Conciergerie Oran", ar: "باقات الإقامة — سيارة، فيلا، جت سكي — فيك كونسيرجري وهران", es: "Packs de estancia — Coche, Villa, Jet Ski — Fik Conciergerie Orán" }[lang] || "Packs séjour — Voiture, Villa, Jet Ski — Fik Conciergerie Oran"}</title>
-        <meta name="description" content={{ en: "All-in-one packages in Oran: car + apartment, car + villa, car + villa + jet ski, and group or corporate packages.", ar: "باقات كاملة في وهران: سيارة + شقة، سيارة + فيلا، سيارة + فيلا + جت سكي." }[lang] || "Packs tout-en-un à Oran : voiture + appartement, voiture + villa, voiture + villa + jet ski, et packs groupe/entreprise avec chauffeur. Réservez votre séjour clé en main via Fik Conciergerie."} />
+        <meta name="description" content={{ en: "All-in-one packages in Oran: car + apartment, car + villa, car + villa + jet ski, and group or corporate packages.", ar: "باقات كاملة في وهران: سيارة + شقة، سيارة + فيلا، سيارة + فيلا + جت سكي." }[lang] || "Packs tout-en-un à Oran : voiture + appartement, voiture + villa, voiture + villa + jet ski. Packs groupe et entreprise avec chauffeur."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">
@@ -249,7 +249,7 @@ export default function PacksPage({ packs }) {
                 <div className="sticky top-20 z-30 glass rounded-2xl p-3 md:p-4 mb-8 flex flex-col md:flex-row gap-3 md:items-center">
                   <div className="relative md:w-72 flex-shrink-0">
                     <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25" />
-                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder={lang === 'ar' ? 'بحث...' : lang === 'en' ? 'Search a pack...' : es(lang, 'Rechercher un pack...')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
+                    <input aria-label={lang === 'ar' ? 'بحث...' : lang === 'en' ? 'Search a pack...' : es(lang, 'Rechercher un pack...')} value={search} onChange={e => setSearch(e.target.value)} placeholder={lang === 'ar' ? 'بحث...' : lang === 'en' ? 'Search a pack...' : es(lang, 'Rechercher un pack...')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
                     {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
                   </div>
                   <div className="flex gap-2 overflow-x-auto no-scrollbar">

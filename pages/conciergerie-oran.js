@@ -4,8 +4,8 @@ export default function ConciergerieOran() {
   return (
     <SeoLanding
       slug="conciergerie-oran"
-      metaTitle="Conciergerie à Oran — Fik Conciergerie | Location, Vente & Immobilier"
-      metaDesc="Conciergerie premium à Oran : location et vente de voitures, immobilier, packs séjour. Un seul interlocuteur de confiance pour la diaspora algérienne. Sans caution, 7j/7."
+      metaTitle="Conciergerie à Oran : location, vente, immobilier | Fik"
+      metaDesc="Conciergerie premium à Oran : location et vente de voitures, immobilier, packs séjour. Un seul interlocuteur pour la diaspora. Sans caution, 7j/7."
       breadcrumbName="Conciergerie Oran"
       serviceType="Service"
       h1a="Conciergerie à Oran" h1b="clé en main"

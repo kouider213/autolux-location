@@ -76,7 +76,7 @@ export default function ConditionsPage() {
                   <MessageCircle size={20} className="text-[#25D366]" />
                 </div>
                 <div>
-                  <h3 className="text-white font-bold text-base mb-1.5">{t('cd.intro_t')}</h3>
+                  <h2 className="text-white font-bold text-base mb-1.5">{t('cd.intro_t')}</h2>
                   <p className="text-white/50 text-sm leading-relaxed">{intro}</p>
                 </div>
               </div>
