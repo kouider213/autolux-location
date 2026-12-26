@@ -4,7 +4,6 @@
 //   payments · vehicle_states · contract_signatures
 import { supabaseAdmin } from '../../lib/supabase';
 import { isAdminRequest } from '../../lib/adminAuth';
-import { testBooking } from '../../lib/testMode';
 
 export default async function handler(req, res) {
   const id = req.query.id;
@@ -14,12 +13,11 @@ export default async function handler(req, res) {
   if (!admin) return res.status(200).json({ ok: false, degraded: true });
 
   // 1. Réservation (pour relier par booking_id OU client_name+car_name en secours)
-  let { data: booking } = await admin
+  const { data: booking } = await admin
     .from('bookings')
     .select('id, client_name, final_price, currency, car_id, cars(name)')
     .eq('id', id)
     .single();
-  if (!booking) booking = await testBooking(admin, id);
   if (!booking) return res.status(404).json({ error: 'réservation introuvable' });
 
   const carName = booking.cars?.name ?? null;

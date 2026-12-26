@@ -126,7 +126,6 @@ export default function SuiviPage() {
 
           {/* Header */}
           <div className="text-center mb-8">
-            {booking.test && <p className="mb-4 rounded-xl border border-sky-400/40 bg-sky-500/10 px-4 py-2 text-sm text-sky-200">🧪 Simulation : rien n&apos;est enregistré dans tes réservations.</p>}
             <span className="section-badge mb-4 inline-block">{L('Suivi en temps réel', 'تتبّع لحظي', 'Real-time tracking')}</span>
             <h1 className="font-display text-3xl font-bold text-white mb-1">{L('Votre réservation', 'حجزك', 'Your booking')}</h1>
             <p className="text-white/30 text-sm font-mono">#{booking.id?.substring(0,8).toUpperCase()}</p>
