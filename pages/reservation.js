@@ -15,7 +15,8 @@ import { PUBLIC_CAR } from '../lib/publicCar';
 import { localizeValue, plural, useLang } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { trackEvent } from '../lib/tracker';
-import { rentalDays } from '../lib/date';
+import { niceDate, rentalDays } from '../lib/date';
+import { spaceLink } from '../lib/clientSpace';
 import { getExtras, extrasCost, extrasLines, CHILD_AGES, childAgeLabel, seatForAge, seatKind, seatsWanted, PLACES, placeLabel } from '../lib/extras';
 import { format, isWithinInterval, parseISO, isAfter, isBefore, isSameDay } from 'date-fns';
 import { fr, arDZ, enUS, es as esLoc } from 'date-fns/locale';
@@ -66,81 +67,32 @@ function OptRow({ checked, onChange, icon, title, desc, price, children }) {
 const sym = (c) => (c === 'EUR' ? '€' : 'DA');
 const fmt = (n) => Number(n).toLocaleString('fr-FR');
 
+// Message que le client nous envoie : court, dans sa langue, dates lisibles
+const WA_TXT = {
+  fr: { hi: 'Bonjour, je viens de faire une demande de réservation sur votre site.', car: 'Véhicule', from: 'Départ', to: 'Retour', dur: 'Durée', day: (n) => `${n} jour${n > 1 ? 's' : ''}`, total: 'Total estimé', opt: ' (+ options sur demande)', name: 'Nom', phone: 'Téléphone', age: 'Âge', years: ' ans', mail: 'E-mail', id: "Pièce d'identité", note: 'Remarque', ref: 'Référence', link: 'Suivi' },
+  en: { hi: 'Hello, I have just sent a booking request on your website.', car: 'Vehicle', from: 'Pick-up', to: 'Return', dur: 'Duration', day: (n) => `${n} day${n > 1 ? 's' : ''}`, total: 'Estimated total', opt: ' (+ options on request)', name: 'Name', phone: 'Phone', age: 'Age', years: '', mail: 'Email', id: 'ID document', note: 'Note', ref: 'Reference', link: 'Tracking' },
+  es: { hi: 'Hola, acabo de enviar una solicitud de reserva en su sitio web.', car: 'Vehículo', from: 'Recogida', to: 'Devolución', dur: 'Duración', day: (n) => `${n} día${n > 1 ? 's' : ''}`, total: 'Total estimado', opt: ' (+ opciones a consultar)', name: 'Nombre', phone: 'Teléfono', age: 'Edad', years: ' años', mail: 'Correo', id: 'Documento de identidad', note: 'Nota', ref: 'Referencia', link: 'Seguimiento' },
+  ar: { hi: 'السلام عليكم، أرسلت الآن طلب حجز عبر موقعكم.', car: 'السيارة', from: 'الانطلاق', to: 'العودة', dur: 'المدة', day: (n) => daysTxt(n, 'ar'), total: 'المجموع التقديري', opt: ' (+ خيارات حسب الطلب)', name: 'الاسم', phone: 'الهاتف', age: 'العمر', years: ' سنة', mail: 'البريد', id: 'وثيقة الهوية', note: 'ملاحظة', ref: 'المرجع', link: 'المتابعة' },
+};
 function buildWhatsAppUrl(form, car, days, total, bookingId, lang = 'fr', wa = WHATSAPP_FALLBACK, pending = false) {
-  const ar = lang === 'ar';
-  const en = lang === 'en';
-  const lines = en ? [
-    `🚗 *New Booking — Fik Conciergerie*`,
-    ``,
-    `*Vehicle:* ${car.name}`,
-    `*Category:* ${car.category || '—'} · ${car.seats || '—'} seats`,
-    `*Price/day:* ${fmt(car.resale_price)} ${sym(car.currency)}`,
-    ``,
-    `*Client:* ${form.name}`,
-    `*Phone:* ${form.phone}`,
-    `*Age:* ${form.age}${form.birth ? ` (born ${birthFr(form.birth)})` : ''}`,
-    form.email    ? `*Email:* ${form.email}`         : null,
-    form.passport ? `*Passport/ID:* ${form.passport}` : null,
-    ``,
-    `*Pick-up:* ${form.startDate}`,
-    `*Return:* ${form.endDate}`,
-    `*Duration:* ${days} day${days > 1 ? 's' : ''}`,
-    `*Estimated total:* ${fmt(total)} ${sym(car.currency)}${pending ? ' (+ options on request)' : ''}`,
-    ``,
-    ...extrasLines(form, 'en'),
-    form.notes ? `*Notes:* ${form.notes}` : null,
-    ``,
-    bookingId ? `🔗 Tracking: https://fikconciergerie.com/suivi/${bookingId}` : null,
-    `_Request sent from the Fik Conciergerie website._`,
-  ] : es(lang, ar ? [
-    `🚗 *حجز جديد — فيك كونسيرجري*`,
-    ``,
-    `*السيارة :* ${car.name}`,
-    `*الفئة :* ${car.category || '—'} · ${car.seats || '—'} مقاعد`,
-    `*السعر/يوم :* ${fmt(car.resale_price)} ${sym(car.currency)}`,
-    ``,
-    `*الزبون :* ${form.name}`,
-    `*الهاتف :* ${form.phone}`,
-    `*العمر :* ${form.age} سنة${form.birth ? ` (${birthFr(form.birth)})` : ''}`,
-    form.email    ? `*البريد :* ${form.email}`            : null,
-    form.passport ? `*جواز/بطاقة :* ${form.passport}`    : null,
-    ``,
-    `*الانطلاق :* ${form.startDate}`,
-    `*العودة :* ${form.endDate}`,
-    `*المدة :* ${days} يوم`,
-    `*المجموع التقديري :* ${fmt(total)} ${sym(car.currency)}${pending ? ' (+ خيارات حسب الطلب)' : ''}`,
-    ``,
-    ...extrasLines(form, 'ar'),
-    form.notes ? `*ملاحظات :* ${form.notes}` : null,
-    ``,
-    bookingId ? `🔗 المتابعة: https://fikconciergerie.com/suivi/${bookingId}` : null,
-    `_طلب مُرسَل من موقع فيك كونسيرجري._`,
-  ] : [
-    `🚗 *Nouvelle Réservation — Fik Conciergerie*`,
-    ``,
-    `*Véhicule :* ${car.name}`,
-    `*Catégorie :* ${car.category || '—'} · ${car.seats || '—'} places`,
-    `*Prix/jour :* ${fmt(car.resale_price)} ${sym(car.currency)}`,
-    ``,
-    `*Client :* ${form.name}`,
-    `*Téléphone :* ${form.phone}`,
-    `*Âge :* ${form.age} ans${form.birth ? ` (né(e) le ${birthFr(form.birth)})` : ''}`,
-    form.email    ? `*Email :* ${form.email}`         : null,
-    form.passport ? `*Passeport/CIN :* ${form.passport}` : null,
-    ``,
-    `*Départ :* ${form.startDate}`,
-    `*Retour :* ${form.endDate}`,
-    `*Durée :* ${days} jour${days > 1 ? 's' : ''}`,
-    `*Total estimé :* ${fmt(total)} ${sym(car.currency)}${pending ? ' (+ options sur demande)' : ''}`,
-    ``,
-    ...extrasLines(form, lang === 'es' ? 'es' : 'fr'),
-    form.notes ? `*Notes :* ${form.notes}` : null,
-    ``,
-    bookingId ? `🔗 Suivi: https://fikconciergerie.com/suivi/${bookingId}` : null,
-    `_Demande envoyée depuis le site Fik Conciergerie._`,
-  ]);
-
-  return `https://wa.me/${wa}?text=${encodeURIComponent(lines.filter(l => l !== null).join('\n'))}`;
+  const x = WA_TXT[lang] || WA_TXT.fr, l = WA_TXT[lang] ? lang : 'fr', row = (k, v) => (v ? `*${k} :* ${v}` : null);
+  const lines = [
+    x.hi, '',
+    row(x.car, car.name),
+    row(x.from, niceDate(form.startDate, l)),
+    row(x.to, niceDate(form.endDate, l)),
+    row(x.dur, x.day(days)),
+    row(x.total, `${fmt(total)} ${sym(car.currency)}${pending ? x.opt : ''}`), '',
+    row(x.name, form.name),
+    row(x.phone, form.phone),
+    row(x.age, form.age && `${form.age}${x.years}`),
+    row(x.mail, form.email),
+    row(x.id, form.passport), '',
+    ...extrasLines(form, l),
+    row(x.note, form.notes),
+    ...(bookingId ? ['', row(x.ref, bookingId.slice(0, 8).toUpperCase()), `${x.link} : ${spaceLink(bookingId, l)}`] : []),
+  ];
+  return `https://wa.me/${wa}?text=${encodeURIComponent(lines.filter(v => v !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim())}`;
 }
 
 export default function ReservationPage({ cars: initialCars }) {
@@ -495,10 +447,11 @@ export default function ReservationPage({ cars: initialCars }) {
         <Head>
           <title>{L3(lang, 'Demande envoyée — Fik Conciergerie', 'Request sent — Fik Conciergerie', 'تم إرسال الطلب — Fik Conciergerie', 'Solicitud enviada — Fik Conciergerie')}</title>
           <meta name="robots" content="noindex" />
+          <style>{'.fab-wa{display:none}'}</style>
         </Head>
         <div className="grain min-h-screen bg-[#0e0e0e]">
           <Navbar />
-          <div className="flex flex-col items-center justify-center min-h-screen px-5 text-center">
+          <div className="flex flex-col items-center justify-center min-h-screen px-5 pt-28 pb-16 text-center">
             <div className="relative mb-8">
               <div className="absolute inset-0 bg-gold-500/20 rounded-full blur-2xl" />
               <div className="relative w-24 h-24 bg-gradient-to-br from-gold-400/20 to-gold-600/10 border border-gold-500/30 rounded-full flex items-center justify-center">
@@ -506,22 +459,23 @@ export default function ReservationPage({ cars: initialCars }) {
               </div>
             </div>
             <h1 className="font-display text-3xl font-bold text-white mb-3">{t('res.sent')}</h1>
-            <p className="text-white/45 mb-1 max-w-sm">{t('res.wa_open')}</p>
-            <p className="text-white/30 text-sm mb-10 max-w-sm">{t('res.wa_not')}</p>
+            <p className="text-white/70 mb-1 max-w-sm">{t('res.wa_open')}</p>
+            <p className="text-white/55 text-sm mb-8 max-w-sm">{t('res.wa_not')}</p>
             <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-5 max-w-sm w-full mb-8 text-left space-y-2">
-              <p className="text-white/25 text-xs uppercase tracking-widest font-medium mb-3">{t('res.summary')}</p>
+              <p className="text-white/55 text-xs uppercase tracking-widest font-medium mb-3">{t('res.summary')}</p>
               {[
                 [t('res.vehicle').replace(' *',''), selectedCar.name],
-                [t('res.depart'),   form.startDate],
-                [t('res.retour'),   form.endDate],
-                [t('res.duree'),    `${days} ${plural(days, t('res.days'))}`],
+                bookingId && [L3(lang, 'Référence', 'Reference', 'المرجع', 'Referencia'), bookingId.slice(0, 8).toUpperCase()],
+                [t('res.depart').replace(' *',''),   niceDate(form.startDate, lang, 'short')],
+                [t('res.retour').replace(' *',''),   niceDate(form.endDate, lang, 'short')],
+                [t('res.duree'),    daysTxt(days, lang)],
                 [t('res.total'),    `${fmt(total)} ${sym(selectedCar?.currency)}`],
                 [t('res.client'),   form.name],
-                [t('res.tel'),      form.phone],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between text-sm">
-                  <span className="text-white/35">{label}</span>
-                  <span className="text-white/80 font-medium">{value}</span>
+                [t('res.tel'),      <bdi key="tel" dir="ltr">{form.phone}</bdi>],
+              ].filter(Boolean).map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 text-sm">
+                  <span className="text-white/55 flex-shrink-0">{label}</span>
+                  <span className="text-white/90 font-medium text-end">{value}</span>
                 </div>
               ))}
             </div>
@@ -539,27 +493,19 @@ export default function ReservationPage({ cars: initialCars }) {
                 <Link href="/" className="flex-1 flex items-center justify-center gap-2 btn-outline py-3">
                   <Home size={15} />{t('res.home')}
                 </Link>
-                <Link href="/reviews" className="flex-1 flex items-center justify-center gap-2 py-3 bg-gold-500/10 border border-gold-500/20 text-gold-400 rounded-xl text-sm font-medium hover:bg-gold-500/15 transition-all">
-                  ⭐ {t('res.leave')}
-                </Link>
               </div>
             </div>
-            <div className="mt-6 flex flex-col gap-3 max-w-sm">
-              {bookingId && <div className="flex items-start gap-2 bg-gold-500/[0.06] border border-gold-500/20 rounded-xl p-4 text-left">
-                <Search size={15} className="text-gold-400 flex-shrink-0 mt-0.5" />
-                <p className="text-white/55 text-xs leading-relaxed">
-                  {lang === 'ar'
-                    ? 'يمكنك متابعة طلبك في أي وقت من صفحة «حجوزاتي» باستخدام رقم هاتفك أو بريدك الإلكتروني.'
-                    : lang === 'en'
-                    ? 'You can track your request anytime in “My bookings” using your phone or email.'
-                    : es(lang, 'Vous pouvez suivre votre demande à tout moment dans « Mes réservations » avec votre téléphone ou votre email.')}
-                </p>
-              </div>}
-              <div className="flex items-start gap-2 bg-amber-500/[0.06] border border-amber-500/20 rounded-xl p-4 text-left">
-                <AlertCircle size={15} className="text-amber-400 flex-shrink-0 mt-0.5" />
-                <p className="text-amber-400/80 text-xs leading-relaxed">{t('res.team')}</p>
-              </div>
-            </div>
+            <ol className="mt-8 w-full max-w-sm space-y-4 text-left">
+              {[
+                L3(lang, 'Nous vérifions la voiture et vos dates.', 'We check the car and your dates.', 'نتحقق من السيارة ومن التواريخ.', 'Comprobamos el coche y sus fechas.'),
+                t('res.team'),
+                bookingId && L3(lang, 'Une fois la réservation confirmée, votre page de suivi vous donne votre bon, l\'agenda et l\'itinéraire.', 'Once confirmed, your tracking page gives you your voucher, calendar and directions.', 'بعد التأكيد، تجد في صفحة المتابعة وصل الحجز والتقويم والطريق.', 'Una vez confirmada, su página de seguimiento le ofrece el bono, el calendario y la ruta.'),
+              ].filter(Boolean).map((x, i) => (
+                <li key={x} className="flex gap-3 text-sm text-white/70 leading-relaxed">
+                  <span className="flex-shrink-0 w-6 h-6 rounded-full border border-gold-500/40 text-gold-400 text-xs font-bold flex items-center justify-center">{i + 1}</span><span>{x}</span>
+                </li>
+              ))}
+            </ol>
           </div>
           <Footer />
         </div>

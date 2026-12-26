@@ -12,13 +12,15 @@ export default function FloatingWhatsApp() {
   const liftRes = /^\/reservation/.test(path);
   const href = waLink(settings, 'Bonjour Fik Conciergerie, je vous contacte depuis votre site.');
 
+  if (/^\/suivi\//.test(path)) return null;   // la page a déjà son gros bouton WhatsApp, la bulle cachait les dates
+
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Contacter sur WhatsApp"
-      className={`fixed z-[60] ${liftRes ? 'bottom-24 lg:bottom-6' : lift ? 'bottom-24 md:bottom-6' : 'bottom-5 md:bottom-6'} right-5 md:right-6 w-14 h-14 rounded-full bg-[#25D366] text-[#062a14] flex items-center justify-center shadow-[0_6px_24px_rgba(37,211,102,0.45)] hover:scale-105 active:scale-95 transition-transform`}
+      className={`fab-wa fixed z-[60] ${liftRes ? 'bottom-24 lg:bottom-6' : lift ? 'bottom-24 md:bottom-6' : 'bottom-5 md:bottom-6'} right-5 md:right-6 w-14 h-14 rounded-full bg-[#25D366] text-[#062a14] flex items-center justify-center shadow-[0_6px_24px_rgba(37,211,102,0.45)] hover:scale-105 active:scale-95 transition-transform`}
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <span className="absolute inline-flex h-full w-full rounded-full bg-[#25D366] opacity-40 animate-ping" />
