@@ -3,7 +3,7 @@ import { cityHref } from '../lib/agencies';
 import Link from 'next/link';
 import { MapPin, MessageCircle, Star, Instagram, Music2, Facebook, Mail, Phone } from 'lucide-react';
 import { useLang } from '../lib/i18n';
-import { useSettings, waNumber, siteEmails, phoneInfo, legalIds, companyName } from '../lib/settings';
+import { useSettings, waNumber, siteEmails, phoneInfo, phoneLabel, legalIds, companyName } from '../lib/settings';
 import NewsletterSignup from './NewsletterSignup';
 import { GOOGLE_MAPS_URL } from '../lib/google';
 import { formatIntl } from '../lib/format';
@@ -30,7 +30,7 @@ function SocialIcons({ s }) {
 export default function Footer() {
   const { t, lang, rules } = useLang();
   const settings = useSettings();
-  const WHATSAPP = waNumber(settings);
+  const WHATSAPP = waNumber({ whatsapp: settings.main_whatsapp || settings.whatsapp });
 
   return (
     <footer className="relative border-t border-white/[0.07] bg-[#040404] overflow-hidden">
@@ -121,6 +121,12 @@ export default function Footer() {
                   <a href={`tel:${phoneInfo(settings).tel}`} dir="ltr" className="text-white/55 text-sm font-body hover:text-gold-400 transition-colors">{phoneInfo(settings).display}{phoneInfo(settings).tel.startsWith('+213') && <> <span className="text-white/30 text-xs">🇩🇿</span></>}</a>
                 </li>
               )}
+              {(settings.phones || []).map((p) => (
+                <li key={p.number} className="flex items-start gap-3">
+                  {p.wa ? <MessageCircle size={13} className="text-gold-500 flex-shrink-0 mt-1" /> : <Phone size={13} className="text-gold-500 flex-shrink-0 mt-1" />}
+                  <a href={p.wa ? `https://wa.me/${p.number}` : `tel:+${p.number}`} className="text-white/55 text-sm font-body hover:text-gold-400 transition-colors"><span dir="ltr">{formatIntl(p.number)}</span><span className="block text-white/40 text-xs">{phoneLabel(p, lang)}</span></a>
+                </li>
+              ))}
               {siteEmails(settings).map(em => (
                 <li key={em} className="flex items-center gap-3">
                   <Mail size={13} className="text-gold-500 flex-shrink-0" />

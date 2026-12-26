@@ -28,6 +28,7 @@ const emptyForm = {
 export default function CommandeVehiculePage() {
   const { t, lang } = useLang();
   const WHATSAPP = waNumber(useSettings());
+  const L = (fr, arT, enT) => (lang === 'ar' ? arT : lang === 'en' ? enT : es(lang, fr));
   const [form, setForm]       = useState(emptyForm);
   const [accept, setAccept]   = useState(false);
   const [error, setError]     = useState('');
@@ -187,7 +188,7 @@ export default function CommandeVehiculePage() {
     <>
       <Head>
         <title>{{ en: "Order & import a vehicle — Fik Conciergerie", ar: "طلب واستيراد السيارات — فيك كونسيرجري", es: "Pedido e importación de vehículos — Fik Conciergerie" }[lang] || "Commande & Importation de véhicule — Fik Conciergerie"}</title>
-        <meta name="description" content={{ en: "Order the car you want. Fik Conciergerie finds it, buys it and ships it to Algeria.", ar: "اطلب سيارتك. فيك كونسيرجري تبحث عنها وتشتريها وتوصلها إلى الجزائر." }[lang] || "Commandez le véhicule de vos rêves. Fik Conciergerie le recherche, l'achète et l'achemine jusqu'en Algérie. Demande sur mesure via WhatsApp."} />
+        <meta name="description" content={{ en: "Order the car you want. Fik Conciergerie finds it and organises the purchase and transport to Algeria.", ar: "اطلب سيارتك. فيك كونسيرجري تبحث عنها وتشتريها وتوصلها إلى الجزائر." }[lang] || "Commandez le véhicule de vos rêves. Fik Conciergerie le recherche et organise l'achat et le transport jusqu'en Algérie. Demande sur mesure via WhatsApp."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">
@@ -204,7 +205,7 @@ export default function CommandeVehiculePage() {
               {t('order.title1')}<br /><span className="bg-gradient-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-transparent italic">{t('order.title2')}</span>
             </h1>
             <p className="text-white/40 max-w-xl mx-auto text-base leading-relaxed">
-              Vous cherchez une voiture précise, en Algérie ou à l'étranger ? On la trouve, on l'achète et on l'achemine jusqu'à vous. Remplissez votre demande, on s'occupe du reste.
+              {t('order.subtitle')}
             </p>
           </div>
         </div>
@@ -279,7 +280,7 @@ export default function CommandeVehiculePage() {
                   <Field label={t('f.etat')}><select value={form.etat} onChange={set('etat')} className={inputCls}><option value="occasion">{t('f.etat_occ')}</option><option value="neuf">{t('f.etat_neuf')}</option><option value="indifferent">{t('f.etat_ind')}</option></select></Field>
                   <Field label={t('f.annee')} icon={Calendar}><input type="number" value={form.annee_min} onChange={set('annee_min')} placeholder="2018" className={inputCls} /></Field>
                   <Field label={t('f.km')} icon={Gauge}><input type="number" value={form.km_max} onChange={set('km_max')} placeholder="80000" className={inputCls} /></Field>
-                  <Field label={t('f.carburant')} icon={Fuel}><select value={form.carburant} onChange={set('carburant')} className={inputCls}><option value="">{t('f.indifferent')}</option><option value="essence">{lang === 'ar' ? 'بنزين' : lang === 'en' ? 'Petrol' : es(lang, 'Essence')}</option><option value="diesel">{lang === 'ar' ? 'ديزل' : 'Diesel'}</option><option value="hybride">{lang === 'ar' ? 'هجين' : lang === 'en' ? 'Hybrid' : es(lang, 'Hybride')}</option><option value="électrique">{lang === 'ar' ? 'كهربائي' : lang === 'en' ? 'Electric' : es(lang, 'Électrique')}</option></select></Field>
+                  <Field label={t('f.carburant')} icon={Fuel}><select value={form.carburant} onChange={set('carburant')} className={inputCls}><option value="">{t('f.indifferent')}</option><option value="essence">{lang === 'ar' ? 'بنزين' : lang === 'en' ? 'Petrol' : es(lang, 'Essence')}</option><option value="diesel">{lang === 'ar' ? 'ديزل' : 'Diesel'}</option><option value="hybride">{lang === 'ar' ? 'هجين' : lang === 'en' ? 'Hybrid' : es(lang, 'Hybride')}</option><option value="électrique">{lang === 'ar' ? 'كهربائي' : lang === 'en' ? 'Electric' : es(lang, 'Électrique')}</option></select>{form.carburant === 'diesel' && <span className="block text-amber-300/90 text-xs mt-2 leading-relaxed">{L('Le diesel de moins de 3 ans n’est pas accepté à l’importation. On peut le chercher en Algérie.', 'الديزل أقل من 3 سنوات غير مقبول للاستيراد. يمكننا البحث عنه في الجزائر.', 'Diesel cars under 3 years old cannot be imported. We can look for one in Algeria.')}</span>}</Field>
                   <Field label={t('f.boite')} icon={Settings}><select value={form.boite} onChange={set('boite')} className={inputCls}><option value="">{t('f.indifferent')}</option><option value="automatique">{lang === 'ar' ? 'أوتوماتيك' : lang === 'en' ? 'Automatic' : es(lang, 'Automatique')}</option><option value="manuelle">{lang === 'ar' ? 'يدوي' : lang === 'en' ? 'Manual' : es(lang, 'Manuelle')}</option></select></Field>
                   <Field label={t('f.couleur')} icon={Palette}><input value={form.couleur} onChange={set('couleur')} placeholder={lang === 'ar' ? 'أسود، أبيض...' : lang === 'en' ? 'Black, white...' : es(lang, 'Noir, blanc...')} className={inputCls} /></Field>
                   <Field label={t('f.options')}><input value={form.options} onChange={set('options')} placeholder={lang === 'ar' ? 'GPS، فتحة سقف، جلد...' : lang === 'en' ? 'GPS, sunroof, leather...' : es(lang, 'GPS, toit ouvrant, cuir...')} className={inputCls} /></Field>
@@ -328,8 +329,8 @@ export default function CommandeVehiculePage() {
               )}
 
               {/* Submit */}
-              <button onClick={handleSubmit} disabled={submitting} className="w-full bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold py-4 rounded-xl transition-all shadow-[0_4px_20px_rgba(37,211,102,0.3)] flex items-center justify-center gap-2 text-base disabled:opacity-60">
-                {submitting ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />} {t('order.send')}
+              <button onClick={handleSubmit} disabled={submitting} className="w-full bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold py-4 rounded-xl transition-all shadow-[0_4px_20px_rgba(37,211,102,0.3)] flex items-center justify-center gap-2 px-3 text-sm sm:text-base whitespace-nowrap disabled:opacity-60">
+                {submitting ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} className="flex-shrink-0" />} <span>{t('order.send')}</span>
               </button>
               <p className="text-white/25 text-xs text-center">{t('os.submit_note')}</p>
             </div>

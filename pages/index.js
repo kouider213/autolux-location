@@ -944,7 +944,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                       </div>
                       <div className="min-w-0">
                         <p dir="auto" className="text-white font-medium text-sm font-body truncate">{review.client_name}</p>
-                        <p className="text-gold-500/60 text-[11px] flex items-center gap-1"><Check size={10} />{L('Client vérifié', 'Verified client', 'عميل موثق')}</p>
+                        {review.verified && <p className="text-gold-500/60 text-[11px] flex items-center gap-1"><Check size={10} />{L('Client vérifié', 'Verified client', 'عميل موثق')}</p>}
                       </div>
                     </div>
                   </div>

@@ -109,7 +109,7 @@ body {
 @layer components {
 .input-dark {
   @apply w-full bg-[#1e1e1e] border border-white/[0.08] rounded-xl px-4 py-3.5
-         text-white placeholder-white/25
+         text-white placeholder-white/40
          focus:outline-none focus:border-gold-500/60 focus:bg-[#222]
          focus:shadow-[0_0_0_3px_rgba(226,182,20,0.08)]
          transition-all duration-200;
@@ -460,3 +460,13 @@ html.ck .ck-banner { display: none; }
 .admin-ui table tbody tr { transition: background .2s; }
 .admin-ui table tbody tr:hover { background: rgba(226,182,20,0.035); }
 .admin-ui .input-dark:focus { border-color: rgba(226,182,20,0.5); box-shadow: 0 0 0 3px rgba(226,182,20,0.08); }
+
+/* 26/12 : textes gris lisibles (contraste ≥ 4,5:1 sur le noir) ; les décors en /5 et /10 ne changent pas. */
+.text-white\/15 { color: rgb(255 255 255 / 0.45); }
+.text-white\/20 { color: rgb(255 255 255 / 0.5); }
+.text-white\/25 { color: rgb(255 255 255 / 0.52); }
+.text-white\/30 { color: rgb(255 255 255 / 0.56); }
+.text-white\/35 { color: rgb(255 255 255 / 0.6); }
+.text-white\/40 { color: rgb(255 255 255 / 0.63); }
+.text-white\/45 { color: rgb(255 255 255 / 0.66); }
+.text-white\/50 { color: rgb(255 255 255 / 0.7); }

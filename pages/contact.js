@@ -6,7 +6,7 @@ import Navbar from '../components/Navbar';
 import Cities from '../components/Cities';
 import Footer from '../components/Footer';
 import { MessageCircle, MapPin, Clock, Shield, Star, Zap, Heart, Car, CheckCircle, ArrowRight, Phone, Instagram, Music2, Facebook, Mail } from 'lucide-react';
-import { getSettings, useSettings, waNumber, siteEmails, phoneInfo } from '../lib/settings';
+import { getSettings, useSettings, waNumber, siteEmails, phoneInfo, phoneLabel } from '../lib/settings';
 import { useLang } from '../lib/i18n';
 import { formatIntl } from '../lib/format';
 
@@ -230,19 +230,22 @@ export default function ContactPage() {
             </div>
             </div>
 
-            {/* Numéros associés (optionnels) */}
-            {[settings.whatsapp2, settings.whatsapp3].some(Boolean) && (
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                <span className="text-white/35 text-sm">{t('ct.more_wa')}</span>
-                {[settings.whatsapp2, settings.whatsapp3].filter(Boolean).map((num, i) => {
-                  const clean = String(num).replace(/\D/g, '');
-                  return (
-                    <a key={i} href={`https://wa.me/${clean}`} target="_blank" rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-[#25D366]/10 border border-[#25D366]/20 text-[#25D366] text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-[#25D366]/20 transition-colors">
-                      <MessageCircle size={14} /> +{clean}
-                    </a>
-                  );
-                })}
+            {/* 26/12 : un numéro par service (Dzaryx › Ma société › Autres numéros) */}
+            {settings.phones?.length > 0 && (
+              <div className="mt-5">
+                <p className="text-white/50 text-sm mb-3 text-center">{t('ct.more_wa')}</p>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {settings.phones.map((p) => (
+                    <div key={p.number} className="lux-card p-4 flex items-center gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-white font-semibold text-sm">{phoneLabel(p, lang)}</p>
+                        <p dir="ltr" className="text-white/60 text-sm ltr:text-left rtl:text-right">{formatIntl(p.number)}</p>
+                      </div>
+                      {p.call && <a href={`tel:+${p.number}`} aria-label={`${phoneLabel(p, lang)} : +${p.number}`} className="w-11 h-11 rounded-xl border border-gold-500/25 bg-gold-500/10 text-gold-400 flex items-center justify-center flex-shrink-0"><Phone size={17} /></a>}
+                      {p.wa && <a href={`https://wa.me/${p.number}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${phoneLabel(p, lang)}`} className="w-11 h-11 rounded-xl border border-[#25D366]/25 bg-[#25D366]/10 text-[#25D366] flex items-center justify-center flex-shrink-0"><MessageCircle size={17} /></a>}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>

@@ -1,7 +1,7 @@
 import { homeText, condIsOrigin, condLines, condOf, cleanRules, exceptionLines, ruleText } from '../../lib/rules';
 import { supabase } from '../../lib/supabase';
 import { daysTxt, money, agencyFor, countryName, visibleCars } from '../../lib/agencies';
-import { DEFAULT_SETTINGS, fixAddress } from '../../lib/settings';
+import { DEFAULT_SETTINGS, fixAddress, cleanPhones, phoneLabel } from '../../lib/settings';
 import { DEFAULT_FAQ } from '../../lib/faq';
 
 // Contexte LIVE pour le chatbot "Fik".
@@ -71,6 +71,7 @@ export default async function handler(req, res) {
   L.push(`- WhatsApp : ${wa || '(non défini)'} (tout passe par WhatsApp, pas de compte obligatoire)`);
   if (settings.address) L.push(`- Adresse : ${settings.address}`);
   if (settings.phone) L.push(`- Téléphone : ${settings.phone}`);
+  cleanPhones(settings).forEach((p) => L.push(`- ${phoneLabel(p, 'fr')} : +${p.number}${p.wa ? ' (WhatsApp)' : ' (appel)'}`));
   L.push('');
   L.push('## LOCATION DE VOITURE — RÈGLES');
   if (condIsOrigin(own)) {
@@ -103,7 +104,7 @@ export default async function handler(req, res) {
   }
 
   L.push('## AUTRES SERVICES');
-  L.push('- Commande/import de véhicule sur mesure (le client décrit, on trouve/importe).');
+  L.push('- Commande/import de véhicule sur mesure (le client décrit, on trouve et on accompagne). Repères à confirmer au cas par cas : une voiture de moins de 3 ans s\'importe par un particulier résidant en Algérie, à SON nom, une fois tous les 3 ans ; essence, hybride ou électrique (pas diesel) ; 3 ans comptés jusqu\'à la déclaration en douane. Ne jamais annoncer un montant de douane ni une date : on fait un chiffrage écrit.');
   L.push('- Espace propriétaires : confier sa voiture/son bien, via WhatsApp.');
   L.push('');
 
