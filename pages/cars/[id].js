@@ -11,6 +11,7 @@ import Lightbox from '../../components/Lightbox';
 import ShareButtons from '../../components/ShareButtons';
 import { getRules, minAgeFor, passportFor } from '../../lib/rules';
 import { trackPageView } from '../../lib/tracker';
+import { addSeen } from '../../lib/compare';
 import { useLang, localizeValue } from '../../lib/i18n';
 import { useTranslated } from '../../lib/autoTranslate';
 import { useSettings, waNumber } from '../../lib/settings';
@@ -29,7 +30,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
   const [lb, setLb] = useState(false);
 
   useEffect(() => {
-    if (car?.id) trackPageView(`/cars/${car.id}`, car.id);
+    if (car?.id) { trackPageView(`/cars/${car.id}`, car.id); addSeen(car.id); }
     // Fetch extra photos client-side
     if (car?.id) {
       const client = createClient(

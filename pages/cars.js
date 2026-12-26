@@ -2,7 +2,7 @@ import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { Car, Fuel, MapPin, Users, Search, ArrowRight, X, Heart } from 'lucide-react';
+import { Car, Fuel, MapPin, Users, Search, ArrowRight, ArrowLeftRight, X, Heart } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
@@ -10,6 +10,7 @@ import { PUBLIC_CAR } from '../lib/publicCar';
 import { useLang, localizeValue, plural } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
+import { useCompare, useSeen } from '../lib/compare';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
 import { getRules, ruleText } from '../lib/rules';
@@ -25,6 +26,9 @@ export default function CarsPage({ cars: initialCars }) {
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
   const { isFav, toggle } = useFavorites();
+  const cmp = useCompare(), seen = useSeen();
+  const [sort, setSort] = useState('');
+  const L = (fr, a, e) => (lang === 'ar' ? a : lang === 'en' ? e : es(lang, fr));
   const availMode = settings.availability_mode !== false; // ON par défaut (safe)
   const [filter, setFilter]     = useState('Tous');
   const [search, setSearch]     = useState('');
@@ -55,6 +59,13 @@ export default function CarsPage({ cars: initialCars }) {
     const nameMatch  = car.name.toLowerCase().includes(search.toLowerCase());
     return catMatch && nameMatch;
   });
+  // Prix dans des monnaies différentes (€ / DA) : le tri garde chaque monnaie ensemble
+  const byPrice = (a, b) => String(b.currency).localeCompare(String(a.currency)) || (Number(a.resale_price) || 0) - (Number(b.resale_price) || 0);
+  if (sort === 'low') filtered.sort(byPrice);
+  if (sort === 'high') filtered.sort((a, b) => String(b.currency).localeCompare(String(a.currency)) || (Number(b.resale_price) || 0) - (Number(a.resale_price) || 0));
+  if (sort === 'seats') filtered.sort((a, b) => (Number(b.seats) || 0) - (Number(a.seats) || 0) || byPrice(a, b));
+  const seenCars = seen.map(id => cars.find(c => String(c.id) === id)).filter(Boolean).slice(0, 4);
+  const picked = cmp.ids.filter(id => shownCars.some(c => String(c.id) === id));
 
   const hasFilters = filter !== 'Tous' || search;
 
@@ -158,9 +169,16 @@ export default function CarsPage({ cars: initialCars }) {
             </div>
 
             {/* Count */}
-            <p className="text-white/25 text-xs font-semibold uppercase tracking-widest mb-6">
-              <span className="text-white/50">{filtered.length}</span> {plural(filtered.length, t('sale.count'))}
-            </p>
+            <div className="flex items-center justify-between gap-3 mb-5">
+              <p className="text-white/60 text-sm"><span className="text-white font-semibold">{filtered.length}</span> {plural(filtered.length, t('sale.count'))}</p>
+              <select aria-label={L('Trier les voitures', 'ترتيب السيارات', 'Sort cars')} value={sort} onChange={e => setSort(e.target.value)}
+                className="min-h-[44px] max-w-[62%] bg-[#141414] border border-white/[0.1] rounded-xl px-3 text-white text-base md:text-sm outline-none focus:border-gold-500/50">
+                <option value="">{L('Trier', 'ترتيب', 'Sort')}</option>
+                <option value="low">{L('Prix : du moins cher', 'السعر: من الأرخص', 'Price: low to high')}</option>
+                <option value="high">{L('Prix : du plus cher', 'السعر: من الأغلى', 'Price: high to low')}</option>
+                <option value="seats">{L('Le plus de places', 'أكثر مقاعد', 'Most seats')}</option>
+              </select>
+            </div>
 
             {/* Grid */}
             {filtered.length === 0 ? (
@@ -176,8 +194,24 @@ export default function CarsPage({ cars: initialCars }) {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-                {filtered.map(car => <CarCard key={car.id} car={car} city={cities.length > 1 ? cityName(agencyFor(rules, car.id) || cities[0], lang) : ''} bookedUntil={bookedCarIds[car.id] || null} t={t} lang={lang} availMode={availMode} wa={WHATSAPP} isFav={isFav(car.id)} onFav={() => toggle(car.id)} />)}
+                {filtered.map(car => <CarCard key={car.id} car={car} city={cities.length > 1 ? cityName(agencyFor(rules, car.id) || cities[0], lang) : ''} bookedUntil={bookedCarIds[car.id] || null} t={t} lang={lang} availMode={availMode} wa={WHATSAPP} isFav={isFav(car.id)} onFav={() => toggle(car.id)} cmp={cmp.has(car.id)} onCmp={() => cmp.toggle(car.id)} cmpLabel={L('Comparer', 'قارن', 'Compare')} />)}
               </div>
+            )}
+
+            {/* Déjà regardées : on retrouve sa voiture sans la rechercher */}
+            {seenCars.length > 0 && (
+              <section className="mt-14">
+                <h2 className="font-display text-xl font-bold text-white mb-4">{L('Vous avez regardé', 'شاهدت سابقاً', 'Recently viewed')}</h2>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {seenCars.map(c => (
+                    <Link key={c.id} href={carHref(c)} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#131313] hover:border-gold-500/40 p-2.5 transition-colors min-w-0">
+                      {c.image_url && <img src={thumb(c.image_url, 200)} alt="" loading="lazy" className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />}
+                      <span className="min-w-0"><span className="block text-white text-sm font-semibold leading-tight line-clamp-2">{c.name}</span>
+                        <span className="block text-gold-400 text-sm font-bold mt-0.5">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}</span></span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
             )}
 
             {/* Recherches fréquentes : une page par besoin (7-9 places, SUV, automatique…) */}
@@ -191,13 +225,19 @@ export default function CarsPage({ cars: initialCars }) {
             </div>
           </div>
         </div>
+        {picked.length > 0 && (
+          <div className="cmp-bar fixed bottom-5 left-4 right-24 md:left-1/2 md:right-auto md:-translate-x-1/2 z-40 flex items-center gap-2 bg-[#161616]/95 backdrop-blur-xl border border-gold-500/40 rounded-2xl p-2 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.9)]">
+            <Link href="/comparer" className="btn-gold flex-1 md:flex-none justify-center !px-4 !py-3 !text-sm !rounded-xl whitespace-nowrap"><ArrowLeftRight size={15} />{L('Comparer', 'قارن', 'Compare')} ({picked.length}/3)</Link>
+            <button onClick={cmp.clear} aria-label={L('Vider la comparaison', 'إفراغ المقارنة', 'Clear comparison')} className="w-11 h-11 flex-shrink-0 rounded-xl flex items-center justify-center text-white/70 hover:text-white"><X size={16} /></button>
+          </div>
+        )}
         <Footer />
       </div>
     </>
   );
 }
 
-function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav }) {
+function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav, cmp, onCmp, cmpLabel }) {
   const isBookedNow = !!bookedUntil;
   const available   = car.available && !isBookedNow;
   // Louée en ce moment ≠ retirée : on peut quand même réserver d'autres dates
@@ -265,6 +305,12 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav 
           {status}
         </div>
         <div className="hidden sm:block [&>button]:bottom-3 [&>button]:right-3">{fav}</div>
+        {car.available !== false && (
+          <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onCmp(); }} aria-pressed={cmp} aria-label={`${cmpLabel} ${car.name}`}
+            className={`absolute z-20 bottom-2 left-2 sm:bottom-3 sm:left-3 min-h-[36px] px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold backdrop-blur-md border transition-all ${cmp ? 'bg-gold-500 border-gold-400 text-noir-950' : 'bg-black/65 border-white/20 text-white'}`}>
+            <ArrowLeftRight size={12} />{cmpLabel}
+          </button>
+        )}
       </Link>
 
       {/* Nom + détails sous la photo — tablette/PC (sur la photo, une voiture claire les cachait) */}

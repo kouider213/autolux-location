@@ -470,3 +470,6 @@ html.ck .ck-banner { display: none; }
 .text-white\/40 { color: rgb(255 255 255 / 0.63); }
 .text-white\/45 { color: rgb(255 255 255 / 0.66); }
 .text-white\/50 { color: rgb(255 255 255 / 0.7); }
+
+/* Barre « Comparer » : au-dessus du bandeau cookies tant que le visiteur n'a pas choisi */
+html:not(.ck) .cmp-bar { bottom: 190px; }

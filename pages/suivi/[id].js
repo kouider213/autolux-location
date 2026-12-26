@@ -3,12 +3,13 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { Car, Calendar, Check, Clock, X, MessageCircle, Home, Phone, FileSignature, Camera, Wallet, ShieldCheck, AlertTriangle, Download, PenLine } from 'lucide-react';
+import { Car, Calendar, Check, Clock, X, MessageCircle, Home, Phone, FileSignature, Camera, Wallet, ShieldCheck, AlertTriangle, Download, PenLine, CalendarPlus, ClipboardList } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { useSettings, waNumber } from '../../lib/settings';
 import { localizeValue, useLang } from '../../lib/i18n';
 import { rentalDays } from '../../lib/date';
+import { passportFor } from '../../lib/rules';
 
 const sevColor = { grave: '#ef4444', moyen: '#f59e0b', leger: '#eab308', aucun: '#22c55e' };
 const curSym = (c) => (c === 'DZD' || c === 'DA' ? 'DA' : '€');
@@ -33,7 +34,7 @@ const STATUS_INFO = {
 export default function SuiviPage() {
   const router   = useRouter();
   const WHATSAPP = waNumber(useSettings());
-  const { lang, setAgency } = useLang();
+  const { lang, setAgency, rules } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
   const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
   const { id }   = router.query;
@@ -177,6 +178,27 @@ export default function SuiviPage() {
               </div>
             ))}
           </div>
+
+          {/* ── À préparer + agenda (réservation confirmée, avant le départ) ── */}
+          {(booking.status === 'ACCEPTED' || booking.status === 'CONFIRMED') && (
+            <div className="bg-[#141414] border border-gold-500/25 rounded-2xl p-5 mb-5">
+              <div className="flex items-center gap-2 mb-4">
+                <ClipboardList size={15} className="text-gold-400" />
+                <h2 className="text-white/90 text-sm font-semibold">{L('À préparer avant le départ', 'ما يجب تحضيره قبل الانطلاق', 'Before pick-up')}</h2>
+              </div>
+              <ul className="space-y-3 text-sm text-white/80">
+                {[
+                  passportFor(rules, booking.car_id) ? L('Votre passeport : il est gardé pendant la location.', 'جواز سفرك: يُحفظ خلال مدة الكراء.', 'Your passport: it is kept during the rental.') : L('Votre passeport : il est vérifié puis rendu.', 'جواز سفرك: يُرجع بعد التحقق.', 'Your passport: it is checked and returned.'),
+                  L('Le permis de conduire de chaque conducteur.', 'رخصة سياقة كل سائق.', 'The driving licence of every driver.'),
+                  docs?.payment?.remaining > 0 && `${L('Le reste à payer', 'المبلغ المتبقّي', 'The remaining balance')} : ${money(docs.payment.remaining)} ${curSym(docs.currency)}.`,
+                  L("Vous arrivez en avion ? Envoyez-nous votre numéro de vol sur WhatsApp.", 'قادم بالطائرة؟ أرسل لنا رقم رحلتك عبر واتساب.', 'Flying in? Send us your flight number on WhatsApp.'),
+                ].filter(Boolean).map((x) => <li key={x} className="flex gap-2.5"><Check size={15} className="text-gold-400 flex-shrink-0 mt-0.5" /><span>{x}</span></li>)}
+              </ul>
+              <a href={`/api/ics?id=${booking.id}&lang=${lang}`} className="mt-5 flex items-center justify-center gap-2 w-full min-h-[48px] border border-gold-500/30 bg-gold-500/[0.06] hover:bg-gold-500/10 text-gold-300 font-semibold rounded-xl transition-colors">
+                <CalendarPlus size={17} />{L('Ajouter à mon agenda', 'أضف إلى تقويمي', 'Add to my calendar')}
+              </a>
+            </div>
+          )}
 
           {/* ── Paiement ───────────────────────────────────────── */}
           {docs?.payment && (docs.payment.finalPrice > 0 || docs.payment.totalPaid > 0) && (

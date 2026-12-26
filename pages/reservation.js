@@ -189,6 +189,32 @@ export default function ReservationPage({ cars: initialCars }) {
       .catch(() => {});
   }, []);
 
+  // 26/12 : le client passe sur WhatsApp, le téléphone recharge la page → il retrouve sa demande au lieu de tout retaper.
+  // Gardé dans CET onglet seulement (effacé à la fermeture) ; jamais le passeport, la date de naissance ni la photo.
+  const kept = useRef(false);
+  useEffect(() => {
+    if (!router.isReady || kept.current) return;
+    kept.current = true;
+    try {
+      const d = JSON.parse(sessionStorage.getItem('fik:resa') || 'null');
+      if (!d || router.query.name || router.query.phone) return;
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      const s = d.startDate && new Date(`${d.startDate}T00:00:00`), e = d.endDate && new Date(`${d.endDate}T00:00:00`);
+      const okDates = s && e && s >= now && e > s;
+      setForm(f => ({ ...f, ...d, startDate: okDates ? d.startDate : '', endDate: okDates ? d.endDate : '', carId: preselectedId ? f.carId : d.carId || f.carId }));
+      if (okDates) setDateRange([s, e]);
+      if (d.carId && !preselectedId) setPicking(false);
+    } catch { /* navigation privée */ }
+  }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!kept.current) return;
+    try {
+      if (done) { sessionStorage.removeItem('fik:resa'); return; }
+      const { birth, age, passport, agency: _a, airportFee: _f, ...safe } = form;
+      if (safe.carId || safe.name || safe.phone) sessionStorage.setItem('fik:resa', JSON.stringify(safe));
+    } catch { /* navigation privée */ }
+  }, [form, done]);
+
   // Pre-select car from URL
   useEffect(() => {
     if (!preselectedId || !cars.length) return;
