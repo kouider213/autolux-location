@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { confirmFor } from '../../lib/confirmMsg';
 import { getRules } from '../../lib/rules';
 import { waLink } from '../../lib/telegramNotify';
+import { saveTestBooking, testBooking } from '../../lib/testMode';
 import { sendEmail, forAgency, bookingConfirmedEmail, bookingStatusEmail } from '../../lib/email';
 
 export default async function handler(req, res) {
@@ -60,7 +61,12 @@ export default async function handler(req, res) {
         }
   }
 
-  const { error, count } = await supabase
+  // 26/12 simulation de Kouider : même suite (message, e-mail), mais la fausse réservation reste hors de la base
+  const t = await testBooking(supabase, bookingId);
+  const readB = async (cols) => t || (await supabase.from('bookings').select(cols).eq('id', bookingId).single()).data;
+  if (t) { t.status = status; if (updatePayload.final_price) t.final_price = updatePayload.final_price; await saveTestBooking(supabase, t); }
+
+  const { error, count } = t ? { error: null, count: 1 } : await supabase
       .from('bookings')
       .update(updatePayload, { count: 'exact' })
       .eq('id', bookingId);
@@ -79,7 +85,7 @@ export default async function handler(req, res) {
   let wa = null;
   if (status === 'CONFIRMED') {
     try {
-      const { data: b } = await supabase.from('bookings').select('id, car_id, client_name, client_phone, client_lang, start_date, end_date, final_price, client_price_per_day, currency, notes, cars(name)').eq('id', bookingId).single();
+      const b = await readB('id, car_id, client_name, client_phone, client_lang, start_date, end_date, final_price, client_price_per_day, currency, notes, cars(name)');
       const to = b && waLink(b.client_phone);
       if (to) wa = `${to}?text=${encodeURIComponent(confirmFor(b, Math.round(Number(b.final_price || 0)), await getRules(supabase)))}`;
     } catch { /* non bloquant */ }
@@ -88,10 +94,7 @@ export default async function handler(req, res) {
   // Email auto au client si email présent (confirmée OU refusée) — non bloquant
   if (status === 'CONFIRMED' || status === 'REJECTED') {
     try {
-      const { data: b } = await supabase
-        .from('bookings')
-        .select('car_id, client_name, client_email, client_lang, notes, start_date, end_date, final_price, currency, cars(name)')
-        .eq('id', bookingId).single();
+      const b = await readB('car_id, client_name, client_email, client_lang, notes, start_date, end_date, final_price, currency, cars(name)');
       if (b?.client_email && /@/.test(b.client_email)) {
         const payload = {
           client_name: b.client_name, car_name: b.cars?.name,

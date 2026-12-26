@@ -149,6 +149,12 @@ export default function ReservationPage({ cars: initialCars }) {
   const wa = waNumber(settings);
   const router = useRouter();
   const { car: preselectedId, ville } = router.query;
+  // 26/12 simulation de Kouider (lien secret donné par Dzaryx) : gardée si on change de page pour choisir une voiture
+  const [test, setTest] = useState('');
+  useEffect(() => {
+    if (!router.isReady) return;
+    try { const q = String(router.query.test || ''); if (q) sessionStorage.setItem('fik_test', q); setTest(q || sessionStorage.getItem('fik_test') || ''); } catch { setTest(String(router.query.test || '')); }
+  }, [router.isReady, router.query.test]);
 
   const [rawCars, setCars]        = useState(initialCars || []);
   const cars = useMemo(() => visibleCars(rawCars, rules), [rawCars, rules]);
@@ -360,7 +366,7 @@ export default function ReservationPage({ cars: initialCars }) {
     if (!form.age)         { setErr2(E.age); return false; }
     if (isNaN(ageNum) || ageNum <= 0) { setErr2(E.ageInv); return false; }
     if (ageNum < minAge)   { setErr2(E.ageMin); return false; }
-    if (!idPhoto) {
+    if (!idPhoto && !test) {
       setErr2(L3(lang, 'Ajoutez la photo de votre passeport ou carte d\'identité (la date de naissance doit être lisible).', 'Add a photo of your passport or ID card (the date of birth must be readable).', 'أضف صورة جواز السفر أو بطاقة التعريف (يجب أن يكون تاريخ الميلاد واضحاً).'));
       return false;
     }
@@ -376,7 +382,7 @@ export default function ReservationPage({ cars: initialCars }) {
 
   // 21/11 panier abandonné : nom + téléphone remplis à l'étape 2 → demande gardée (Dzaryx propose une relance à Kouider)
   useEffect(() => {
-    if (step !== 2 || done || form.name.trim().length < 2 || form.phone.replace(/\D/g, '').length < 8) return;
+    if (test || step !== 2 || done || form.name.trim().length < 2 || form.phone.replace(/\D/g, '').length < 8) return;
     if (form.age && Number(form.age) < minAge) return;
     const t = setTimeout(() => {
       fetch('/api/cart-draft', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -405,7 +411,7 @@ export default function ReservationPage({ cars: initialCars }) {
       if (Array.isArray(ranges) && ranges.some(r => r.start_date <= form.endDate && r.end_date >= form.startDate)) { setLoading(false); taken(); return; }
     }
     let idPath = null;
-    try {
+    if (!test) try {
       const up = await fetch('/api/upload-id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: idPhoto }) });
       const uj = await up.json().catch(() => ({}));
       if (!up.ok || !uj.path) throw new Error(uj.error || 'upload');
@@ -415,15 +421,21 @@ export default function ReservationPage({ cars: initialCars }) {
       setErr2(L3(lang, 'La photo de la pièce d\'identité n\'a pas pu être envoyée. Vérifiez votre connexion et réessayez.', 'The ID photo could not be sent. Check your connection and try again.', 'تعذّر إرسال صورة الوثيقة. تحقق من الاتصال وأعد المحاولة.'));
       return;
     }
-    const proofLine = `🎂 Né(e) le ${birthFr(form.birth)} (${form.age} ans) · 🪪 pièce d'identité reçue (photo envoyée sur Telegram, réf. ${idPath})`;
+    const proofLine = test ? `🧪 Simulation · né(e) le ${birthFr(form.birth)} (${form.age} ans)` : `🎂 Né(e) le ${birthFr(form.birth)} (${form.age} ans) · 🪪 pièce d'identité reçue (photo envoyée sur Telegram, réf. ${idPath})`;
     const notesWithProof = [proofLine, fullNotes].filter(Boolean).join('\n');
     let newBookingId = null;
     try {
       if (selectedCar) {
         const r = await fetch('/api/reserve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           car_id: form.carId, client_name: form.name, client_phone: form.phone, client_age: ageNum, client_email: form.email || null, client_passport: form.passport || null,
-          client_lang: lang === 'es' ? 'en' : lang || 'fr', start_date: form.startDate, end_date: form.endDate, final_price: total, notes: notesWithProof }) }).catch(() => null);
+          client_lang: lang === 'es' ? 'en' : lang || 'fr', start_date: form.startDate, end_date: form.endDate, final_price: total, notes: notesWithProof, ...(test ? { test } : {}) }) }).catch(() => null);
         const j = r ? await r.json().catch(() => ({})) : {};
+        if (test && !j.id && r?.status !== 409 && r?.status !== 400) {
+          setLoading(false);
+          if (r?.status === 410) { try { sessionStorage.removeItem('fik_test'); } catch { /* */ } }
+          setErr2(r?.status === 410 ? 'Ce lien de test est terminé. Dis « test client » à Dzaryx pour en avoir un nouveau.' : 'La simulation n\'a pas pu être envoyée. Réessaie.');
+          return;
+        }
         if (r?.status === 409) { setLoading(false); taken(); return; }
         // Conditions changées pendant que la page était ouverte : on l'explique au lieu d'envoyer une demande impossible
         if (r?.status === 400 && (j.error === 'duree' || j.error === 'age')) {
@@ -454,19 +466,19 @@ export default function ReservationPage({ cars: initialCars }) {
         return;
       }
       // Conversion tracking (GA4 + Meta Pixel) — non-bloquant
-      trackEvent('reservation_complete', {
+      if (!test) trackEvent('reservation_complete', {
         value: total, currency: selectedCar?.currency || 'DZD', car: selectedCar?.name || null,
       });
       // Code parrainage (si saisi) → incrémente le compteur — non bloquant
-      if (form.referral && form.referral.trim()) {
+      if (!test && form.referral && form.referral.trim()) {
         fetch('/api/referral-use', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code: form.referral.trim(), booking_id: newBookingId, phone: form.phone, name: form.name }),
         }).catch(() => {});
       }
-      fetch('/api/cart-draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: form.phone, done: true }) }).catch(() => {});
+      if (!test) fetch('/api/cart-draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: form.phone, done: true }) }).catch(() => {});
       // Notify Dzaryx
-      fetch('/api/notify-dzaryx', {
+      if (!test) fetch('/api/notify-dzaryx', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -619,6 +631,7 @@ export default function ReservationPage({ cars: initialCars }) {
       <div className="grain min-h-screen bg-[#0e0e0e] relative overflow-hidden">
         <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[600px] rounded-full bg-gold-500/[0.07] blur-[120px]" />
         <Navbar />
+        {test && <p className="fixed bottom-0 inset-x-0 z-50 bg-sky-700 text-white text-sm text-center px-4 py-2">🧪 Simulation : ta demande arrive sur Telegram, mais rien n&apos;est enregistré. Photo de la pièce d&apos;identité facultative.</p>}
         <div className="relative pt-24 md:pt-28 pb-32 lg:pb-24 px-5">
           <div className="max-w-6xl mx-auto">
 

@@ -6,6 +6,7 @@ import { supabaseAdmin } from '../../lib/supabase';
 import { rentalDays } from '../../lib/date';
 import { agencyFor } from '../../lib/agencies';
 import { getRules } from '../../lib/rules';
+import { testBooking } from '../../lib/testMode';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
@@ -13,11 +14,12 @@ export default async function handler(req, res) {
 
   // 22/11 Kouider : « il doit me dire mon bénéfice » → calculé depuis la résa en base (règle unique :
   // (prix client/j − prix propriétaire/j) × jours de 24 h ; prix propriétaire inconnu → on le dit, jamais inventé)
-  let profitLine = '', carId = null, cityLine = '';
+  let profitLine = '', carId = null, cityLine = '', test = false;
   if (booking_id) {
     try {
       const admin = supabaseAdmin();
-      const { data: b } = admin ? await admin.from('bookings').select('car_id, start_date, end_date, client_price_per_day, owner_price_per_day, currency, cars(currency)').eq('id', booking_id).single() : { data: null };
+      let { data: b } = admin ? await admin.from('bookings').select('car_id, start_date, end_date, client_price_per_day, owner_price_per_day, currency, cars(currency)').eq('id', booking_id).single() : { data: null };
+      if (!b) { b = await testBooking(admin, booking_id); test = !!b; }
       if (b) {
         carId = b.car_id;
         const ag = agencyFor(await getRules(admin), carId);
@@ -33,13 +35,13 @@ export default async function handler(req, res) {
 
   // Notif Telegram à Kouider (toujours, même sans email client)
   const notif = await notifyTelegram(buildNotif({
-    icon: '🚗', type: 'Nouvelle RÉSERVATION',
+    icon: test ? '🧪' : '🚗', type: test ? 'TEST (simulation, rien d\'enregistré) : nouvelle RÉSERVATION' : 'Nouvelle RÉSERVATION',
     name: client_name, phone: client_phone, email: client_email, lang,
-    lines: [car_name ? `🚘 ${car_name}` : '', cityLine, (start_date || end_date) ? `📅 ${start_date || '?'} → ${end_date || '?'}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, ...(Array.isArray(extras) ? extras.map(String).slice(0, 10) : []), client_name ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
-    adminPath: booking_id ? `/admin/bookings?id=${encodeURIComponent(booking_id)}` : '/admin/bookings',
+    lines: [car_name ? `🚘 ${car_name}` : '', cityLine, (start_date || end_date) ? `📅 ${start_date || '?'} → ${end_date || '?'}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, ...(Array.isArray(extras) ? extras.map(String).slice(0, 10) : []), client_name && !test ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
+    adminPath: test ? `/suivi/${booking_id}` : booking_id ? `/admin/bookings?id=${encodeURIComponent(booking_id)}` : '/admin/bookings',
   }), booking_id ? [
     [{ text: '✅ Accepter', data: `bk:acc:${booking_id}` }, { text: '❌ Refuser', data: `bk:rej:${booking_id}` }],
-    [waLink(client_phone) ? { text: '💬 WhatsApp client', url: waLink(client_phone) } : null, { text: '📋 Ouvrir', url: `https://fikconciergerie.com/admin/bookings?id=${encodeURIComponent(booking_id)}` }],
+    [waLink(client_phone) ? { text: '💬 WhatsApp client', url: waLink(client_phone) } : null, { text: '📋 Ouvrir', url: `https://fikconciergerie.com${test ? '/suivi/' : '/admin/bookings?id='}${encodeURIComponent(booking_id)}` }],
   ] : undefined).catch(() => {});
 
   // 22/11 : preuve de l'âge → photo de la pièce d'identité envoyée juste sous la demande (lien privé 1 h, bucket client-ids)

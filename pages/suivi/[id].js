@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { Car, Calendar, Check, Clock, X, MessageCircle, Home, Phone, FileSignature, Camera, Wallet, ShieldCheck, AlertTriangle, Download, PenLine, CalendarPlus, ClipboardList, Plane, MapPin, LifeBuoy, Star, FileDown } from 'lucide-react';
+import { Car, Calendar, Check, Clock, X, MessageCircle, Home, Phone, FileSignature, Camera, Wallet, ShieldCheck, AlertTriangle, Download, PenLine, CalendarPlus, ClipboardList, Plane, MapPin, LifeBuoy, Star, FileDown, UserPlus, Share2, RotateCcw, PlaneLanding } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { useSettings, waNumber } from '../../lib/settings';
@@ -103,6 +103,12 @@ export default function SuiviPage() {
   const airport = booking.pickup === 'airport', placeName = (k) => (k === 'airport' ? L('Aéroport', 'المطار', 'Airport') : L('Agence', 'الوكالة', 'Agency'));
   const mapHref = booking.city ? settings.maps_url : airport ? 'https://www.google.com/maps/search/?api=1&query=A%C3%A9roport+Oran+Ahmed+Ben+Bella' : settings.maps_url;
   const calHref = googleUrl({ id: booking.id, car: booking.cars?.name, start_date: booking.start_date, end_date: booking.end_date }, lang, airport && !booking.city ? (CAL[lang] || CAL.fr).air : '');
+  // Envoyer la réservation à la personne qui voyage avec lui (menu de partage du téléphone, sinon WhatsApp)
+  const share = async () => {
+    const url = spaceLink(booking.id, lang), text = `${booking.cars?.name || 'Fik Conciergerie'} · ${dmy(booking.start_date)} → ${dmy(booking.end_date)}`;
+    if (navigator.share) { try { await navigator.share({ title: 'Fik Conciergerie', text, url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, '_blank');
+  };
   const getVoucher = async () => {
     setPdf('busy');
     try { (await (await import('../../lib/voucher')).voucherPdf(booking, docs?.payment, lang, spaceLink(booking.id, lang))).save(`reservation-fik-${ref}.pdf`); setPdf(''); }
@@ -120,6 +126,7 @@ export default function SuiviPage() {
 
           {/* Header */}
           <div className="text-center mb-8">
+            {booking.test && <p className="mb-4 rounded-xl border border-sky-400/40 bg-sky-500/10 px-4 py-2 text-sm text-sky-200">🧪 Simulation : rien n&apos;est enregistré dans tes réservations.</p>}
             <span className="section-badge mb-4 inline-block">{L('Suivi en temps réel', 'تتبّع لحظي', 'Real-time tracking')}</span>
             <h1 className="font-display text-3xl font-bold text-white mb-1">{L('Votre réservation', 'حجزك', 'Your booking')}</h1>
             <p className="text-white/30 text-sm font-mono">#{booking.id?.substring(0,8).toUpperCase()}</p>
@@ -223,6 +230,9 @@ export default function SuiviPage() {
                 <a href={calHref} target="_blank" rel="noopener noreferrer" className={btnCls}>{L('Google Agenda', 'تقويم Google', 'Google Calendar')}</a>
               </div>
               <div className="mt-2 space-y-2">
+                {left === 0 && booking.pickup !== 'agency' && (
+                  <a href={waTo(L(`Bonjour, réservation #${ref} : j'ai atterri, je récupère mes bagages.`, `السلام عليكم، الحجز #${ref}: وصلت، راني نجيب الحقائب.`, `Hello, booking #${ref}: I have landed and I am collecting my luggage.`))} target="_blank" rel="noopener noreferrer" className={btnCls}><PlaneLanding size={17} />{L("J'ai atterri, prévenir l'agence", 'وصلت، أخبر الوكالة', "I've landed, tell the agency")}</a>
+                )}
                 {!booking.flight && booking.pickup !== 'agency' && (
                   <a href={waTo(L(`Bonjour, réservation #${ref} : mon numéro de vol est `, `السلام عليكم، الحجز #${ref}: رقم رحلتي هو `, `Hello, booking #${ref}: my flight number is `))} target="_blank" rel="noopener noreferrer" className={btnCls}><Plane size={17} />{L('Envoyer mon numéro de vol', 'إرسال رقم رحلتي', 'Send my flight number')}</a>
                 )}
@@ -240,8 +250,13 @@ export default function SuiviPage() {
                 <a href={waTo(L(`Bonjour, réservation #${ref} : je voudrais prolonger ma location jusqu'au `, `السلام عليكم، الحجز #${ref}: أريد تمديد الكراء إلى غاية `, `Hello, booking #${ref}: I would like to extend my rental until `))} target="_blank" rel="noopener noreferrer" className={btnCls}><CalendarPlus size={17} />{L('Demander une prolongation', 'طلب تمديد الكراء', 'Ask to extend my rental')}</a>
                 <a href={waTo(L(`Bonjour, réservation #${ref} : j'ai besoin d'aide avec la voiture. `, `السلام عليكم، الحجز #${ref}: أحتاج مساعدة بخصوص السيارة. `, `Hello, booking #${ref}: I need help with the car. `))} target="_blank" rel="noopener noreferrer" className={btnCls}><LifeBuoy size={17} />{L("Besoin d'aide sur la route", 'مساعدة على الطريق', 'Help on the road')}</a>
               </>}
+              {completed && booking.car_id && <Link href={`/reservation?car=${booking.car_id}`} className={btnCls}><RotateCcw size={17} />{L('Relouer cette voiture', 'كراء نفس السيارة مرة أخرى', 'Rent this car again')}</Link>}
               {completed && <Link href={`/avis/${booking.id}`} className={btnCls}><Star size={17} />{L('Donner mon avis', 'إبداء رأيي', 'Leave a review')}</Link>}
               <button type="button" onClick={getVoucher} disabled={pdf === 'busy'} className={btnCls}><FileDown size={17} />{pdf === 'busy' ? L('Préparation du PDF…', 'جارٍ تحضير الملف…', 'Preparing the PDF…') : pdf === 'err' ? L('Échec, touchez pour réessayer', 'فشل، المس لإعادة المحاولة', 'Failed, tap to retry') : L('Mon bon de réservation (PDF)', 'وصل الحجز (PDF)', 'My booking voucher (PDF)')}</button>
+              {(confirmed || active) && <div className="grid grid-cols-2 gap-2">
+                <a href="/api/contact" className={btnCls}><UserPlus size={17} className="shrink-0" />{L('Enregistrer notre contact', 'حفظ رقمنا', 'Save our contact')}</a>
+                <button type="button" onClick={share} className={btnCls}><Share2 size={17} className="shrink-0" />{L('Partager avec un proche', 'مشاركة مع قريب', 'Share with family')}</button>
+              </div>}
             </div>
           )}
 
