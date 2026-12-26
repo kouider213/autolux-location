@@ -518,6 +518,7 @@ export default function ReservationPage({ cars: initialCars }) {
               </div>
             </div>
             <h1 className="font-display text-3xl font-bold text-white mb-3">{t('res.sent')}</h1>
+            {test && <p className="mb-6 max-w-sm rounded-2xl border border-sky-400/50 bg-sky-500/10 p-4 text-left text-sm text-sky-50">🧪 Simulation envoyée. Va maintenant sur Telegram (« Fik Conciergerie Notifs ») et appuie sur « Accepter ». Ensuite, ouvre « Suivre ma demande » ici : tu verras la page du client avec son agenda et son bon.</p>}
             <p className="text-white/45 mb-1 max-w-sm">{t('res.wa_open')}</p>
             <p className="text-white/30 text-sm mb-10 max-w-sm">{t('res.wa_not')}</p>
             <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-5 max-w-sm w-full mb-8 text-left space-y-2">
@@ -603,6 +604,15 @@ export default function ReservationPage({ cars: initialCars }) {
     setPicking(false);
     setTimeout(() => document.getElementById('res-dates')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   };
+  // Mode test : voiture, dates et identité inventées ; il ne reste que son numéro à écrire
+  const fillTest = () => {
+    const c = cars.find(x => x.id === form.carId) || cars[0]; if (!c) return;
+    const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
+    const birth = `${new Date().getFullYear() - 42}-05-12`;
+    setPicking(false); setErr1(''); setErr2('');
+    setForm(f => ({ ...f, carId: c.id, startDate: day(45), endDate: day(45 + Math.max(6, MIN_DAYS)), name: f.name || 'Client Test', birth, age: ageFrom(birth) }));
+    setStep(2); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const showGrid = picking || !selectedCar;
   const SecTitle = ({ n, children, right }) => (
     <div className="flex items-center justify-between gap-3 mb-4">
@@ -631,7 +641,6 @@ export default function ReservationPage({ cars: initialCars }) {
       <div className="grain min-h-screen bg-[#0e0e0e] relative overflow-hidden">
         <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[600px] rounded-full bg-gold-500/[0.07] blur-[120px]" />
         <Navbar />
-        {test && <p className="fixed bottom-0 inset-x-0 z-50 bg-sky-700 text-white text-sm text-center px-4 py-2">🧪 Simulation : ta demande arrive sur Telegram, mais rien n&apos;est enregistré. Photo de la pièce d&apos;identité facultative.</p>}
         <div className="relative pt-24 md:pt-28 pb-32 lg:pb-24 px-5">
           <div className="max-w-6xl mx-auto">
 
@@ -653,6 +662,21 @@ export default function ReservationPage({ cars: initialCars }) {
                 ))}
               </div>
             </div>
+
+            {test && (
+              <div className="mb-8 rounded-2xl border border-sky-400/50 bg-sky-500/10 p-5 text-left">
+                <p className="text-white font-bold text-lg mb-1">🧪 Mode test : tu joues le client</p>
+                <p className="text-sky-100/80 text-sm mb-3">Rien n&apos;est enregistré dans tes réservations ni dans tes chiffres.</p>
+                {step === 1 ? <>
+                  <ol className="list-decimal pl-5 space-y-1 text-sky-50 text-sm mb-4">
+                    <li>Remplis la demande (ou laisse-moi la remplir).</li>
+                    <li>Mets ton numéro WhatsApp privé et envoie.</li>
+                    <li>Va sur Telegram : la demande arrive, appuie sur « Accepter ».</li>
+                  </ol>
+                  <button type="button" onClick={fillTest} disabled={!cars.length} className="w-full min-h-[50px] rounded-xl bg-sky-500 hover:bg-sky-400 text-[#04202e] font-bold px-4">Remplir à ma place</button>
+                </> : <p className="text-sky-50 text-sm">Mets ton numéro WhatsApp privé plus bas, puis envoie. La photo de la pièce d&apos;identité n&apos;est pas obligatoire. Ensuite, va sur Telegram et appuie sur « Accepter ».</p>}
+              </div>
+            )}
 
             {/* Étapes */}
             <div className="flex items-center justify-center gap-3 mb-8 md:mb-12">
