@@ -66,7 +66,7 @@ function SocialIcons() {
 }
 import { supabase } from '../lib/supabase';
 import { PUBLIC_CAR } from '../lib/publicCar';
-import { getRules } from '../lib/rules';
+import { getRules, streetOf } from '../lib/rules';
 import { visibleCars } from '../lib/agencies';
 import Cities from '../components/Cities';
 import { carHref } from '../lib/carUrl';
@@ -449,8 +449,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
             telephone: phoneInfo(settings) ? [phoneInfo(settings).tel, '+' + WHATSAPP] : '+' + WHATSAPP,
             ...(settings.nif ? { taxID: settings.nif } : {}),
             ...(settings.company?.raison ? { legalName: settings.company.raison } : {}),
-            address: { '@type': 'PostalAddress', streetAddress: 'Rue Derbouz Draoua Houari, Hay Badr', addressLocality: 'Oran', postalCode: '31300', addressCountry: 'DZ' },
-            geo: { '@type': 'GeoCoordinates', latitude: 35.6976, longitude: -0.6369 },
+            address: { '@type': 'PostalAddress', streetAddress: streetOf(rules), addressLocality: 'Oran', postalCode: '31300', addressCountry: 'DZ' },
+            ...(rules?.home?.address ? {} : { geo: { '@type': 'GeoCoordinates', latitude: 35.6976, longitude: -0.6369 } }),
             aggregateRating: { '@type': 'AggregateRating', ratingValue: String(reviewStats.avg), reviewCount: String(reviewStats.count), bestRating: '5', worstRating: '1' },
           }) }} />
         )}

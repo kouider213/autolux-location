@@ -1,4 +1,4 @@
-import { condIsOrigin, condLines, condOf, cleanRules, exceptionLines, ruleText } from '../../lib/rules';
+import { homeText, condIsOrigin, condLines, condOf, cleanRules, exceptionLines, ruleText } from '../../lib/rules';
 import { supabase } from '../../lib/supabase';
 import { daysTxt, money, agencyFor, countryName, visibleCars } from '../../lib/agencies';
 import { DEFAULT_SETTINGS, fixAddress } from '../../lib/settings';
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     }
   } catch { /* fallback defaults */ }
 
-  const rules = cleanRules(settings.content?.rules, settings.content?.agencies, settings.content?.partner_rules);
+  const rules = cleanRules(settings.content?.rules, settings.content?.agencies, settings.content?.partner_rules, settings);
   cars = visibleCars(cars, rules).map(({ id, city_slug: _c, ...c }) => ({ ...c, ...(rules.agencies ? { ville: agencyFor(rules, id)?.city || 'Oran' } : {}) }));
   if (conditions) conditions = conditions.map(c => ({ ...c, text_fr: ruleText(c.text_fr, rules), text_ar: ruleText(c.text_ar, rules) }));
   const own = condOf(rules);
@@ -129,5 +129,5 @@ export default async function handler(req, res) {
   }
 
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  return res.status(200).send(L.join('\n'));
+  return res.status(200).send(homeText(L.join('\n'), rules.home));
 }

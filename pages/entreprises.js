@@ -9,7 +9,6 @@ import { useSettings, waLink } from '../lib/settings';
 import { cText, cImg } from '../lib/content';
 
 const BASE = 'https://fikconciergerie.com';
-const CONTACT_EMAIL = 'contact@fikconciergerie.com';
 
 // Page B2B — offres entreprises (sociétés type Total qui collaborent avec des sociétés algériennes).
 // 3 packs (sur devis) + formulaire de demande de devis → lead category 'entreprise' + plaquette PDF (FR/EN).
@@ -52,6 +51,7 @@ const PACKS = [
 export default function Entreprises() {
   const { lang } = useLang();
   const settings = useSettings();
+  const CONTACT_EMAIL = settings.email;   // MA SOCIÉTÉ (Dzaryx)
   const L = (fr, ar, en) => (lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const pick = (o) => (o ? (o[lang] || o.fr) : '');
   const rtl = lang === 'ar';

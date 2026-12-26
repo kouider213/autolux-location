@@ -1,6 +1,6 @@
 import Doc, { Html, Head, Main, NextScript } from 'next/document';
 import { getSettings, phoneInfo } from '../lib/settings';
-import { cleanRules, ruleText } from '../lib/rules';
+import { cleanRules, ruleText, streetOf } from '../lib/rules';
 
 const BASE = { tel: '+32466311469', email: 'contact@fikconciergerie.com', rules: null };
 const ORIGINE = JSON.stringify(cleanRules());
@@ -8,7 +8,7 @@ let org = BASE, at = 0, busy = null;
 async function read() {
   const s = await getSettings();
   if (!s.id) return org;   // réglages illisibles : on garde les derniers connus
-  const wa = String(s.whatsapp || '').replace(/\D/g, ''), local = phoneInfo(s)?.tel, rules = cleanRules(s.content?.rules, s.content?.agencies, s.content?.partner_rules);
+  const wa = String(s.whatsapp || '').replace(/\D/g, ''), local = phoneInfo(s)?.tel, rules = cleanRules(s.content?.rules, s.content?.agencies, s.content?.partner_rules, s);
   org = { tel: local ? [local, `+${wa}`] : wa ? `+${wa}` : BASE.tel, email: s.email || BASE.email, rules: JSON.stringify(rules) === ORIGINE ? null : rules };
   globalThis.__FIK_RULES = org.rules || undefined;
   at = Date.now();
@@ -40,8 +40,8 @@ export default function Document({ org: o = BASE }) {
             { '@type': 'City', name: 'Oran' },
             { '@type': 'Country', name: 'Algérie' },
           ],
-          address: { '@type': 'PostalAddress', streetAddress: 'Rue Derbouz Draoua Houari, Hay Badr', addressLocality: 'Oran', postalCode: '31300', addressRegion: 'Oran', addressCountry: 'DZ' },
-          geo: { '@type': 'GeoCoordinates', latitude: 35.6976, longitude: -0.6369 },
+          address: { '@type': 'PostalAddress', streetAddress: streetOf(o.rules), addressLocality: 'Oran', postalCode: '31300', addressRegion: 'Oran', addressCountry: 'DZ' },
+          ...(o.rules?.home?.address ? {} : { geo: { '@type': 'GeoCoordinates', latitude: 35.6976, longitude: -0.6369 } }),
           knowsLanguage: ['fr', 'ar', 'en'],
           priceRange: '€€',
           openingHoursSpecification: {
