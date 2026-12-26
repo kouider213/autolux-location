@@ -3,13 +3,14 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { Car, Calendar, Check, Clock, X, MessageCircle, Home, Phone, FileSignature, Camera, Wallet, ShieldCheck, AlertTriangle, Download, PenLine, CalendarPlus, ClipboardList } from 'lucide-react';
+import { Car, Calendar, Check, Clock, X, MessageCircle, Home, Phone, FileSignature, Camera, Wallet, ShieldCheck, AlertTriangle, Download, PenLine, CalendarPlus, ClipboardList, Plane, MapPin, LifeBuoy, Star, FileDown } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { useSettings, waNumber } from '../../lib/settings';
 import { localizeValue, useLang } from '../../lib/i18n';
 import { rentalDays } from '../../lib/date';
 import { passportFor } from '../../lib/rules';
+import { CAL, googleUrl, spaceLink } from '../../lib/clientSpace';
 
 const sevColor = { grave: '#ef4444', moyen: '#f59e0b', leger: '#eab308', aucun: '#22c55e' };
 const curSym = (c) => (c === 'DZD' || c === 'DA' ? 'DA' : '€');
@@ -33,7 +34,7 @@ const STATUS_INFO = {
 
 export default function SuiviPage() {
   const router   = useRouter();
-  const WHATSAPP = waNumber(useSettings());
+  const settings = useSettings(), WHATSAPP = waNumber(settings);
   const { lang, setAgency, rules } = useLang();
   const ar = lang === 'ar', en = lang === 'en';
   const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
@@ -43,6 +44,8 @@ export default function SuiviPage() {
   const [notFound, setNotFound] = useState(false);
   const [docs, setDocs] = useState(null);
   const [lightbox, setLightbox] = useState(null);
+  const [pdf, setPdf] = useState('');
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent, ios = /iPhone|iPad|iPod/i.test(ua), android = /Android/i.test(ua);
 
   // Documents client (paiement, état des lieux, contrat) — via API service-role
   useEffect(() => {
@@ -90,7 +93,22 @@ export default function SuiviPage() {
     return rentalDays(booking.start_date, booking.end_date);
   })();
 
-  const whatsappMsg = `Bonjour Fik Conciergerie, je souhaite avoir des informations sur ma réservation #${booking.id?.substring(0,8).toUpperCase()}.`;
+  const wref = booking.id?.substring(0, 8).toUpperCase();
+  const whatsappMsg = L(`Bonjour Fik Conciergerie, je souhaite avoir des informations sur ma réservation #${wref}.`, `السلام عليكم، أريد معلومات عن حجزي #${wref}.`, `Hello Fik Conciergerie, I would like some information about my booking #${wref}.`);
+  const waTo = (txt) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
+  const ref = wref;
+  const dmy = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString(ar ? 'ar-DZ' : en ? 'en-GB' : lang === 'es' ? 'es-ES' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : '—');
+  const confirmed = booking.status === 'ACCEPTED' || booking.status === 'CONFIRMED', active = booking.status === 'ACTIVE', completed = booking.status === 'COMPLETED';
+  const left = booking.start_date ? Math.round((Date.parse(`${String(booking.start_date).slice(0, 10)}T12:00:00Z`) - Date.parse(`${new Date().toLocaleDateString('en-CA')}T12:00:00Z`)) / 86400000) : -1;
+  const airport = booking.pickup === 'airport', placeName = (k) => (k === 'airport' ? L('Aéroport', 'المطار', 'Airport') : L('Agence', 'الوكالة', 'Agency'));
+  const mapHref = booking.city ? settings.maps_url : airport ? 'https://www.google.com/maps/search/?api=1&query=A%C3%A9roport+Oran+Ahmed+Ben+Bella' : settings.maps_url;
+  const calHref = googleUrl({ id: booking.id, car: booking.cars?.name, start_date: booking.start_date, end_date: booking.end_date }, lang, airport && !booking.city ? (CAL[lang] || CAL.fr).air : '');
+  const getVoucher = async () => {
+    setPdf('busy');
+    try { (await (await import('../../lib/voucher')).voucherPdf(booking, docs?.payment, lang, spaceLink(booking.id, lang))).save(`reservation-fik-${ref}.pdf`); setPdf(''); }
+    catch { setPdf('err'); }
+  };
+  const btnCls = 'flex items-center justify-center gap-2 w-full min-h-[48px] px-3 py-2 text-center border border-gold-500/30 bg-gold-500/[0.06] hover:bg-gold-500/10 text-gold-300 font-semibold rounded-xl transition-colors';
   const statusLabel = (status.labels && status.labels[lang]) || es(lang, status.labels?.fr) || '';
 
   return (
@@ -115,6 +133,9 @@ export default function SuiviPage() {
             )}
             {(booking.status === 'ACCEPTED' || booking.status === 'CONFIRMED') && (
               <p className="text-white/40 text-sm">{L('Votre réservation est validée. Bonne location !', 'تم تأكيد حجزك. رحلة سعيدة!', 'Your booking is confirmed. Enjoy!')}</p>
+            )}
+            {confirmed && left >= 0 && (
+              <p className="text-emerald-300 text-sm font-semibold mt-2">{left === 0 ? L("Votre location commence aujourd'hui", 'كراؤك يبدأ اليوم', 'Your rental starts today') : left === 1 ? L('Votre location commence demain', 'كراؤك يبدأ غداً', 'Your rental starts tomorrow') : L(`Départ dans ${left} jours`, `الانطلاق بعد ${left} ${left <= 10 ? 'أيام' : 'يوماً'}`, `Pick-up in ${left} days`)}</p>
             )}
             {booking.status === 'REJECTED' && (
               <p className="text-white/40 text-sm">{L("Nous ne sommes pas disponibles à ces dates. Contactez-nous pour d'autres dates.", 'لسنا متاحين في هذه التواريخ. تواصل معنا لتواريخ أخرى.', 'We are not available on these dates. Contact us for other dates.')}</p>
@@ -167,14 +188,16 @@ export default function SuiviPage() {
             <p className="text-white/25 text-xs uppercase tracking-widest font-medium">{L('Détails', 'التفاصيل', 'Details')}</p>
             {[
               [L('Client', 'العميل', 'Client'),  booking.client_name],
-              [L('Départ', 'الانطلاق', 'Pick-up'),  booking.start_date],
-              [L('Retour', 'الإرجاع', 'Return'),  booking.end_date],
+              [L('Départ', 'الانطلاق', 'Pick-up'),  dmy(booking.start_date)],
+              [L('Retour', 'الإرجاع', 'Return'),  dmy(booking.end_date)],
+              booking.pickup && [L('Lieu de prise', 'مكان الاستلام', 'Pick-up place'), placeName(booking.pickup)],
+              booking.dropoff && [L('Lieu de retour', 'مكان الإرجاع', 'Return place'), placeName(booking.dropoff)],
               [L('Durée', 'المدة', 'Duration'),   `${days} ${L(days > 1 ? 'jours' : 'jour', 'يوم', days > 1 ? 'days' : 'day')}`],
-              [L('Total', 'المجموع', 'Total'),   booking.final_price ? `${booking.final_price}€` : L('À confirmer', 'للتأكيد', 'To confirm')],
-            ].map(([label, value]) => (
-              <div key={label} className="flex justify-between text-sm">
-                <span className="text-white/35">{label}</span>
-                <span className="text-white font-medium">{value}</span>
+              [L('Total', 'المجموع', 'Total'),   booking.final_price ? `${money(booking.final_price)} ${curSym(booking.currency)}` : L('À confirmer', 'للتأكيد', 'To confirm')],
+            ].filter(Boolean).map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4 text-sm">
+                <span className="text-white/35 flex-shrink-0">{label}</span>
+                <span className="text-white font-medium text-end">{value}</span>
               </div>
             ))}
           </div>
@@ -191,12 +214,34 @@ export default function SuiviPage() {
                   passportFor(rules, booking.car_id) ? L('Votre passeport : il est gardé pendant la location.', 'جواز سفرك: يُحفظ خلال مدة الكراء.', 'Your passport: it is kept during the rental.') : L('Votre passeport : il est vérifié puis rendu.', 'جواز سفرك: يُرجع بعد التحقق.', 'Your passport: it is checked and returned.'),
                   L('Le permis de conduire de chaque conducteur.', 'رخصة سياقة كل سائق.', 'The driving licence of every driver.'),
                   docs?.payment?.remaining > 0 && `${L('Le reste à payer', 'المبلغ المتبقّي', 'The remaining balance')} : ${money(docs.payment.remaining)} ${curSym(docs.currency)}.`,
-                  L("Vous arrivez en avion ? Envoyez-nous votre numéro de vol sur WhatsApp.", 'قادم بالطائرة؟ أرسل لنا رقم رحلتك عبر واتساب.', 'Flying in? Send us your flight number on WhatsApp.'),
+                  !booking.flight && L("Vous arrivez en avion ? Envoyez-nous votre numéro de vol sur WhatsApp.", 'قادم بالطائرة؟ أرسل لنا رقم رحلتك عبر واتساب.', 'Flying in? Send us your flight number on WhatsApp.'),
                 ].filter(Boolean).map((x) => <li key={x} className="flex gap-2.5"><Check size={15} className="text-gold-400 flex-shrink-0 mt-0.5" /><span>{x}</span></li>)}
               </ul>
-              <a href={`/api/ics?id=${booking.id}&lang=${lang}`} className="mt-5 flex items-center justify-center gap-2 w-full min-h-[48px] border border-gold-500/30 bg-gold-500/[0.06] hover:bg-gold-500/10 text-gold-300 font-semibold rounded-xl transition-colors">
-                <CalendarPlus size={17} />{L('Ajouter à mon agenda', 'أضف إلى تقويمي', 'Add to my calendar')}
-              </a>
+              <p className="mt-5 mb-2 flex items-center gap-2 text-white/80 text-sm font-semibold"><CalendarPlus size={16} className="text-gold-400" />{L('Ajouter à mon agenda', 'أضف إلى تقويمي', 'Add to my calendar')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <a href={`/api/ics?id=${booking.id}&lang=${lang}`} className={`${btnCls} ${android ? 'order-2' : ''}`}>{ios ? L('Calendrier iPhone', 'تقويم iPhone', 'iPhone Calendar') : 'iPhone / Outlook'}</a>
+                <a href={calHref} target="_blank" rel="noopener noreferrer" className={btnCls}>{L('Google Agenda', 'تقويم Google', 'Google Calendar')}</a>
+              </div>
+              <div className="mt-2 space-y-2">
+                {!booking.flight && booking.pickup !== 'agency' && (
+                  <a href={waTo(L(`Bonjour, réservation #${ref} : mon numéro de vol est `, `السلام عليكم، الحجز #${ref}: رقم رحلتي هو `, `Hello, booking #${ref}: my flight number is `))} target="_blank" rel="noopener noreferrer" className={btnCls}><Plane size={17} />{L('Envoyer mon numéro de vol', 'إرسال رقم رحلتي', 'Send my flight number')}</a>
+                )}
+                {booking.pickup && mapHref && (!airport || !booking.city) && (
+                  <a href={mapHref} target="_blank" rel="noopener noreferrer" className={btnCls}><MapPin size={17} />{airport ? L("Itinéraire vers l'aéroport", 'الطريق إلى المطار', 'Directions to the airport') : L("Itinéraire vers l'agence", 'الطريق إلى الوكالة', 'Directions to the agency')}</a>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ── Bon de réservation, puis gestes utiles pendant et après la location ── */}
+          {(confirmed || active || completed) && (
+            <div className="space-y-2 mb-5">
+              {active && <>
+                <a href={waTo(L(`Bonjour, réservation #${ref} : je voudrais prolonger ma location jusqu'au `, `السلام عليكم، الحجز #${ref}: أريد تمديد الكراء إلى غاية `, `Hello, booking #${ref}: I would like to extend my rental until `))} target="_blank" rel="noopener noreferrer" className={btnCls}><CalendarPlus size={17} />{L('Demander une prolongation', 'طلب تمديد الكراء', 'Ask to extend my rental')}</a>
+                <a href={waTo(L(`Bonjour, réservation #${ref} : j'ai besoin d'aide avec la voiture. `, `السلام عليكم، الحجز #${ref}: أحتاج مساعدة بخصوص السيارة. `, `Hello, booking #${ref}: I need help with the car. `))} target="_blank" rel="noopener noreferrer" className={btnCls}><LifeBuoy size={17} />{L("Besoin d'aide sur la route", 'مساعدة على الطريق', 'Help on the road')}</a>
+              </>}
+              {completed && <Link href={`/avis/${booking.id}`} className={btnCls}><Star size={17} />{L('Donner mon avis', 'إبداء رأيي', 'Leave a review')}</Link>}
+              <button type="button" onClick={getVoucher} disabled={pdf === 'busy'} className={btnCls}><FileDown size={17} />{pdf === 'busy' ? L('Préparation du PDF…', 'جارٍ تحضير الملف…', 'Preparing the PDF…') : pdf === 'err' ? L('Échec, touchez pour réessayer', 'فشل، المس لإعادة المحاولة', 'Failed, tap to retry') : L('Mon bon de réservation (PDF)', 'وصل الحجز (PDF)', 'My booking voucher (PDF)')}</button>
             </div>
           )}
 

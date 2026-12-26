@@ -1,6 +1,9 @@
 import { clientLang } from '../../lib/format';
 import { requireAdmin } from '../../lib/adminAuth';
 import { createClient } from '@supabase/supabase-js';
+import { confirmFor } from '../../lib/confirmMsg';
+import { getRules } from '../../lib/rules';
+import { waLink } from '../../lib/telegramNotify';
 import { sendEmail, forAgency, bookingConfirmedEmail, bookingStatusEmail } from '../../lib/email';
 
 export default async function handler(req, res) {
@@ -72,6 +75,16 @@ export default async function handler(req, res) {
         return res.status(404).json({ error: 'Réservation introuvable ou non modifiée' });
   }
 
+  // Message WhatsApp de confirmation prêt (jamais envoyé seul) : lien agenda + espace du client
+  let wa = null;
+  if (status === 'CONFIRMED') {
+    try {
+      const { data: b } = await supabase.from('bookings').select('id, car_id, client_name, client_phone, client_lang, start_date, end_date, final_price, client_price_per_day, currency, notes, cars(name)').eq('id', bookingId).single();
+      const to = b && waLink(b.client_phone);
+      if (to) wa = `${to}?text=${encodeURIComponent(confirmFor(b, Math.round(Number(b.final_price || 0)), await getRules(supabase)))}`;
+    } catch { /* non bloquant */ }
+  }
+
   // Email auto au client si email présent (confirmée OU refusée) — non bloquant
   if (status === 'CONFIRMED' || status === 'REJECTED') {
     try {
@@ -92,5 +105,5 @@ export default async function handler(req, res) {
   }
 
   console.log(`[update-booking-status] OK — booking ${bookingId} => ${status}`);
-    return res.status(200).json({ success: true, status, count });
+    return res.status(200).json({ success: true, status, count, ...(wa ? { wa } : {}) });
 }

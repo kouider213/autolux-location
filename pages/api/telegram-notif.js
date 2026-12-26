@@ -3,7 +3,8 @@
 // Sécurité : en-tête secret posé au setWebhook (dérivé de INTERNAL_API_TOKEN) + seul SON chat Telegram est obéi.
 import crypto from 'crypto';
 import { supabaseAdmin } from '../../lib/supabase';
-import { condFor, condLines, extraLines, getRules, ruleText } from '../../lib/rules';
+import { getRules } from '../../lib/rules';
+import { confirmFor } from '../../lib/confirmMsg';
 import { clientLang } from '../../lib/format';
 import { tgCall, TG_CHAT, waLink } from '../../lib/telegramNotify';
 
@@ -33,24 +34,6 @@ function sorryText(b, kind) {
   if (ar) return `السلام عليكم ${first}، شكراً جزيلاً على طلب الحجز عند FIK Conciergerie${when}. للأسف هذه السيارة غير متوفرة في هذه التواريخ، ونعتذر منك. نقدر نقترحو عليك سيارة أخرى في نفس التواريخ: تحب نبعثولك السيارات المتوفرة؟ يومك سعيد!`;
   return `Bonjour ${first}, merci beaucoup pour votre demande de réservation chez FIK Conciergerie${when}. Malheureusement, ce véhicule n'est pas disponible à ces dates, nous en sommes vraiment désolés. Nous pouvons vous proposer un autre véhicule pour les mêmes dates : souhaitez-vous que je vous envoie les modèles disponibles ? Belle journée à vous !`;
 }
-/** 22/11 : WhatsApp de confirmation prêt après ✅ Accepter (acompte = 3 jours de location, déduit du total). */
-function confirmText(b, price, cond) {
-  const first = String(b.client_name || '').trim().split(/\s+/)[0] || '';
-  const car = b.cars?.name || 'votre véhicule';
-  const days = Math.max(1, Math.round((Date.parse(b.end_date) - Date.parse(b.start_date)) / 86_400_000));
-  const cur = b.currency === 'DZD' ? 'DA' : '€';
-  const acompte = b.client_price_per_day ? Math.min(price || Infinity, Math.round(Number(b.client_price_per_day) * cond.advance)) : null;
-  const pickup = (/📍 Prise[^\n]*/.exec(b.notes || '') || [''])[0].replace(/^📍\s*/, '');
-  if (clientLang(b) === 'es') return `Hola ${first}, buenas noticias: su reserva está confirmada ✅\n🚗 ${car}\n📅 Del ${dm(b.start_date)} al ${dm(b.end_date)} (${days} ${days > 1 ? 'días' : 'día'})\n💰 Total: ${price} ${cur}\nPara bloquear el vehículo se pide un anticipo de 3 días de alquiler${acompte ? ` (${acompte} ${cur})` : ''}, descontado del total. Le escribiremos para el contrato. ¡Hasta pronto en Orán!`;
-  if (b.client_lang === 'en') return `Hello ${first}, good news: your booking is confirmed ✅\n🚗 ${car}\n📅 ${dm(b.start_date)} → ${dm(b.end_date)} (${days} days)\n💰 Total: ${price} ${cur}${pickup ? `\n📍 ${pickup.replace(/^Prise\s*:\s*/, 'Pick-up: ')}` : ''}\nTo secure the vehicle, a deposit of 3 rental days${acompte ? ` (${acompte} ${cur})` : ''} is requested, deducted from the total. We will get back to you for the contract. See you soon in Oran!`;
-  if (b.client_lang === 'ar') return `السلام عليكم ${first}، خبر زين: الحجز تاعك مؤكد ✅\n🚗 ${car}\n📅 ${dm(b.start_date)} ← ${dm(b.end_date)} (${days} أيام)\n💰 المجموع: ${price} ${cur}${pickup ? `\n📍 ${pickup}` : ''}\nباش نحجزو لك السيارة نهائياً، نطلبو عربون تاع 3 أيام كراء${acompte ? ` (${acompte} ${cur})` : ''} يتنقص من المجموع. نرجعو لك من أجل العقد. نشوفوك قريب في وهران!`;
-  return `Bonjour ${first}, bonne nouvelle : votre réservation est confirmée ✅\n🚗 ${car}\n📅 Du ${dm(b.start_date)} au ${dm(b.end_date)} (${days} jours)\n💰 Total : ${price} ${cur}${pickup ? `\n📍 ${pickup}` : ''}\nPour bloquer le véhicule, un acompte de 3 jours de location${acompte ? ` (${acompte} ${cur})` : ''} est demandé, déduit du total. Nous revenons vers vous pour le contrat. À très vite à Oran !`;
-}
-/** Même message, avec les conditions et la ville de la voiture ; caution et conditions en plus annoncées quand il y en a. */
-const confirmFor = (b, price, rules) => {
-  const c = condFor(rules, b.car_id), l = clientLang(b), more = [...(c.deposit ? [condLines(c, l)[0]] : []), ...extraLines(c, l)];
-  return ruleText(confirmText(b, price, c), rules, b.car_id) + (more.length ? `\n${more.map(x => `• ${x}`).join('\n')}` : '');
-};
 const hhmm = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' });
 
 async function done(cq, line, keepUrls = true, waUrls = null) {

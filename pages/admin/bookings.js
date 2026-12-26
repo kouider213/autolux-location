@@ -7,6 +7,7 @@ import InspectionTool from '../../components/InspectionTool';
 import TranslateToFr from '../../components/TranslateToFr';
 import { supabase } from '../../lib/supabase';
 import { generateContract } from '../../lib/pdf';
+import { spaceLink } from '../../lib/clientSpace';
 import { rentalDays } from '../../lib/date';
 import { Search, MessageCircle, FileText, Check, X, ChevronRight, User, Car, Calendar, Phone, CreditCard, Tag, CalendarCheck, Wallet, FileSignature, Save, Plus, Minus, Copy, Loader2, Camera, Star } from 'lucide-react';
 import { adminFetch } from '../../lib/adminFetch';
@@ -112,9 +113,7 @@ export default function BookingsPage() {
     if (status === 'CONFIRMED') {
       const bk = bookings.find(b => b.id === bookingId) || selected;
       if (bk) {
-        const phone = bk.client_phone?.replace(/\D/g, '');
-        const msg = `✅ *Confirmation de réservation — Fik Conciergerie*\n\nBonjour ${bk.client_name},\n\nVotre réservation est *confirmée* !\n\n🚗 *Véhicule :* ${bk.cars?.name || '—'}\n📅 *Départ :* ${bk.start_date}\n📅 *Retour :* ${bk.end_date}\n💰 *Total :* ${bk.final_price || editPrice}€\n\nMerci de votre confiance — Fik Conciergerie 🙏`;
-        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        if (data.wa) window.open(data.wa, '_blank');
       }
     }
 
@@ -162,6 +161,7 @@ export default function BookingsPage() {
         ? `Bonjour ${b.client_name},\n\nNous vous remercions pour votre demande. Nous sommes sincèrement navrés, nous ne sommes malheureusement pas disponibles sur ces dates. Notre équipe serait toutefois ravie de vous proposer d'autres options — n'hésitez pas à nous écrire.\n\nBien à vous, l'équipe Fik Conciergerie.`
         : `✅ *Confirmation — Fik Conciergerie*\n\nBonjour ${b.client_name},\n\nNous avons le plaisir de vous confirmer votre réservation.\n\n🚗 ${b.cars?.name}\n📅 ${b.start_date} → ${b.end_date}\n💰 ${b.final_price}€\n\nToute l'équipe se réjouit de vous accueillir. Merci de votre confiance 🙏`;
     }
+    if (!rejected && ['CONFIRMED', 'ACCEPTED', 'ACTIVE'].includes(b.status)) msg += `\n\n📅 ${lg === 'ar' ? 'أضف التواريخ إلى تقويمك وتابع حجزك' : lg === 'en' ? 'Add the dates to your calendar and track your booking' : 'Ajoutez les dates à votre agenda et suivez votre réservation'} : ${spaceLink(b.id, lg)}`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
