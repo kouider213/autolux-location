@@ -9,6 +9,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import Lightbox from '../../components/Lightbox';
 import ShareButtons from '../../components/ShareButtons';
+import FavButton from '../../components/FavButton';
 import { getRules, minAgeFor, passportFor } from '../../lib/rules';
 import { trackPageView } from '../../lib/tracker';
 import { addSeen } from '../../lib/compare';
@@ -128,7 +129,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
             <div>
               <p className="text-white/40 text-xs font-body">{t("b.from")}</p>
               <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums">
-                {Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-sm font-body text-white/25 ml-1">{t('d.perday')}</span>
+                {Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-sm font-body text-white/25 ms-1">{t('d.perday')}</span>
               </p>
             </div>
             <div className="flex gap-2 flex-1 justify-end">
@@ -167,7 +168,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
                           <span className="text-white/15 text-xs tracking-widest uppercase font-body">{t("d.photo_soon")}</span>
                         </div>
                       )}
-                      <span className="absolute top-4 left-4 tag-category capitalize">{localizeValue(car.category, lang)}</span>
+                      <span className="absolute top-4 start-4 tag-category capitalize">{localizeValue(car.category, lang)}</span>
                       {!availMode && car.available === false && (
                         <div className="absolute inset-0 bg-[#0e0e0e]/75 backdrop-blur-sm flex items-center justify-center">
                           <span className="text-white/60 text-xs font-medium tracking-widest uppercase border border-white/20 rounded-full px-4 py-2">{t("b.unavailable")}</span>
@@ -212,7 +213,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
                 <h1 className="font-body text-4xl md:text-5xl font-semibold tracking-tight text-white mb-3 leading-tight">
                   {car.name}
                 </h1>
-                <div className="mb-4"><ShareButtons title={car.name} /></div>
+                <div className="mb-4 flex flex-wrap items-center gap-2"><FavButton id={car.id} type="car" /><ShareButtons title={car.name} /></div>
                 <div className="flex items-baseline gap-2">
                   {car.resale_price ? (
                     <>
@@ -316,7 +317,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
                     <div className="p-3.5 md:p-4">
                       <h3 className="font-body text-white font-semibold text-sm md:text-base leading-tight line-clamp-1">{c.name}</h3>
                       <p className="text-white/50 text-xs mt-1 line-clamp-1">{[`${c.seats || 5} ${t('b.places').toLowerCase()}`, localizeValue(c.fuel, lang)?.toLowerCase()].filter(Boolean).join(' · ')}</p>
-                      <p className="mt-2 text-gold-400 font-bold tabular-nums">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 font-normal text-xs ml-1">{t('d.perday')}</span></p>
+                      <p className="mt-2 text-gold-400 font-bold tabular-nums">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 font-normal text-xs ms-1">{t('d.perday')}</span></p>
                     </div>
                   </Link>
                 ))}

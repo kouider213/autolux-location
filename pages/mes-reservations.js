@@ -76,12 +76,12 @@ export default function MesReservations() {
 
           <div className="flex gap-2 mb-8">
             <div className="relative flex-1">
-              <Search size={15} className={`absolute ${ar ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-white/30 pointer-events-none z-10`} />
+              <Search size={15} className={`absolute start-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none z-10`} />
               <input aria-label={L('Numéro, email ou téléphone', 'رقم، بريد أو هاتف', 'Number, email or phone')} value={phone} onChange={e => setPhone(e.target.value)} onKeyDown={e => e.key === 'Enter' && search()}
                 placeholder={L('Numéro, email ou téléphone', 'رقم، بريد أو هاتف', 'Number, email or phone')}
                 dir={ar ? 'rtl' : 'ltr'}
                 style={ar ? { paddingRight: '2.85rem' } : { paddingLeft: '2.85rem' }}
-                className={`input-dark w-full ${ar ? 'text-right' : ''} py-3 text-base sm:text-sm truncate`} />
+                className={`input-dark w-full py-3 text-base sm:text-sm truncate`} />
             </div>
             <button onClick={search} disabled={loading} aria-label={L('Rechercher', 'بحث', 'Search')}
               className="btn-gold px-5 shrink-0 flex items-center justify-center min-w-[52px]">

@@ -16,7 +16,7 @@ import { thumb } from '../lib/img';
 import { getRules, ruleText } from '../lib/rules';
 import { agencyFor, citiesOf, cityIdOf, cityName, placeText, visibleCars } from '../lib/agencies';
 import { T } from '../lib/autoTranslate';
-import { typeHref, typesFor } from '../lib/carTypes';
+import { typeHref, typeLabel, typesFor } from '../lib/carTypes';
 import CityChips from '../components/CityChips';
 
 const CATEGORIES = ['Tous', 'citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
@@ -99,8 +99,8 @@ export default function CarsPage({ cars: initialCars }) {
           {/* BG layers */}
           <div className="absolute inset-0 bg-gradient-to-b from-[#0f0f0f] via-[#0a0a0a] to-[#0a0a0a]" />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/25 to-transparent" />
-          <div className="absolute top-20 left-1/4 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute top-10 right-1/4 w-48 h-48 bg-gold-600/[0.04] rounded-full blur-[80px] pointer-events-none" />
+          <div className="absolute top-20 start-1/4 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute top-10 end-1/4 w-48 h-48 bg-gold-600/[0.04] rounded-full blur-[80px] pointer-events-none" />
 
           <div className="relative max-w-7xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 text-gold-400 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
@@ -128,16 +128,16 @@ export default function CarsPage({ cars: initialCars }) {
             <div className="sticky top-[68px] md:top-[84px] z-30 bg-[#0d0d0d]/85 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-3 md:p-4 mb-6 md:mb-8 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] md:flex md:items-center md:gap-4 space-y-3 md:space-y-0">
               <div className="flex flex-col sm:flex-row gap-3 md:w-72 lg:w-80 md:flex-shrink-0">
                 <div className="relative flex-1">
-                  <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25" />
+                  <Search size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25" />
                   <input aria-label={t('cars.search')}
                     type="text"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     placeholder={t('cars.search')}
-                    className="w-full bg-white/[0.04] border border-white/[0.07] hover:border-white/15 focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors"
+                    className="w-full bg-white/[0.04] border border-white/[0.07] hover:border-white/15 focus:border-gold-500/40 rounded-xl ps-10 pe-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors"
                   />
                   {search && (
-                    <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white transition-colors">
+                    <button onClick={() => setSearch('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white transition-colors">
                       <X size={13} />
                     </button>
                   )}
@@ -219,7 +219,7 @@ export default function CarsPage({ cars: initialCars }) {
               <h2 className="font-display text-xl font-bold text-white mb-5"><T>Vous cherchez un type de voiture ?</T></h2>
               <div className="flex flex-wrap justify-center gap-2.5">
                 {typesFor(cars).map((x) => (
-                  <Link key={x.slug} href={typeHref(x)} className="text-sm text-white/75 hover:text-gold-400 hover:border-gold-500/40 border border-white/[0.12] rounded-full px-5 py-2.5 transition-colors"><T>{x.label}</T></Link>
+                  <Link key={x.slug} href={typeHref(x)} className="text-sm text-white/75 hover:text-gold-400 hover:border-gold-500/40 border border-white/[0.12] rounded-full px-5 py-2.5 transition-colors">{typeLabel(x, lang) || <T>{x.label}</T>}</Link>
                 ))}
               </div>
             </div>
@@ -300,14 +300,14 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
         )}
         {!availMode && !available && <div className="absolute inset-0 bg-[#0a0a0a]/60 backdrop-blur-[2px]" />}
 
-        <div className="hidden sm:flex absolute top-3 left-3 right-3 items-start justify-between">
+        <div className="hidden sm:flex absolute top-3 start-3 end-3 items-start justify-between">
           <span className="tag-category">{localizeValue(car.category, lang)}</span>
           {status}
         </div>
-        <div className="hidden sm:block [&>button]:bottom-3 [&>button]:right-3">{fav}</div>
+        <div className="hidden sm:block [&>button]:bottom-3 [&>button]:end-3">{fav}</div>
         {car.available !== false && (
           <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onCmp(); }} aria-pressed={cmp} aria-label={`${cmpLabel} ${car.name}`}
-            className={`absolute z-20 bottom-2 left-2 sm:bottom-3 sm:left-3 min-h-[36px] px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold backdrop-blur-md border transition-all ${cmp ? 'bg-gold-500 border-gold-400 text-noir-950' : 'bg-black/65 border-white/20 text-white'}`}>
+            className={`absolute z-20 bottom-2 start-2 sm:bottom-3 sm:start-3 min-h-[36px] px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold backdrop-blur-md border transition-all ${cmp ? 'bg-gold-500 border-gold-400 text-noir-950' : 'bg-black/65 border-white/20 text-white'}`}>
             <ArrowLeftRight size={12} />{cmpLabel}
           </button>
         )}
@@ -332,7 +332,7 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
         <div className="mt-auto flex items-end justify-between gap-2">
           <div className="leading-none">
             <span className="font-body font-bold tracking-tight text-2xl text-gold-gradient tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>
-            <span className="text-gold-500/60 text-xs ml-0.5">{cur}</span>
+            <span className="text-gold-500/60 text-xs ms-0.5">{cur}</span>
             <span className="block text-white/30 text-[11px] mt-1">{t('b.per_day')}</span>
           </div>
           {cta}

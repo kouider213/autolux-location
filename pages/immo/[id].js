@@ -8,6 +8,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import Lightbox from '../../components/Lightbox';
 import ShareButtons from '../../components/ShareButtons';
+import FavButton from '../../components/FavButton';
 import LeadCapture from '../../components/LeadCapture';
 import StartDossier from '../../components/StartDossier';
 import { useLang } from '../../lib/i18n';
@@ -135,11 +136,11 @@ export default function PropertyDetail({ property, photos }) {
                     {allPhotos.length > 1 && (
                       <>
                         <button onClick={() => setActive(i => (i - 1 + allPhotos.length) % allPhotos.length)}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center text-white transition-all backdrop-blur-sm">
+                          className="absolute start-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center text-white transition-all backdrop-blur-sm">
                           <ChevronLeft size={18} />
                         </button>
                         <button onClick={() => setActive(i => (i + 1) % allPhotos.length)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center text-white transition-all backdrop-blur-sm">
+                          className="absolute end-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center text-white transition-all backdrop-blur-sm">
                           <ChevronRight size={18} />
                         </button>
                         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/60 text-white/70 text-xs px-3 py-1 rounded-full backdrop-blur-sm">
@@ -159,7 +160,7 @@ export default function PropertyDetail({ property, photos }) {
                     </div>
                   </div>
                 )}
-                <span className="absolute top-4 left-4 text-xs font-semibold px-2.5 py-1 rounded-full bg-black/60 text-white/70 capitalize backdrop-blur-sm">{property.type}</span>
+                <span className="absolute top-4 start-4 text-xs font-semibold px-2.5 py-1 rounded-full bg-black/60 text-white/70 capitalize backdrop-blur-sm">{property.type}</span>
               </div>
 
               {/* Miniatures */}
@@ -191,7 +192,7 @@ export default function PropertyDetail({ property, photos }) {
                   {property.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">EN AVANT</span>}
                 </div>
                 <h1 className="font-display text-2xl md:text-3xl font-bold text-white mb-3 leading-tight">{property.title}</h1>
-                <div className="mb-3"><ShareButtons title={property.title} /></div>
+                <div className="mb-3 flex flex-wrap items-center gap-2"><FavButton id={property.id} type="immo" /><ShareButtons title={property.title} /></div>
                 {(property.district || property.city) && (
                   <p className="flex items-center gap-1.5 text-white/40 text-sm mb-4">
                     <MapPin size={14} />{[property.district, property.city].filter(Boolean).join(', ')}

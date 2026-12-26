@@ -58,10 +58,10 @@ export default function ResetPasswordPage() {
                 <div>
                   <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Nouveau mot de passe</label>
                   <div className="relative">
-                    <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+                    <Lock size={15} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/30" />
                     <input aria-label="••••••••" type={show ? 'text' : 'password'} value={pwd} onChange={e => setPwd(e.target.value)} placeholder="••••••••" required
-                      className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl pl-10 pr-11 py-3.5 text-white text-sm outline-none" />
-                    <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60" tabIndex={-1}>{show ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+                      className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl ps-10 pe-11 py-3.5 text-white text-sm outline-none" />
+                    <button type="button" onClick={() => setShow(s => !s)} className="absolute end-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60" tabIndex={-1}>{show ? <EyeOff size={15} /> : <Eye size={15} />}</button>
                   </div>
                 </div>
                 <div>

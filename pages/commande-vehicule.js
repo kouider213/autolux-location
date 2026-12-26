@@ -200,7 +200,7 @@ export default function CommandeVehiculePage() {
         <div className="relative pt-32 pb-16 px-5 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-[#0f0f0f] to-[#0a0a0a]" />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/25 to-transparent" />
-          <div className="absolute top-20 left-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute top-20 start-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-3xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 text-gold-400 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6"><Globe size={11} /> {t('order.badge')}</div>
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-5">
@@ -242,7 +242,7 @@ export default function CommandeVehiculePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {STEP_ICONS.map((Icon, i) => (
                 <div key={i} className="relative bg-[#141414] border border-white/[0.06] rounded-2xl p-6">
-                  <div className="absolute -top-2.5 -left-2.5 w-7 h-7 bg-gold-500 rounded-full flex items-center justify-center text-[11px] font-black text-noir-950 shadow-[0_0_12px_rgba(226,182,20,0.4)]">{i + 1}</div>
+                  <div className="absolute -top-2.5 -start-2.5 w-7 h-7 bg-gold-500 rounded-full flex items-center justify-center text-[11px] font-black text-noir-950 shadow-[0_0_12px_rgba(226,182,20,0.4)]">{i + 1}</div>
                   <div className="w-11 h-11 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-4"><Icon size={19} className="text-gold-400" /></div>
                   <h3 className="text-white font-bold text-sm mb-1.5 leading-tight">{t(`s${i + 1}t`)}</h3>
                   <p className="text-white/40 text-xs leading-relaxed">{t(`s${i + 1}d`)}</p>
@@ -267,7 +267,7 @@ export default function CommandeVehiculePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label={t('f.nom')}><input aria-label="Benali" value={form.nom} onChange={set('nom')} placeholder="Benali" className={inputCls} /></Field>
                   <Field label={t('f.prenom')}><input aria-label="Karim" value={form.prenom} onChange={set('prenom')} placeholder="Karim" className={inputCls} /></Field>
-                  <Field label={t('f.wa')} icon={MessageCircle}><input aria-label="+33 6… ou +213 6…" value={form.whatsapp} onChange={set('whatsapp')} placeholder="+33 6… ou +213 6…" className={inputCls} inputMode="tel" /></Field>
+                  <Field label={t('f.wa')} icon={MessageCircle}><input aria-label="+33 6… ou +213 6…" value={form.whatsapp} onChange={set('whatsapp')} type="tel" placeholder="+33 6… / +213 6…" className={inputCls} inputMode="tel" /></Field>
                   <Field label={t('f.ville')} icon={MapPin}><input aria-label="Oran, Algérie" value={form.ville} onChange={set('ville')} placeholder="Oran, Algérie" className={inputCls} /></Field>
                 </div>
               </div>
@@ -299,7 +299,7 @@ export default function CommandeVehiculePage() {
                   </div>
                   <Field label={t('f.origine')} icon={Globe}><input aria-label={lang === 'ar' ? 'فرنسا، ألمانيا...' : lang === 'en' ? 'France, Germany...' : es(lang, 'France, Allemagne...')} value={form.origine} onChange={set('origine')} placeholder={lang === 'ar' ? 'فرنسا، ألمانيا...' : lang === 'en' ? 'France, Germany...' : es(lang, 'France, Allemagne...')} className={inputCls} /></Field>
                   <Field label={t('f.delai')}><input aria-label={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} value={form.delai} onChange={set('delai')} placeholder={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} className={inputCls} /></Field>
-                  <Field label={t('f.liens')}><input aria-label="https://..." value={form.liens} onChange={set('liens')} placeholder="https://..." className={inputCls} /></Field>
+                  <Field label={t('f.liens')}><input aria-label="https://..." value={form.liens} onChange={set('liens')} type="url" inputMode="url" placeholder="https://..." className={inputCls} /></Field>
                 </div>
               </div>
 
@@ -315,7 +315,7 @@ export default function CommandeVehiculePage() {
 
               {/* Case obligatoire */}
               <button type="button" onClick={() => setAccept(a => !a)}
-                className={`w-full flex items-start gap-3 text-left px-4 py-4 rounded-xl border transition-all ${accept ? 'bg-gold-500/10 border-gold-500/30' : 'bg-white/[0.03] border-white/[0.08]'}`}>
+                className={`w-full flex items-start gap-3 text-start px-4 py-4 rounded-xl border transition-all ${accept ? 'bg-gold-500/10 border-gold-500/30' : 'bg-white/[0.03] border-white/[0.08]'}`}>
                 <div className={`mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${accept ? 'bg-gold-500 border-gold-500' : 'border-white/25'}`}>
                   {accept && <CheckCircle2 size={14} className="text-noir-950" />}
                 </div>

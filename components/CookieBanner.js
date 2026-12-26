@@ -38,7 +38,7 @@ export default function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className={`ck-banner fixed z-[70] bottom-2 inset-x-2 sm:inset-x-auto sm:bottom-5 ${ar ? 'sm:right-5' : 'sm:left-5'} sm:max-w-[360px]`} dir={ar ? 'rtl' : 'ltr'}>
+    <div className={`ck-banner fixed z-[70] bottom-2 inset-x-2 sm:inset-x-auto sm:bottom-5 sm:start-5 sm:max-w-[360px]`} dir={ar ? 'rtl' : 'ltr'}>
       <div className="bg-[#141414]/95 backdrop-blur-md border border-white/[0.1] rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.6)] px-3.5 py-3 sm:p-4">
         <p className="text-white/55 text-[11px] sm:text-xs leading-snug mb-2.5 flex gap-2">
           <Cookie size={14} className="text-gold-400 flex-shrink-0 mt-px" />

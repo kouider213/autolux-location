@@ -46,7 +46,7 @@ export default function InvestirPage() {
         <div className="relative pt-32 pb-16 px-5 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-[#0f0f0f] to-[#0a0a0a]" />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/25 to-transparent" />
-          <div className="absolute top-20 right-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute top-20 end-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 text-gold-400 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
               <Plane size={11} /> {ed('inv_badge', 'Pour les Algériens du monde')}
@@ -90,7 +90,7 @@ export default function InvestirPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-20">
               {STEPS.map(({ icon: Icon, title, desc }, i) => (
                 <div key={title} className="relative bg-[#111]/60 border border-white/[0.06] rounded-2xl p-5">
-                  <span className="absolute -top-3 -left-3 w-8 h-8 bg-gold-500 text-noir-950 rounded-full flex items-center justify-center font-display font-black text-sm">{i + 1}</span>
+                  <span className="absolute -top-3 -start-3 w-8 h-8 bg-gold-500 text-noir-950 rounded-full flex items-center justify-center font-display font-black text-sm">{i + 1}</span>
                   <Icon size={20} className="text-gold-400 mb-3 mt-2" />
                   <h3 className="text-white font-bold text-sm mb-1.5"><T>{title}</T></h3>
                   <p className="text-white/40 text-xs leading-relaxed"><T>{P(desc)}</T></p>

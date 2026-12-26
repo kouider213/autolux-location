@@ -96,7 +96,7 @@ function BenefitsGrid({ benefits }) {
       {benefits.map((b) => (
         <div key={b.num} onMouseMove={glow}
           className="lux-card w-[80%] sm:w-[60%] md:w-auto p-6 lg:p-8">
-          <span className="num-outline absolute top-3 right-5 font-display font-black text-6xl lg:text-7xl leading-none select-none pointer-events-none">{b.num}</span>
+          <span className="num-outline absolute top-3 end-5 font-display font-black text-6xl lg:text-7xl leading-none select-none pointer-events-none">{b.num}</span>
           <div className="relative w-12 h-12 lg:w-14 lg:h-14 rounded-2xl bg-gradient-to-br from-gold-400/20 to-gold-700/5 border border-gold-500/30 flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(226,182,20,0.12)]">
             <b.icon size={22} className="text-gold-300" />
           </div>
@@ -124,7 +124,7 @@ function AnimCounter({ to, suffix }) {
     return () => cancelAnimationFrame(raf);
   }, [to]);
   // « + » rogné dans la police décorative (« 500| ») → police du texte
-  return <>{v}{suffix === '+' ? <span className="font-body font-bold ml-0.5">+</span> : suffix}</>;
+  return <>{v}{suffix === '+' ? <span className="font-body font-bold ms-0.5">+</span> : suffix}</>;
 }
 
 /* ── Interactive car carousel ── */
@@ -155,10 +155,10 @@ function CarCarousel({ cars }) {
     <div className="relative h-[440px] lg:h-[500px] rounded-3xl gold-frame p-px">
       {/* Car slides */}
       <div className="absolute inset-px overflow-hidden rounded-[23px]">
-        <AnimatePresence mode="wait" custom={dir}>
+        <AnimatePresence mode="wait" custom={lang === 'ar' ? -dir : dir}>
           <motion.div
             key={idx}
-            custom={dir}
+            custom={lang === 'ar' ? -dir : dir}
             variants={variants}
             initial="enter"
             animate="center"
@@ -167,7 +167,7 @@ function CarCarousel({ cars }) {
             className="absolute inset-0"
           >
             {/* Background image — clickable to detail page */}
-            <Link href={carHref(car)} className="absolute inset-y-0 right-0 left-[38%] z-0 overflow-hidden">
+            <Link href={carHref(car)} className="absolute inset-y-0 end-0 start-[38%] z-0 overflow-hidden">
               {car.image_url ? (
                 <motion.img
                   src={thumb(car.image_url, 1000)}
@@ -185,7 +185,7 @@ function CarCarousel({ cars }) {
             </Link>
 
             {/* Car info */}
-            <div className="absolute inset-y-0 left-0 w-[38%] flex flex-col justify-center p-8 lg:p-10 bg-gradient-to-br from-[#171511] to-[#0c0c0c] border-r border-white/[0.06]">
+            <div className="absolute inset-y-0 start-0 w-[38%] flex flex-col justify-center p-8 lg:p-10 bg-gradient-to-br from-[#171511] to-[#0c0c0c] border-e border-white/[0.06]">
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -228,7 +228,7 @@ function CarCarousel({ cars }) {
                       style={{ fontSize: 'clamp(32px, 4vw, 52px)' }}>
                       {Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}
                     </span>
-                    <span className="text-white/30 text-sm font-body ml-1">{t("cc.perday")}</span>
+                    <span className="text-white/30 text-sm font-body ms-1">{t("cc.perday")}</span>
                   </div>
                   <Link
                     href={`/reservation?car=${car.id}`}
@@ -245,11 +245,11 @@ function CarCarousel({ cars }) {
 
       {/* Navigation arrows */}
       <button onClick={prev} aria-label="Précédent"
-        className="absolute left-3 top-1/4 md:left-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all duration-200">
+        className="absolute start-3 top-1/4 md:start-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all duration-200">
         <ChevronLeft size={18} />
       </button>
       <button onClick={next} aria-label="Suivant"
-        className="absolute right-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all duration-200">
+        className="absolute end-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all duration-200">
         <ChevronRight size={18} />
       </button>
 
@@ -262,7 +262,7 @@ function CarCarousel({ cars }) {
             className={`group relative flex-shrink-0 w-36 lg:w-40 h-24 rounded-xl overflow-hidden border transition-all ${i === idx ? 'border-gold-400 ring-2 ring-gold-500/30' : 'border-white/10 opacity-60 hover:opacity-100'}`}>
             {c.image_url ? <img src={thumb(c.image_url, 500)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <div className="w-full h-full bg-[#141414]" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent" />
-            <span className="absolute bottom-1.5 left-2 right-2 text-left text-white text-[11px] font-semibold truncate">{c.name}</span>
+            <span className="absolute bottom-1.5 start-2 end-2 text-start text-white text-[11px] font-semibold truncate">{c.name}</span>
           </button>
         ))}
       </div>
@@ -279,13 +279,13 @@ function CarMiniCard({ car }) {
         <div className="relative aspect-[4/3] bg-[#141414]">
           {car.image_url ? <img src={thumb(car.image_url, 700)} alt={car.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
             : <div className="absolute inset-0 flex items-center justify-center"><Car size={60} className="text-white/10" /></div>}
-          <span className="absolute top-3 left-3 tag-category">{localizeValue(car.category, lang)}</span>
+          <span className="absolute top-3 start-3 tag-category">{localizeValue(car.category, lang)}</span>
         </div>
         <div className="p-5">
           <h3 className="font-body font-semibold tracking-tight text-white text-xl leading-tight line-clamp-1">{car.name}</h3>
           <p className="text-white/65 text-xs mt-1.5 line-clamp-1">{[localizeValue(car.fuel, lang), `${car.seats} ${t('b.places')}`, localizeValue(car.transmission, lang)].filter(Boolean).join(' · ')}</p>
           <div className="flex items-end justify-between mt-4">
-            <span className="font-display font-black text-gold-gradient text-3xl leading-none">{Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 text-xs font-body font-normal ml-1">{t('cc.perday')}</span></span>
+            <span className="font-display font-black text-gold-gradient text-3xl leading-none">{Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 text-xs font-body font-normal ms-1">{t('cc.perday')}</span></span>
             <span className="w-10 h-10 rounded-full bg-gold-500 text-noir-950 flex items-center justify-center"><ArrowRight size={16} /></span>
           </div>
         </div>
@@ -296,6 +296,7 @@ function CarMiniCard({ car }) {
 
 /* ── Generic showcase carousel (vente auto + immobilier) ── */
 function ShowcaseCarousel({ items, render }) {
+  const { lang } = useLang();
   const [idx, setIdx] = useState(0);
   const [dir, setDir] = useState(1);
   const total = items.length;
@@ -313,10 +314,10 @@ function ShowcaseCarousel({ items, render }) {
   return (
     <div className="relative h-[600px] md:h-[480px]">
       <div className="absolute inset-0 overflow-hidden rounded-2xl">
-        <AnimatePresence mode="wait" custom={dir}>
-          <motion.div key={idx} custom={dir} variants={variants} initial="enter" animate="center" exit="exit"
+        <AnimatePresence mode="wait" custom={lang === 'ar' ? -dir : dir}>
+          <motion.div key={idx} custom={lang === 'ar' ? -dir : dir} variants={variants} initial="enter" animate="center" exit="exit"
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }} className="absolute inset-0">
-            <Link href={c.href} className="absolute inset-x-0 top-0 h-1/2 md:h-full md:left-[38%] z-0 overflow-hidden">
+            <Link href={c.href} className="absolute inset-x-0 top-0 h-1/2 md:h-full md:start-[38%] z-0 overflow-hidden">
               {c.image ? (
                 <motion.img src={c.image} alt={c.title} className="w-full h-full object-cover"
                   initial={{ scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
@@ -326,7 +327,7 @@ function ShowcaseCarousel({ items, render }) {
                 </div>
               )}
             </Link>
-            <div className="absolute inset-x-0 bottom-0 h-1/2 md:h-full md:right-auto md:w-[38%] flex flex-col justify-center p-6 pb-10 md:p-10 bg-gradient-to-br from-[#171511] to-[#0c0c0c] md:border-r border-white/[0.06]">
+            <div className="absolute inset-x-0 bottom-0 h-1/2 md:h-full md:end-auto md:w-[38%] flex flex-col justify-center p-6 pb-10 md:p-10 bg-gradient-to-br from-[#171511] to-[#0c0c0c] md:border-e border-white/[0.06]">
               <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
                 <div className="flex items-center gap-3 mb-3 flex-wrap">
                   {c.badges}
@@ -340,7 +341,7 @@ function ShowcaseCarousel({ items, render }) {
                   <div>
                     {c.priceLabel && <span className="text-white/30 text-xs tracking-widest uppercase font-body block mb-1">{c.priceLabel}</span>}
                     <span className="font-display font-black text-gold-gradient leading-none whitespace-nowrap" style={{ fontSize: 'clamp(22px, 2.6vw, 36px)' }}>{c.price}</span>
-                    {c.priceSuffix && <span className="text-white/30 text-sm font-body ml-1">{c.priceSuffix}</span>}
+                    {c.priceSuffix && <span className="text-white/30 text-sm font-body ms-1">{c.priceSuffix}</span>}
                   </div>
                   <Link href={c.href} className="btn-gold px-6 py-3 text-sm md:text-base whitespace-nowrap">{c.ctaIcon}{c.cta}</Link>
                 </div>
@@ -349,8 +350,8 @@ function ShowcaseCarousel({ items, render }) {
           </motion.div>
         </AnimatePresence>
       </div>
-      <button onClick={prev} aria-label="Précédent" className="absolute left-3 top-1/4 md:left-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronLeft size={18} /></button>
-      <button onClick={next} aria-label="Suivant" className="absolute right-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronRight size={18} /></button>
+      <button onClick={prev} aria-label="Précédent" className="absolute start-3 top-1/4 md:start-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronLeft size={18} /></button>
+      <button onClick={next} aria-label="Suivant" className="absolute end-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronRight size={18} /></button>
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
         {items.map((_, i) => (
           <button key={i} onClick={() => goTo(i)} className={`rounded-full transition-all duration-300 ${i === idx ? 'w-6 h-1.5 bg-gold-500' : 'w-1.5 h-1.5 bg-white/30'}`} />
@@ -423,7 +424,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   const heroRating = `${ratingAvg}/5 · ${ratingCount} ${t('rv.word')}`;
   const heroChips = [
     { Icon: Star,   label: heroRating },
-    { Icon: Shield, label: L('Sans caution', 'No deposit', 'بدون ضمان') },
+    { Icon: Shield, label: L('Sans caution', 'No deposit', 'بدون كفالة') },
     { Icon: Plane,  label: L('Livraison aéroport', 'Airport delivery', 'توصيل للمطار') },
     { Icon: Gauge,  label: L('Kilométrage illimité', 'Unlimited mileage', 'كيلومترات غير محدودة') },
   ];
@@ -520,7 +521,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                     </span>
                   </span>
                   <span className="block overflow-hidden -mt-[0.1em]">
-                    <span className="block hero-css-line2 font-display font-black text-gold-gradient italic leading-[0.88] drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] drop-shadow-[0_3px_16px_rgba(0,0,0,0.7)] py-[0.1em] pr-[0.1em]"
+                    <span className="block hero-css-line2 font-display font-black text-gold-gradient italic leading-[0.88] drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] drop-shadow-[0_3px_16px_rgba(0,0,0,0.7)] py-[0.1em] pe-[0.1em]"
                       style={{ fontSize: 'clamp(46px, 8.4vw, 112px)', background: 'linear-gradient(135deg,#f0d35a 0%,#d9a916 45%,#b8860b 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', WebkitTextStroke: '0.6px #d9a916' }}>
                       {t('hero.line2')}
                     </span>
@@ -609,7 +610,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 </Link>
               </div>
               <Link href="/location-voiture-oran" className="inline-block mt-4 text-sm text-white/50 hover:text-gold-300 underline underline-offset-4">
-                {P(lang === 'ar' ? 'كراء السيارات في وهران بدون ضمان: الأسعار والشروط' : lang === 'en' ? 'Car rental in Oran with no deposit: prices & conditions' : es(lang, 'Location de voiture à Oran sans caution : prix et conditions'))}
+                {P(lang === 'ar' ? 'كراء السيارات في وهران بدون كفالة: الأسعار والشروط' : lang === 'en' ? 'Car rental in Oran with no deposit: prices & conditions' : es(lang, 'Location de voiture à Oran sans caution : prix et conditions'))}
               </Link>
             </motion.div>
 
@@ -725,8 +726,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
             {/* Téléphone : frise verticale ; tablette/PC : 3 colonnes reliées par une ligne or */}
             <div className="relative grid grid-cols-1 md:grid-cols-3 gap-0 md:gap-5 lg:gap-8">
-              <div className="md:hidden absolute left-[27px] top-6 bottom-6 w-px bg-gradient-to-b from-gold-500/60 via-gold-500/25 to-transparent" />
-              <div className="hidden md:block absolute top-[44px] left-[16%] right-[16%] h-px bg-gradient-to-r from-gold-500/10 via-gold-500/50 to-gold-500/10" />
+              <div className="md:hidden absolute start-[27px] top-6 bottom-6 w-px bg-gradient-to-b from-gold-500/60 via-gold-500/25 to-transparent" />
+              <div className="hidden md:block absolute top-[44px] start-[16%] end-[16%] h-px bg-gradient-to-r from-gold-500/10 via-gold-500/50 to-gold-500/10" />
               {[
                 { num: '01', tk: 'stp1t', dk: 'stp1d', icon: Car, link: '/cars', ck: 'stp1c' },
                 { num: '02', tk: 'stp2t', dk: 'stp2d', icon: CalendarCheck, link: '/reservation', ck: 'nav.book_now' },
@@ -902,7 +903,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         {/* ══ REVIEWS ══ */}
         {reviews?.length > 0 && (
           <section className="py-16 md:py-24 px-5 relative overflow-hidden bg-[#080808]">
-            <div className="absolute top-1/2 left-1/4 w-[400px] h-[400px] -translate-y-1/2 rounded-full pointer-events-none"
+            <div className="absolute top-1/2 start-1/4 w-[400px] h-[400px] -translate-y-1/2 rounded-full pointer-events-none"
                  style={{ background:'radial-gradient(circle,rgba(226,182,20,0.04) 0%,transparent 70%)' }} />
             <div className="relative z-10 max-w-7xl mx-auto">
               <motion.div className="text-center mb-14"
@@ -927,7 +928,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 {reviews.slice(0,6).map((review,i) => (
                   <div key={review.id} onMouseMove={glow}
                     className={`lux-card w-[85%] sm:w-[60%] md:w-auto p-6 md:p-7 ${i >= 4 ? 'md:hidden' : i === 3 ? 'lg:hidden' : ''}`}>
-                    <Quote size={34} className="absolute top-5 right-5 text-gold-500/15 fill-gold-500/10" />
+                    <Quote size={34} className="absolute top-5 end-5 text-gold-500/15 fill-gold-500/10" />
                     <div className="flex gap-0.5 mb-4">
                       {Array.from({length:5}).map((_,j)=>(
                         <Star key={j} size={12} className={j < review.rating ? 'text-gold-500 fill-gold-500':'text-white/10'} />

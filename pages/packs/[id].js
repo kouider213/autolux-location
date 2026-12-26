@@ -7,6 +7,7 @@ import { Package, Car, Building2, Home, Waves, UserCheck, ArrowLeft, MessageCirc
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import ShareButtons from '../../components/ShareButtons';
+import FavButton from '../../components/FavButton';
 import LeadCapture from '../../components/LeadCapture';
 import StartDossier from '../../components/StartDossier';
 import Lightbox from '../../components/Lightbox';
@@ -137,8 +138,8 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
                     ? <video src={src} controls playsInline className="w-full h-full object-cover bg-black" />
                     : <img src={thumb(src, 1200)} alt={pack.title} onClick={() => setLb(true)} className="w-full h-full object-cover cursor-zoom-in" loading="eager" />
                 ) : <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1a1a1a] to-[#0e0e0e]"><Package size={56} className="text-white/[0.07]" /></div>}
-                <span className={`absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-lg border ${tier.cls}`}>{tier[lang] || tier.label}</span>
-                {pack.featured && <span className="absolute top-4 right-4 text-xs font-bold px-3 py-1.5 rounded-lg bg-gold-500 text-noir-950">{lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : es(lang, 'Populaire')}</span>}
+                <span className={`absolute top-4 start-4 text-xs font-bold px-3 py-1.5 rounded-lg border ${tier.cls}`}>{tier[lang] || tier.label}</span>
+                {pack.featured && <span className="absolute top-4 end-4 text-xs font-bold px-3 py-1.5 rounded-lg bg-gold-500 text-noir-950">{lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : es(lang, 'Populaire')}</span>}
               </div>
               {allPhotos.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto pb-1">
@@ -159,7 +160,7 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
                 <p className="text-white/30 text-xs tracking-widest uppercase mb-2">{lang === 'ar' ? 'باقة إقامة' : lang === 'en' ? 'Stay pack' : es(lang, 'Pack séjour')} · Oran</p>
                 <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 leading-tight">{pack.title}</h1>
                 {pack.tagline && <p className="text-white/50 text-base mb-3 leading-relaxed">{pack.tagline}</p>}
-                <div className="mb-4"><ShareButtons title={pack.title} /></div>
+                <div className="mb-4 flex flex-wrap items-center gap-2"><FavButton id={pack.id} type="pack" /><ShareButtons title={pack.title} /></div>
                 <div className="flex items-baseline gap-2">
                   <span className="font-display font-black text-gold-gradient leading-none" style={{ fontSize: 'clamp(32px, 4vw, 48px)' }}>{priceLabel(pack, lang)}</span>
                 </div>

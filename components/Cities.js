@@ -23,7 +23,7 @@ export default function Cities({ className = '' }) {
                 <span className="block text-white/45 text-sm">{countryName(c, lang)}</span>
                 <span className="flex items-center gap-1.5 text-white/45 text-sm mt-1"><Plane size={13} className="text-gold-500/70 shrink-0" />{L('Aéroport :', 'Airport:', 'المطار:')} {air(c)}</span>
               </span>
-              <ArrowRight size={16} className="text-gold-400 shrink-0 rtl:rotate-180" />
+              <ArrowRight size={16} className="text-gold-400 shrink-0" />
             </Link>
           ))}
         </div>

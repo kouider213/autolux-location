@@ -52,7 +52,7 @@ const WHY_US = [
 // Le « + » de la police décorative est rogné (« 500| ») : on l'écrit dans la police du texte.
 function PlusFix({ value }) {
   const v = String(value ?? '');
-  return v.endsWith('+') ? <>{v.slice(0, -1)}<span className="font-body font-bold ml-0.5">+</span></> : v;
+  return v.endsWith('+') ? <bdi dir="ltr">{v.slice(0, -1)}<span className="font-body font-bold ms-0.5">+</span></bdi> : v;
 }
 
 const STATS = [
@@ -128,7 +128,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-display text-white font-bold text-xl mb-1">WhatsApp</h3>
-                  <p dir="ltr" className="text-[#25D366] font-semibold text-sm mb-2">{formatIntl(WHATSAPP)}</p>
+                  <p dir="ltr" className="rtl:text-right text-[#25D366] font-semibold text-sm mb-2">{formatIntl(WHATSAPP)}</p>
                   <p className="text-white/35 text-sm">{t('ct.wa_d')}</p>
                 </div>
                 <div className="flex items-center gap-1.5 text-[#25D366]/70 text-xs font-medium mt-auto">
@@ -144,7 +144,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h3 className="font-display text-white font-bold text-xl mb-1">{lang === 'ar' ? 'الهاتف في الجزائر' : lang === 'en' ? 'Phone in Algeria' : es(lang, 'Téléphone en Algérie')}</h3>
-                    <p dir="ltr" className="text-gold-400 font-semibold text-sm mb-2">{phoneInfo(settings).display}</p>
+                    <p dir="ltr" className="rtl:text-right text-gold-400 font-semibold text-sm mb-2">{phoneInfo(settings).display}</p>
                     <p className="text-white/35 text-sm">{lang === 'ar' ? 'اتصل بنا مباشرة من الجزائر.' : lang === 'en' ? 'Call us directly from Algeria.' : es(lang, 'Appelez-nous directement depuis l\'Algérie.')}</p>
                   </div>
                   <div className="flex items-center gap-1.5 text-gold-400/70 text-xs font-medium mt-auto">
@@ -163,7 +163,7 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-display text-white font-bold text-xl mb-1">Email</h3>
                     {siteEmails(settings).map(em => (
-                      <a key={em} href={`mailto:${em}`} dir="ltr" className="block text-gold-400 hover:text-gold-300 font-semibold text-sm mb-1 break-all">{em}</a>
+                      <a key={em} href={`mailto:${em}`} dir="ltr" className="rtl:text-right block text-gold-400 hover:text-gold-300 font-semibold text-sm mb-1 break-all">{em}</a>
                     ))}
                     <p className="text-white/35 text-sm mt-1">{t('ct.mail_d')}</p>
                   </div>
@@ -215,7 +215,7 @@ export default function ContactPage() {
               <div className="p-5 border-b border-white/[0.06] flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-white font-semibold">{t('ct.zone')}</h2>
-                  <p className="text-white/40 text-xs truncate">{settings.address}</p>
+                  <p className="text-white/40 text-xs truncate" dir="auto">{settings.address}</p>
                 </div>
                 <a href={settings.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(settings.address || 'Oran')}`} target="_blank" rel="noopener noreferrer"
                   className="btn-gold text-xs py-2 px-4 flex-shrink-0">
@@ -259,7 +259,7 @@ export default function ContactPage() {
             <div className="text-center mb-12">
               <span className="section-badge mb-4 inline-block">{t('ct.diff')}</span>
               <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4">
-                {t('ct.why1')} <span className="text-gold-gradient italic">{t('ct.why2')}</span> ?
+                {t('ct.why1')} <span className="text-gold-gradient italic">{t('ct.why2')}</span>{lang === 'ar' ? '؟' : <>&nbsp;?</>}
               </h2>
               <p className="text-white/35 max-w-xl mx-auto">
                 {t('ct.why_sub')}

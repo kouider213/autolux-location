@@ -47,7 +47,7 @@ export default function LeadCapture({ category, criteria, budget_max, currency =
       {open && (
         <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setOpen(false)} dir={ar ? 'rtl' : 'ltr'}>
           <div className="bg-[#151515] border border-white/[0.08] rounded-2xl p-6 max-w-sm w-full relative" onClick={e => e.stopPropagation()}>
-            <button onClick={() => setOpen(false)} aria-label={L('Fermer', 'إغلاق', 'Close')} className="absolute top-1 right-1 p-3.5 text-white/30 hover:text-white"><X size={18} /></button>
+            <button onClick={() => setOpen(false)} aria-label={L('Fermer', 'إغلاق', 'Close')} className="absolute top-1 end-1 p-3.5 text-white/30 hover:text-white"><X size={18} /></button>
 
             {done ? (
               <div className="text-center py-4">

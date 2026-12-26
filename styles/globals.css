@@ -473,3 +473,23 @@ html.ck .ck-banner { display: none; }
 
 /* Barre « Comparer » : au-dessus du bandeau cookies tant que le visiteur n'a pas choisi */
 html:not(.ck) .cmp-bar { bottom: 190px; }
+
+/* ── Arabe (26/12) : les réglages pensés pour l'alphabet latin abîmaient les mots ──
+   lettres coupées en haut et en bas, faux italique, lettres détachées, flèches à l'envers. */
+[dir="rtl"] * { letter-spacing: 0 !important; }
+[dir="rtl"] .italic, [dir="rtl"] em { font-style: normal; }
+/* Hauteur de ligne : les points et les queues des lettres dépassent d'une ligne « latine » */
+[dir="rtl"] :is(h1, h2, h3), [dir="rtl"] :is(h1, h2, h3) span, [dir="rtl"] p.font-display { line-height: 1.45; }
+[dir="rtl"] :is(.truncate, .line-clamp-1, .line-clamp-2, .line-clamp-3) { line-height: 1.65; }
+/* Texte en dégradé : la couleur s'arrête au bord de la boîte, donc on l'agrandit autour des lettres */
+[dir="rtl"] :is(h1, h2, h3) :is(.text-gold-gradient, .bg-clip-text) {
+  padding: .35em .12em; margin-inline: -.12em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+/* Le contour du texte faisait ressortir les jointures entre les lettres */
+[dir="rtl"] .hero-css-line2 { -webkit-text-stroke: 0 !important; margin-top: 0; }
+/* Flèches « suite » et « retour » dans le sens de lecture (photos plein écran : inchangé) */
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left) { scale: -1 1; }
+/* Téléphone, e-mail et lien s'écrivent de gauche à droite, mais restent calés à droite */
+[dir="rtl"] input:is([type="tel"], [type="email"], [type="url"]):not(:placeholder-shown) { direction: ltr; text-align: right; }
+[dir="rtl"] input[type="tel"]::placeholder, [dir="rtl"] input[type="url"]::placeholder { direction: ltr; text-align: right; }

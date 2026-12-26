@@ -33,10 +33,10 @@ export default function AProposPage() {
   const address = s.address || DEFAULT_SETTINGS.address;
 
   const PROOFS = [
-    { icon: ShieldCheck, h: L('Sans caution', 'بدون ضمان', 'No deposit'), p: L('Aucune somme bloquée', 'لا مبلغ محجوز', 'Nothing held on your card') },
+    { icon: ShieldCheck, h: L('Sans caution', 'بدون كفالة', 'No deposit'), p: L('Aucune somme bloquée', 'لا مبلغ محجوز', 'Nothing held on your card') },
     { icon: BadgeCheck, h: L('Tous risques', 'تأمين شامل', 'Fully insured'), p: L('Assurance incluse', 'التأمين مشمول', 'Insurance included') },
     { icon: Gauge, h: L('Km illimité', 'كيلومترات غير محدودة', 'Unlimited km'), p: L('Partout en Algérie', 'في كل الجزائر', 'All over Algeria') },
-    { icon: Clock, h: '7j/7', p: L('Une équipe qui répond', 'فريق يردّ عليك', 'A team that answers') },
+    { icon: Clock, h: L('7j/7', '7/7', '7/7'), p: L('Une équipe qui répond', 'فريق يردّ عليك', 'A team that answers') },
   ];
   const SERVICES = [
     { icon: Car, href: '/cars', h: L('Location de voiture', 'كراء السيارات', 'Car rental'), p: L('Assurance tous risques, kilométrage illimité, remise à l\'aéroport d\'Oran ou à l\'agence.', 'تأمين شامل، كيلومترات غير محدودة، التسليم في مطار وهران أو في الوكالة.', 'Fully insured, unlimited mileage, handover at Oran airport or our agency.'), big: true },
@@ -48,7 +48,7 @@ export default function AProposPage() {
   ];
   const VALUES = [
     { h: L('Transparence', 'الشفافية', 'Transparency'), p: L('Prix clairs, conditions écrites, état des lieux photographié avant et après chaque location.', 'أسعار واضحة، شروط مكتوبة، معاينة مصوّرة قبل وبعد كل كراء.', 'Clear prices, written terms, photographed check-in and check-out.') },
-    { h: L('Confiance', 'الثقة', 'Trust'), p: L('Assurance tous risques sur nos véhicules de location, aucune caution exigée.', 'تأمين شامل على سياراتنا، بدون ضمان.', 'Comprehensive insurance on our rentals, no deposit required.') },
+    { h: L('Confiance', 'الثقة', 'Trust'), p: L('Assurance tous risques sur nos véhicules de location, aucune caution exigée.', 'تأمين شامل على سياراتنا، بدون كفالة.', 'Comprehensive insurance on our rentals, no deposit required.') },
     { h: L('Proximité', 'القرب', 'Proximity'), p: L('Une équipe joignable, qui répond, et qui connaît le terrain à Oran.', 'فريق متاح، يردّ ويعرف وهران جيداً.', 'A reachable team that answers and knows Oran inside out.') },
     { h: L('Suivi', 'المتابعة', 'Follow-up'), p: L('Chaque réservation a sa page de suivi en temps réel : paiement, contrat, état des lieux.', 'لكل حجز صفحة متابعة مباشرة: الدفع، العقد، المعاينة.', 'Every booking has a live tracking page: payment, contract, inspection.') },
   ];
@@ -57,7 +57,7 @@ export default function AProposPage() {
     <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen bg-[#080808] text-white">
       <Head>
         <title>{L('Qui sommes-nous — Fik Conciergerie Oran', 'من نحن — فيك كونسيرجري وهران', 'About us — Fik Conciergerie Oran')}</title>
-        <meta name="description" content={L("Fik Conciergerie, conciergerie à Oran : location de voiture sans caution, vente de véhicules, immobilier, importation et packs séjour. Une équipe joignable 7j/7.", 'فيك كونسيرجري في وهران: كراء سيارات بدون ضمان، بيع سيارات، عقار، استيراد وباقات إقامة.', 'Fik Conciergerie in Oran: no-deposit car rental, car sales, real estate, import and stay packs. A team available 7/7.')} />
+        <meta name="description" content={L("Fik Conciergerie, conciergerie à Oran : location de voiture sans caution, vente de véhicules, immobilier, importation et packs séjour. Une équipe joignable 7j/7.", 'فيك كونسيرجري في وهران: كراء سيارات بدون كفالة، بيع سيارات، عقار، استيراد وباقات إقامة.', 'Fik Conciergerie in Oran: no-deposit car rental, car sales, real estate, import and stay packs. A team available 7/7.')} />
       </Head>
       <Navbar />
       <div className="overflow-x-clip">
@@ -107,7 +107,7 @@ export default function AProposPage() {
                   <span className={`rounded-2xl bg-gold-500/10 border border-gold-500/25 flex items-center justify-center text-gold-400 mb-5 ${x.big ? 'w-16 h-16' : 'w-12 h-12'}`}><Icon size={x.big ? 28 : 20} /></span>
                   <span className={`font-display font-bold mb-2 ${x.big ? 'text-2xl lg:text-4xl' : 'text-lg lg:text-xl'}`}>{x.h}</span>
                   <span className={`text-white/50 leading-relaxed ${x.big ? 'text-sm lg:text-base max-w-md' : 'text-sm'}`}>{x.p}</span>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-gold-400 text-sm font-semibold">{L('Découvrir', 'اكتشف', 'Discover')} <ArrowRight size={14} className={`transition-transform ${rtl ? 'rotate-180' : 'group-hover:translate-x-1'}`} /></span>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-gold-400 text-sm font-semibold">{L('Découvrir', 'اكتشف', 'Discover')} <ArrowRight size={14} className={`transition-transform group-hover:translate-x-1`} /></span>
                 </Link>
               ); })}
             </div>
@@ -142,7 +142,7 @@ export default function AProposPage() {
             </div>
             <div className="lg:col-span-7 grid sm:grid-cols-2 gap-3">
               <a href={`https://maps.google.com/?q=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer" className="glass rounded-2xl p-4 flex items-start gap-3 sm:col-span-2 hover:border-gold-500/40 transition-colors">
-                <MapPin size={18} className="text-gold-400 mt-0.5 flex-shrink-0" /><span className="text-sm text-white/80">{address}</span>
+                <MapPin size={18} className="text-gold-400 mt-0.5 flex-shrink-0" /><span className="text-sm text-white/80"><bdi>{address}</bdi></span>
               </a>
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="glass rounded-2xl p-4 flex items-center gap-3 hover:border-gold-500/40 transition-colors">
                 <MessageCircle size={18} className="text-gold-400 flex-shrink-0" /><span className="text-sm text-white/80" dir="ltr">{formatIntl(wa)}</span>

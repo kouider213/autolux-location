@@ -7,6 +7,7 @@ import { Tag, Fuel, Gauge, Calendar, Settings, MapPin, ArrowLeft, MessageCircle,
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import ShareButtons from '../../components/ShareButtons';
+import FavButton from '../../components/FavButton';
 import LeadCapture from '../../components/LeadCapture';
 import StartDossier from '../../components/StartDossier';
 import Lightbox from '../../components/Lightbox';
@@ -144,8 +145,8 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
                     ? <video src={src} controls playsInline className="w-full h-full object-cover bg-black" />
                     : <img src={thumb(src, 1200)} alt={vehicle.model} onClick={() => setLb(true)} className="w-full h-full object-cover cursor-zoom-in" loading="eager" />
                 ) : <div className="w-full h-full flex items-center justify-center"><Tag size={56} className="text-white/[0.07]" /></div>}
-                <span className={`absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-lg border ${st.cls}`}>{stLabel}</span>
-                {vehicle.featured && <span className="absolute top-4 right-4 text-xs font-bold px-3 py-1.5 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
+                <span className={`absolute top-4 start-4 text-xs font-bold px-3 py-1.5 rounded-lg border ${st.cls}`}>{stLabel}</span>
+                {vehicle.featured && <span className="absolute top-4 end-4 text-xs font-bold px-3 py-1.5 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
               </div>
               {allPhotos.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto pb-1">
@@ -165,7 +166,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
               <div>
                 <p className="text-white/30 text-xs tracking-widest uppercase mb-2">{t('sale.badge')} · {vehicle.city || 'Oran'}</p>
                 <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 leading-tight">{vehicle.brand} {vehicle.model}</h1>
-                <div className="mb-4"><ShareButtons title={`${vehicle.brand} ${vehicle.model}`} /></div>
+                <div className="mb-4 flex flex-wrap items-center gap-2"><FavButton id={vehicle.id} type="vente" /><ShareButtons title={`${vehicle.brand} ${vehicle.model}`} /></div>
                 <div className="flex items-baseline gap-2">
                   {vehicle.price ? (
                     <><span className="font-display font-black text-gold-gradient leading-none" style={{ fontSize: 'clamp(36px, 4vw, 52px)' }}>{Number(vehicle.price).toLocaleString('fr-FR')} {cur(vehicle.currency)}</span></>

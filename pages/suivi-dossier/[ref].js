@@ -105,7 +105,7 @@ export default function SuiviDossierPage() {
                   const done = i < curIdx, current = i === curIdx, reached = i <= curIdx;
                   return (
                     <div key={s.key} className="flex gap-3 relative pb-5 last:pb-0">
-                      {i < flow.length - 1 && <span className={`absolute top-8 w-px h-[calc(100%-1rem)] ${ar ? 'right-[15px]' : 'left-[15px]'} ${done ? 'bg-gold-500/50' : 'bg-white/10'}`} />}
+                      {i < flow.length - 1 && <span className={`absolute top-8 w-px h-[calc(100%-1rem)] start-[15px] ${done ? 'bg-gold-500/50' : 'bg-white/10'}`} />}
                       <div className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${reached ? 'bg-gold-500 border-gold-500' : 'bg-transparent border-white/15'} ${current ? 'ring-2 ring-gold-500/30 ring-offset-2 ring-offset-[#141414]' : ''}`}>
                         {done ? <Check size={14} className="text-noir-950" /> : <Icon size={14} className={reached ? 'text-noir-950' : 'text-white/25'} />}
                       </div>
@@ -156,7 +156,7 @@ export default function SuiviDossierPage() {
           {lightbox && (
             <div onClick={() => setLightbox(null)} className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" role="dialog">
               <img src={lightbox} alt="" className="max-h-[85vh] max-w-full rounded-xl" />
-              <button className="absolute top-5 right-5 text-white/70 p-2"><X size={24} /></button>
+              <button className="absolute top-5 end-5 text-white/70 p-2"><X size={24} /></button>
             </div>
           )}
 

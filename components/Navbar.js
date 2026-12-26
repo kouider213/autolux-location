@@ -163,7 +163,7 @@ export default function Navbar({ scrollContainerRef }) {
             className="relative w-10 h-10 flex items-center justify-center rounded-xl text-white/55 hover:text-red-400 hover:bg-white/[0.04] transition-all">
             <Heart size={18} className={favCount > 0 ? 'fill-red-500 text-red-500' : ''} />
             {favCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[11px] font-bold">{favCount}</span>
+              <span className="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[11px] font-bold">{favCount}</span>
             )}
           </Link>
           <LangToggle />
@@ -205,7 +205,7 @@ export default function Navbar({ scrollContainerRef }) {
           <div className="pt-3 border-t border-white/[0.05] space-y-2">
             <Link href="/favoris" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/55 hover:text-red-400 hover:bg-white/[0.04] font-body transition-all">
               <Heart size={15} className={favCount > 0 ? 'fill-red-500 text-red-500' : ''} />{favLabel}
-              {favCount > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[11px] font-bold">{favCount}</span>}
+              {favCount > 0 && <span className="ms-auto min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[11px] font-bold">{favCount}</span>}
             </Link>
             {user ? (
               <>

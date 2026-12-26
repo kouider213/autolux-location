@@ -128,7 +128,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                 {reviews.slice(0, shown).map(review => (
                   <div key={review.id} className="lux-card p-6 mb-4 md:mb-5 break-inside-avoid">
                     {/* Big quote */}
-                    <span className="absolute top-3 right-4 font-display text-8xl text-gold-500/[0.06] leading-none select-none pointer-events-none">"</span>
+                    <span className="absolute top-3 end-4 font-display text-8xl text-gold-500/[0.06] leading-none select-none pointer-events-none">"</span>
 
                     <div className="flex gap-0.5 mb-4">
                       {Array.from({ length: 5 }).map((_, i) => (
@@ -232,7 +232,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                               />
                             </button>
                           ))}
-                          <span className="text-white/40 text-sm ml-2">
+                          <span className="text-white/40 text-sm ms-2">
                             {(hovered || form.rating)} / 5
                           </span>
                         </div>

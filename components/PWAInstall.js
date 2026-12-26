@@ -52,7 +52,7 @@ export default function PWAInstall() {
   };
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-[60]">
+    <div className="fixed bottom-20 start-4 end-4 sm:start-auto sm:end-6 sm:w-80 z-[60]">
       <div className="bg-[#161616] border border-white/10 rounded-2xl shadow-2xl p-4 flex items-start gap-3">
         <img src="/icons/icon-192.png" alt="Fik" className="w-11 h-11 rounded-xl flex-shrink-0" />
         <div className="flex-1 min-w-0">

@@ -60,11 +60,11 @@ export default function LoginPage() {
         <title>Connexion — Fik Conciergerie</title>
       </Head>
 
-      <div className="grain min-h-screen bg-[#0e0e0e] flex items-center justify-center px-5">
+      <div className="grain relative overflow-hidden min-h-screen bg-[#0e0e0e] flex items-center justify-center px-5">
         {/* Background elements */}
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/20 to-transparent" />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-gold-600/[0.04] rounded-full blur-[80px] pointer-events-none" />
+        <div className="absolute bottom-1/4 end-1/4 w-64 h-64 bg-gold-600/[0.04] rounded-full blur-[80px] pointer-events-none" />
 
         <div className="relative w-full max-w-sm z-10">
           {/* Logo */}
@@ -100,7 +100,7 @@ export default function LoginPage() {
               <div>
                 <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Email ou nom d'utilisateur</label>
                 <div className="relative">
-                  <User size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+                  <User size={15} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
                   <input aria-label="kouider ou email@..."
                     type="text"
                     value={identifier}
@@ -108,7 +108,7 @@ export default function LoginPage() {
                     placeholder="kouider ou email@..."
                     required
                     autoCapitalize="none"
-                    className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl pl-10 pr-4 py-3.5 text-white text-sm placeholder:text-white/20 outline-none transition-colors"
+                    className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl ps-10 pe-4 py-3.5 text-white text-sm placeholder:text-white/20 outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -118,19 +118,19 @@ export default function LoginPage() {
               <div>
                 <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Mot de passe</label>
                 <div className="relative">
-                  <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+                  <Lock size={15} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
                   <input aria-label="••••••••"
                     type={showPwd ? 'text' : 'password'}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl pl-10 pr-11 py-3.5 text-white text-sm placeholder:text-white/20 outline-none transition-colors"
+                    className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl ps-10 pe-11 py-3.5 text-white text-sm placeholder:text-white/20 outline-none transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPwd(v => !v)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors"
+                    className="absolute end-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors"
                     tabIndex={-1}
                   >
                     {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}

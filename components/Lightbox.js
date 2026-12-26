@@ -42,7 +42,7 @@ export default function Lightbox({ photos = [], startIndex = 0, onClose }) {
     >
       {/* Close */}
       <button onClick={(e) => { e.stopPropagation(); onClose?.(); }}
-        className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center z-10">
+        className="absolute top-5 end-5 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center z-10">
         <X size={22} />
       </button>
 
@@ -65,11 +65,11 @@ export default function Lightbox({ photos = [], startIndex = 0, onClose }) {
       {photos.length > 1 && (
         <>
           <button onClick={prev}
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+            className="absolute start-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
             <ChevronLeft size={26} />
           </button>
           <button onClick={next}
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+            className="absolute end-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
             <ChevronRight size={26} />
           </button>
         </>

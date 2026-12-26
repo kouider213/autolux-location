@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
-import { Car, User, Check, MessageCircle, ChevronLeft, ChevronRight, AlertCircle, Phone, FileText, Loader2, Home, CalendarDays, Info, Search, RefreshCw } from 'lucide-react';
+import { Car, User, Check, MessageCircle, ChevronLeft, ChevronRight, AlertCircle, Phone, FileText, Loader2, Home, CalendarDays, Info, Search, RefreshCw, MapPin } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { carsForAge, condFor, condIsOrigin, condLines, condOf, getRules, minAgeFor, passportFor, ruleText } from '../lib/rules';
@@ -162,7 +162,7 @@ export default function ReservationPage({ cars: initialCars }) {
     if (!kept.current) return;
     try {
       if (done) { sessionStorage.removeItem('fik:resa'); return; }
-      const { birth, age, passport, agency: _a, airportFee: _f, ...safe } = form;
+      const { birth, age, passport, agency: _a, home: _h, airportFee: _f, ...safe } = form;
       if (safe.carId || safe.name || safe.phone) sessionStorage.setItem('fik:resa', JSON.stringify(safe));
     } catch { /* navigation privée */ }
   }, [form, done]);
@@ -215,6 +215,7 @@ export default function ReservationPage({ cars: initialCars }) {
   // La page suit la ville de la voiture choisie : adresse, aéroport, WhatsApp, conditions
   const agencyId = selectedCar ? cityIdOf(rules, selectedCar.id) : city;
   useEffect(() => { setAgency(agencyId && agencyId !== 'oran' ? agencyId : null); return () => setAgency(null); }, [agencyId]);
+  form.home = rules?.home;   // adresse de l'agence changée → même nom partout (choix, e-mail, WhatsApp)
   form.agency = agency;   // lu par lib/extras (nom du lieu de remise)
   const days = (() => {
     if (!form.startDate || !form.endDate) return 0;
@@ -461,7 +462,7 @@ export default function ReservationPage({ cars: initialCars }) {
             <h1 className="font-display text-3xl font-bold text-white mb-3">{t('res.sent')}</h1>
             <p className="text-white/70 mb-1 max-w-sm">{t('res.wa_open')}</p>
             <p className="text-white/55 text-sm mb-8 max-w-sm">{t('res.wa_not')}</p>
-            <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-5 max-w-sm w-full mb-8 text-left space-y-2">
+            <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-5 max-w-sm w-full mb-8 text-start space-y-2">
               <p className="text-white/55 text-xs uppercase tracking-widest font-medium mb-3">{t('res.summary')}</p>
               {[
                 [t('res.vehicle').replace(' *',''), selectedCar.name],
@@ -495,7 +496,7 @@ export default function ReservationPage({ cars: initialCars }) {
                 </Link>
               </div>
             </div>
-            <ol className="mt-8 w-full max-w-sm space-y-4 text-left">
+            <ol className="mt-8 w-full max-w-sm space-y-4 text-start">
               {[
                 L3(lang, 'Nous vérifions la voiture et vos dates.', 'We check the car and your dates.', 'نتحقق من السيارة ومن التواريخ.', 'Comprobamos el coche y sus fechas.'),
                 t('res.team'),
@@ -600,7 +601,7 @@ export default function ReservationPage({ cars: initialCars }) {
                   </div>
                   {i === 0 && (
                     <div className="w-10 sm:w-24 h-px bg-white/10 relative overflow-hidden">
-                      <div className={`absolute inset-y-0 left-0 bg-gold-500 transition-all duration-700 ${step > 1 ? 'w-full' : 'w-0'}`} />
+                      <div className={`absolute inset-y-0 start-0 bg-gold-500 transition-all duration-700 ${step > 1 ? 'w-full' : 'w-0'}`} />
                     </div>
                   )}
                 </Fragment>
@@ -630,15 +631,15 @@ export default function ReservationPage({ cars: initialCars }) {
                               const on = car.id === form.carId;
                               return (
                                 <button key={car.id} type="button" onClick={() => selectCar(car.id)}
-                                  className={`group relative text-left rounded-2xl overflow-hidden border bg-[#111] transition-all duration-300 w-[74%] sm:w-[45%] md:w-auto ${
+                                  className={`group relative text-start rounded-2xl overflow-hidden border bg-[#111] transition-all duration-300 w-[74%] sm:w-[45%] md:w-auto ${
                                     on ? 'border-gold-500/70 shadow-[0_0_0_1px_rgba(226,182,20,0.45),0_24px_48px_-24px_rgba(226,182,20,0.45)]' : 'border-white/[0.07] hover:border-gold-500/40 hover:-translate-y-1'}`}>
                                   <div className="relative aspect-[16/10] bg-[#1a1a1a] overflow-hidden">
                                     {car.image_url
                                       ? <img src={thumb(car.image_url, 500)} alt={car.name} loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                       : <div className="w-full h-full grid place-items-center"><Car size={28} className="text-gold-500/30" /></div>}
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-                                    {car.category && <span className="absolute bottom-2.5 left-3 text-[11px] uppercase tracking-[0.2em] text-gold-300/90">{localizeValue(car.category, lang)}</span>}
-                                    {on && <span className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-gold-500 text-noir-950 grid place-items-center"><Check size={15} /></span>}
+                                    {car.category && <span className="absolute bottom-2.5 start-3 text-[11px] uppercase tracking-[0.2em] text-gold-300/90">{localizeValue(car.category, lang)}</span>}
+                                    {on && <span className="absolute top-2.5 end-2.5 w-7 h-7 rounded-full bg-gold-500 text-noir-950 grid place-items-center"><Check size={15} /></span>}
                                   </div>
                                   <div className="p-3.5">
                                     <p className="text-white font-semibold text-sm truncate">{car.name}</p>
@@ -789,18 +790,18 @@ export default function ReservationPage({ cars: initialCars }) {
                       <div>
                         <label className="label-dark">{t('res.fullname')}</label>
                         <div className="relative">
-                          <User size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+                          <User size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
                           <input aria-label={t('res.ph_name')} type="text" value={form.name} onChange={set('name')}
-                            placeholder={t('res.ph_name')} className="input-dark" style={{ paddingLeft: '2.75rem' }} autoComplete="name" />
+                            placeholder={t('res.ph_name')} className="input-dark" style={lang === 'ar' ? { paddingRight: '2.75rem' } : { paddingLeft: '2.75rem' }} autoComplete="name" />
                         </div>
                       </div>
                       <div className="grid md:grid-cols-2 gap-3">
                         <div>
                           <label className="label-dark">{t('res.phone')}</label>
                           <div className="relative">
-                            <Phone size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+                            <Phone size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
                             <input aria-label={t('res.ph_phone')} type="tel" value={form.phone} onChange={set('phone')}
-                              placeholder={t('res.ph_phone')} className="input-dark" style={{ paddingLeft: '2.75rem' }} autoComplete="tel" />
+                              placeholder={t('res.ph_phone')} className="input-dark" style={lang === 'ar' ? { paddingRight: '2.75rem' } : { paddingLeft: '2.75rem' }} autoComplete="tel" />
                           </div>
                           {/* 24/11 : un client a cru qu'il fallait un numéro algérien (exemple « +213 6XX ») → tous pays acceptés */}
                           <p className="text-white/40 text-xs mt-1.5">
@@ -843,9 +844,9 @@ export default function ReservationPage({ cars: initialCars }) {
                       <div>
                         <label className="label-dark">{t('res.passport')}</label>
                         <div className="relative">
-                          <FileText size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+                          <FileText size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
                           <input aria-label={t('res.ph_passport')} type="text" value={form.passport} onChange={set('passport')}
-                            placeholder={t('res.ph_passport')} className="input-dark" style={{ paddingLeft: '2.75rem' }} />
+                            placeholder={t('res.ph_passport')} className="input-dark" style={lang === 'ar' ? { paddingRight: '2.75rem' } : { paddingLeft: '2.75rem' }} />
                         </div>
                       </div>
                     </div>
@@ -886,8 +887,14 @@ export default function ReservationPage({ cars: initialCars }) {
                           <div key={k}>
                             <label className="label-dark">{lbl}</label>
                             <select value={form[k]} onChange={set(k)} className="input-dark">
-                              {PLACES.map(p => <option key={p} value={p}>{placeLabel(p, lang, agency)}</option>)}
+                              {PLACES.map(p => <option key={p} value={p}>{placeLabel(p, lang, agency, rules?.home)}</option>)}
                             </select>
+                            {form[k] === 'agence' && settings.address && (
+                              <a href={settings.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer"
+                                className="mt-1.5 inline-flex items-start gap-1 text-white/55 hover:text-gold-400 text-[11px] leading-snug underline-offset-2 hover:underline">
+                                <MapPin size={12} className="mt-px flex-shrink-0 text-gold-400/80" /><span dir="auto">{settings.address}</span>
+                              </a>
+                            )}
                             {form[k] === 'aeroport' && <p className="text-gold-400/70 text-[11px] mt-1.5">{priceTag(cond.airport_fee > 0 ? cond.airport_fee : extras.delivery_airport, L(' / trajet', ' / trip', ' / رحلة'))}</p>}
                           </div>
                         ))}
@@ -952,8 +959,8 @@ export default function ReservationPage({ cars: initialCars }) {
                       </div>
                       <div>
                         <label className="label-dark">{L('Recommandé par (optionnel)', 'Referred by (optional)', 'من طرف من؟ (اختياري)')}</label>
-                        <input aria-label={L('Nom de la personne qui vous a conseillé (ou son code)', 'Name of the person who referred you (or their code)', 'اسم الشخص اللي نصحك بينا (ولا الرمز تاعو)')} value={form.referral} onChange={set('referral')}
-                          placeholder={L('Nom de la personne qui vous a conseillé (ou son code)', 'Name of the person who referred you (or their code)', 'اسم الشخص اللي نصحك بينا (ولا الرمز تاعو)')} className="input-dark" />
+                        <input aria-label={L('Nom de la personne qui vous a conseillé (ou son code)', 'Name of the person who referred you (or their code)', 'الاسم أو الرمز')} value={form.referral} onChange={set('referral')}
+                          placeholder={L('Nom de la personne qui vous a conseillé (ou son code)', 'Name of the person who referred you (or their code)', 'الاسم أو الرمز')} className="input-dark" />
                       </div>
                     </div>
 
@@ -991,7 +998,7 @@ export default function ReservationPage({ cars: initialCars }) {
                       ? <img src={thumb(selectedCar.image_url, 700)} alt={selectedCar.name} className="absolute inset-0 w-full h-full object-cover" />
                       : <div className="absolute inset-0 grid place-items-center"><Car size={40} className="text-gold-500/20" /></div>}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-black/30 to-transparent" />
-                    <div className="absolute bottom-4 left-5 right-5">
+                    <div className="absolute bottom-4 start-5 end-5">
                       <p className="text-gold-400/80 text-[11px] uppercase tracking-[0.25em]">{t('res.recap')}</p>
                       <p className="font-display text-2xl text-white font-bold truncate">{selectedCar ? selectedCar.name : L('Choisissez un véhicule', 'Choose a vehicle', 'اختر سيارة')}</p>
                     </div>
@@ -1013,10 +1020,10 @@ export default function ReservationPage({ cars: initialCars }) {
                     <div className="flex items-end justify-between">
                       <span className="text-white/50 text-sm">{t('res.total')}</span>
                       {total > 0
-                        ? <span className="font-display text-4xl font-bold text-gold-gradient leading-none">{fmt(total)}<span className="text-lg ml-1">{sym(selectedCar?.currency)}</span></span>
+                        ? <span className="font-display text-4xl font-bold text-gold-gradient leading-none">{fmt(total)}<span className="text-lg ms-1">{sym(selectedCar?.currency)}</span></span>
                         : <span className="text-white/30 text-sm">{L('Choisissez vos dates', 'Pick your dates', 'اختر تواريخك')}</span>}
                     </div>
-                    {total > 0 && cost.pending && <p className="text-right text-white/35 text-[11px] -mt-1">{L('+ options sur demande', '+ options on request', '+ خيارات حسب الطلب')}</p>}
+                    {total > 0 && cost.pending && <p className="text-end text-white/35 text-[11px] -mt-1">{L('+ options sur demande', '+ options on request', '+ خيارات حسب الطلب')}</p>}
                     <ul className="pt-3 space-y-2">
                       {[L('Sans caution', 'No deposit', 'بدون كفالة'), L('Kilométrage illimité', 'Unlimited mileage', 'كيلومترات غير محدودة'), L('Assurance incluse', 'Insurance included', 'التأمين مشمول'), L('Livraison possible à l\'aéroport', 'Airport delivery available', 'توصيل ممكن إلى المطار')].map(x => (
                         <li key={x} className="flex items-center gap-2 text-white/55 text-xs"><Check size={13} className="text-gold-400" />{x}</li>

@@ -68,7 +68,7 @@ function SaleEmpty({ lang, whatsapp, proposeMsg }) {
           {STEPS.map((st, i) => { const Icon = st.icon; return (
             <li key={i} className="flex items-start gap-4">
               <span className="relative w-11 h-11 rounded-2xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-gold-400 flex-shrink-0"><Icon size={18} />
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gold-500 text-black text-[11px] font-bold flex items-center justify-center">{i + 1}</span></span>
+                <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-gold-500 text-black text-[11px] font-bold flex items-center justify-center">{i + 1}</span></span>
               <span><span className="block text-white font-semibold">{st.h}</span><span className="block text-white/50 text-sm leading-relaxed">{st.p}</span></span>
             </li>
           ); })}
@@ -99,14 +99,14 @@ function VehicleCard({ v }) {
         ) : (
           <div className="w-full h-full bg-[#111] flex items-center justify-center"><Tag size={36} className="text-white/[0.06]" /></div>
         )}
-        <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
+        <div className="absolute top-3 start-3 end-3 flex items-start justify-between">
           {v.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {t('b.featured')}</span>}
-          <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ml-auto ${st.cls} !bg-black/70`}>{stLabel}</span>
+          <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ms-auto ${st.cls} !bg-black/70`}>{stLabel}</span>
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(v.id, 'vente'); }}
           aria-label="Favori"
-          className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border transition-all ${isFav(v.id, 'vente') ? 'bg-red-500/90 border-red-400 text-white' : 'bg-black/40 border-white/20 text-white/70 hover:text-white backdrop-blur-md'}`}>
+          className={`absolute bottom-3 end-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border transition-all ${isFav(v.id, 'vente') ? 'bg-red-500/90 border-red-400 text-white' : 'bg-black/40 border-white/20 text-white/70 hover:text-white backdrop-blur-md'}`}>
           <Heart size={15} className={isFav(v.id, 'vente') ? 'fill-current' : ''} />
         </button>
       </Link>
@@ -175,7 +175,7 @@ export default function VenteVoituresPage({ vehicles }) {
         <div className="relative pt-32 pb-16 px-5 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-[#0f0f0f] to-[#0a0a0a]" />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/25 to-transparent" />
-          <div className="absolute top-20 left-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute top-20 start-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-7xl mx-auto text-center">
             <div className="section-badge mb-6">
               <Tag size={11} /> {t('sale.badge')}
@@ -209,20 +209,20 @@ export default function VenteVoituresPage({ vehicles }) {
                 {/* Filters */}
                 <div className="bg-[#111]/80 backdrop-blur-xl border border-white/[0.07] rounded-2xl p-5 mb-8 space-y-4">
                   <div className="relative">
-                    <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25" />
-                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
-                    {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
+                    <Search size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25" />
+                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl ps-10 pe-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
+                    {search && <button onClick={() => setSearch('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {['Tous', 'essence', 'diesel', 'hybride', 'électrique'].map(f => (
-                      <button key={f} onClick={() => setFuel(f)} className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${fuel === f ? 'bg-gold-500 text-noir-950' : 'bg-white/[0.04] border border-white/[0.07] text-white/40 hover:text-white/70'}`}>{f === 'Tous' ? t('common.all') : f}</button>
+                      <button key={f} onClick={() => setFuel(f)} className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${fuel === f ? 'bg-gold-500 text-noir-950' : 'bg-white/[0.04] border border-white/[0.07] text-white/40 hover:text-white/70'}`}>{f === 'Tous' ? t('common.all') : localizeValue(f, lang)}</button>
                     ))}
                   </div>
                   {/* Prix + tri */}
                   <div className="flex flex-wrap gap-2 items-center">
                     <input aria-label={t('common.price_min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
                     <input aria-label={t('common.price_max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
-                    <select value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none ml-auto">
+                    <select value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none ms-auto">
                       <option value="recent" className="bg-[#111]">{t('common.sort_recent')}</option>
                       <option value="price_asc" className="bg-[#111]">{t('common.sort_price_asc')}</option>
                       <option value="price_desc" className="bg-[#111]">{t('common.sort_price_desc')}</option>

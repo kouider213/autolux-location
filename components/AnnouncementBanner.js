@@ -43,7 +43,7 @@ export default function AnnouncementBanner() {
         <Megaphone size={15} className="flex-shrink-0" />
         <p className="text-sm font-semibold leading-tight">{msg}</p>
         <button onClick={close} aria-label="Fermer"
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full hover:bg-noir-950/15 transition-colors">
+          className="absolute end-3 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full hover:bg-noir-950/15 transition-colors">
           <X size={14} />
         </button>
       </div>

@@ -157,9 +157,9 @@ export default function Entreprises() {
         {/* Hero — téléphone/tablette : texte puis photo ; PC : texte à gauche, photo COMPLÈTE (jamais recadrée) à droite */}
         <section className="relative">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-500/60 to-transparent" />
-          <div className="orb w-[520px] h-[520px] bg-gold-500/[0.07] -top-40 -right-40 hidden lg:block" />
+          <div className="orb w-[520px] h-[520px] bg-gold-500/[0.07] -top-40 -end-40 hidden lg:block" />
           <div className="relative max-w-7xl mx-auto px-5 md:px-10 pt-28 lg:pt-36 pb-10 lg:pb-20 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className={`lg:col-span-6 ${rtl ? 'text-right' : 'text-left'}`}>
+            <div className={`lg:col-span-6 text-start`}>
               <div className="section-badge mb-6"><Building2 size={13} />{L('Service dédié aux entreprises', 'خدمة مخصّصة للشركات', 'Dedicated corporate service')}</div>
               <h1 className="font-display text-[2.4rem] leading-[1.05] md:text-[3.25rem] lg:text-[4.2rem] font-black">
                 {cText(settings, 'ent_hero_title_a', lang, L('Vos équipes à Oran,', 'فرقكم في وهران،', 'Your teams in Oran,'))}{' '}
@@ -196,7 +196,7 @@ export default function Entreprises() {
                 </div>
               </div>
               {/* Pastille flottante (tablette/PC) */}
-              <div className={`hidden md:flex absolute -bottom-5 ${rtl ? 'right-6' : 'left-6'} glass rounded-2xl px-4 py-3 items-center gap-3 shadow-2xl`}>
+              <div className={`hidden md:flex absolute -bottom-5 start-6 glass rounded-2xl px-4 py-3 items-center gap-3 shadow-2xl`}>
                 <div className="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400"><Briefcase size={18} /></div>
                 <div>
                   <div className="text-white text-sm font-body font-semibold">{L('Facturation société', 'فاتورة للشركة', 'Company invoicing')}</div>
@@ -215,7 +215,7 @@ export default function Entreprises() {
               <h2 className="font-display text-2xl md:text-4xl font-bold">{L('Quatre étapes, zéro souci', 'أربع خطوات، بدون عناء', 'Four steps, zero hassle')}</h2>
             </div>
             <ol className="relative grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-              <div className="hidden lg:block absolute top-8 left-[12%] right-[12%] h-px bg-gradient-to-r from-gold-500/0 via-gold-500/50 to-gold-500/0" />
+              <div className="hidden lg:block absolute top-8 start-[12%] end-[12%] h-px bg-gradient-to-r from-gold-500/0 via-gold-500/50 to-gold-500/0" />
               {STEPS.map((s, i) => (
                 <li key={i} className="relative flex lg:flex-col lg:text-center items-start lg:items-center gap-4 rounded-2xl lg:rounded-none p-4 lg:p-0 bg-white/[0.02] lg:bg-transparent border border-white/[0.06] lg:border-0">
                   <div className="relative z-10 w-12 h-12 lg:w-16 lg:h-16 rounded-2xl gold-frame flex items-center justify-center flex-shrink-0">
@@ -240,7 +240,7 @@ export default function Entreprises() {
           <div className="snap-row md:grid md:grid-cols-3 md:gap-4 lg:gap-6 md:overflow-visible md:mx-0 md:px-0 lg:items-center">
             {PACKS.map((p, i) => (
               <div key={p.key} className={`relative w-[84%] sm:w-[60%] md:w-auto rounded-3xl p-6 lg:p-8 flex flex-col ${p.featured ? 'gold-frame shadow-[0_0_60px_rgba(226,182,20,0.14)] lg:py-11' : 'lux-card'}`}>
-                {p.featured && <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-gold-500 text-black text-[11px] font-bold tracking-wider uppercase">{L('Le plus demandé', 'الأكثر طلبا', 'Most popular')}</div>}
+                {p.featured && <div className="absolute top-4 end-4 px-3 py-1 rounded-full bg-gold-500 text-black text-[11px] font-bold tracking-wider uppercase">{L('Le plus demandé', 'الأكثر طلبا', 'Most popular')}</div>}
                 <div className="num-outline font-display text-5xl lg:text-6xl font-black leading-none mb-3">0{i + 1}</div>
                 <div className="font-display text-3xl lg:text-[2.1rem] font-black mb-2" style={{ color: p.color }}>{cText(settings, `ent_pack${i + 1}_name`, lang, pick(p.name))}</div>
                 <p className="text-white/55 text-sm font-body mb-6 md:min-h-[40px]">{cText(settings, `ent_pack${i + 1}_desc`, lang, pick(p.tagline))}</p>
@@ -270,7 +270,7 @@ export default function Entreprises() {
 
         {/* Pourquoi nous — PC : titre collant à gauche + liste numérotée à droite */}
         <section className="px-5 md:px-10 py-16 lg:py-24 max-w-7xl mx-auto grid lg:grid-cols-12 gap-10">
-          <div className={`lg:col-span-5 ${rtl ? 'text-right' : 'text-center lg:text-left'}`}>
+          <div className={`lg:col-span-5 ${rtl ? 'text-start' : 'text-center lg:text-start'}`}>
             <div className="lg:sticky lg:top-28">
               <div className="section-badge mb-4">{L('Pourquoi Fik', 'لماذا فيك', 'Why Fik')}</div>
               <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">{L('Pourquoi les entreprises ', 'لماذا تختارنا ', 'Why companies ')}<span className="text-gold-gradient">{L('nous choisissent', 'الشركات', 'choose us')}</span></h2>
@@ -298,7 +298,7 @@ export default function Entreprises() {
 
         {/* Formulaire devis — PC : encart contact à gauche, formulaire à droite */}
         <section id="devis" className="px-5 md:px-10 pb-24 max-w-6xl mx-auto scroll-mt-24 grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          <aside className={`lg:col-span-4 order-2 lg:order-1 ${rtl ? 'text-right' : ''}`}>
+          <aside className={`lg:col-span-4 order-2 lg:order-1`}>
             <div className="hidden lg:block mb-6">
               <h2 className="font-display text-3xl font-bold leading-tight mb-3">{L('Parlons de votre ', 'لنتحدث عن ', "Let's talk about your ")}<span className="text-gold-gradient">{L('mission', 'مهمّتكم', 'mission')}</span></h2>
               <p className="text-white/55 text-sm font-body leading-relaxed">{L('Réponse rapide. Aucun engagement.', 'ردّ سريع. دون أي التزام.', 'Fast reply. No commitment.')}</p>

@@ -116,7 +116,7 @@ function PropertyCard({ property: p }) {
         ) : (
           <div className="w-full h-full bg-[#111] flex items-center justify-center"><Building2 size={36} className="text-white/[0.06]" /></div>
         )}
-        <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
+        <div className="absolute top-3 start-3 end-3 flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1.5">
             <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md w-fit bg-black/70 ${isSale ? 'text-purple-300 border-purple-500/40' : 'text-blue-300 border-blue-500/40'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
             {p.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1 w-fit"><Star size={9} className="fill-current" /> {t('b.featured')}</span>}
@@ -126,7 +126,7 @@ function PropertyCard({ property: p }) {
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(p.id, 'immo'); }}
           aria-label="Favori"
-          className={`absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border transition-all ${isFav(p.id, 'immo') ? 'bg-red-500/90 border-red-400 text-white' : 'bg-black/40 border-white/20 text-white/70 hover:text-white backdrop-blur-md'}`}>
+          className={`absolute bottom-3 end-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border transition-all ${isFav(p.id, 'immo') ? 'bg-red-500/90 border-red-400 text-white' : 'bg-black/40 border-white/20 text-white/70 hover:text-white backdrop-blur-md'}`}>
           <Heart size={15} className={isFav(p.id, 'immo') ? 'fill-current' : ''} />
         </button>
       </Link>
@@ -214,7 +214,7 @@ export default function ImmoPage({ properties }) {
           <img src="/hero-home.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-[50%_30%] opacity-35" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/70 via-[#0a0a0a]/75 to-[#0a0a0a]" />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/25 to-transparent" />
-          <div className="absolute top-20 right-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute top-20 end-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-7xl mx-auto text-center">
             <div className="section-badge mb-6"><Building2 size={11} /> {t('immo.badge')}</div>
             <h1 className="font-display text-5xl md:text-7xl font-bold text-white leading-none mb-5">{t('immo.title1')} <span className="text-gold-gradient italic">{t('immo.title2')}</span></h1>
@@ -240,9 +240,9 @@ export default function ImmoPage({ properties }) {
                 {/* Filters */}
                 <div className="bg-[#111]/80 backdrop-blur-xl border border-white/[0.07] rounded-2xl p-5 mb-8 space-y-4">
                   <div className="relative">
-                    <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/25" />
-                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl pl-10 pr-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
-                    {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
+                    <Search size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25" />
+                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl ps-10 pe-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
+                    {search && <button onClick={() => setSearch('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {[{ k: 'Tous', l: t('immo.f_all') }, { k: 'location', l: t('immo.f_rent') }, { k: 'vente', l: t('immo.f_sale') }].map(f => (
@@ -260,7 +260,7 @@ export default function ImmoPage({ properties }) {
                     </select>
                     <input aria-label={t('common.price_min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
                     <input aria-label={t('common.price_max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
-                    <select value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none ml-auto">
+                    <select value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none ms-auto">
                       <option value="recent" className="bg-[#111]">{t('common.sort_recent')}</option>
                       <option value="price_asc" className="bg-[#111]">{t('common.sort_price_asc')}</option>
                       <option value="price_desc" className="bg-[#111]">{t('common.sort_price_desc')}</option>

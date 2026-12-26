@@ -376,7 +376,7 @@ export default function SuiviPage() {
             <div onClick={() => setLightbox(null)}
               className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" role="dialog">
               <img src={lightbox} alt="" className="max-h-[85vh] max-w-full rounded-xl" />
-              <button className="absolute top-5 right-5 text-white/70 p-2"><X size={24} /></button>
+              <button className="absolute top-5 end-5 text-white/70 p-2"><X size={24} /></button>
             </div>
           )}
 

@@ -52,7 +52,7 @@ export default function ComparePage() {
       <div className="grain min-h-screen bg-[#0e0e0e]" dir={ar ? 'rtl' : 'ltr'}>
         <Navbar />
         <main className="pt-28 pb-28 px-4 sm:px-5 max-w-4xl mx-auto">
-          <Link href="/cars" className="inline-flex items-center gap-2 min-h-[40px] text-white/60 hover:text-white text-sm mb-4"><ArrowLeft size={15} className={ar ? 'rotate-180' : ''} />{t('d.back_cars')}</Link>
+          <Link href="/cars" className="inline-flex items-center gap-2 min-h-[40px] text-white/60 hover:text-white text-sm mb-4"><ArrowLeft size={15} />{t('d.back_cars')}</Link>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mb-6">{title}</h1>
 
           {bad ? (

@@ -46,7 +46,7 @@ export default function StartDossier({ kind = 'voiture', subject, listing_id, bu
       {open && (
         <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setOpen(false)} dir={ar ? 'rtl' : 'ltr'}>
           <div className="bg-[#151515] border border-white/[0.08] rounded-2xl p-6 max-w-sm w-full relative" onClick={e => e.stopPropagation()}>
-            <button onClick={() => setOpen(false)} className="absolute top-4 right-4 text-white/30 hover:text-white"><X size={18} /></button>
+            <button onClick={() => setOpen(false)} className="absolute top-4 end-4 text-white/30 hover:text-white"><X size={18} /></button>
 
             {ref ? (
               <div className="text-center py-2">
