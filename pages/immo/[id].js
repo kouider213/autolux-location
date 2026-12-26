@@ -55,7 +55,7 @@ export default function PropertyDetail({ property, photos }) {
   const st = STATUS_BADGE[property.status] || STATUS_BADGE.disponible;
   const stLabel = STB[property.status] || STB.disponible;
   const perTxt = property.price_type === 'jour' ? '/jour' : '/mois';
-  const priceTxt = property.price ? `${Number(property.price).toLocaleString()} ${cur(property.currency)}${isSale ? '' : perTxt}` : 'Prix sur demande';
+  const priceTxt = property.price ? `${Number(property.price).toLocaleString('fr-FR')} ${cur(property.currency)}${isSale ? '' : perTxt}` : 'Prix sur demande';
 
   const whatsappMsg = lang === 'ar'
     ? `مرحباً Fik Conciergerie،\n\nأنا مهتم بالعقار:\n*${property.title}*\n${property.price ? `السعر: ${priceTxt}` : 'السعر عند الطلب'}\n\nيرجى التواصل معي.`
@@ -71,9 +71,9 @@ export default function PropertyDetail({ property, photos }) {
     property.floor != null && property.floor !== '' && { icon: Layers, label: t('d.floor'), value: property.floor === 0 ? t('d.rdc') : `${property.floor}e` },
     property.type    && { icon: Building2, label: t('d.type'),    value: property.type },
     property.city    && { icon: MapPin,    label: t('d.city'),   value: property.city },
-    !isSale && property.deposit && { icon: KeyRound, label: t('d.deposit'), value: `${Number(property.deposit).toLocaleString()} ${cur(property.currency)}` },
+    !isSale && property.deposit && { icon: KeyRound, label: t('d.deposit'), value: `${Number(property.deposit).toLocaleString('fr-FR')} ${cur(property.currency)}` },
     !isSale && property.min_duration && { icon: CalendarClock, label: t('d.duration'), value: property.min_duration },
-    property.charges_included != null && { icon: Wallet, label: t('d.charges'), value: property.charges_included ? t('d.charges_inc') : (property.charges_amount ? `${Number(property.charges_amount).toLocaleString()} ${cur(property.currency)}` : t('d.charges_no')) },
+    property.charges_included != null && { icon: Wallet, label: t('d.charges'), value: property.charges_included ? t('d.charges_inc') : (property.charges_amount ? `${Number(property.charges_amount).toLocaleString('fr-FR')} ${cur(property.currency)}` : t('d.charges_no')) },
   ].filter(Boolean);
 
   const allPhotos = photos || [];
@@ -82,7 +82,7 @@ export default function PropertyDetail({ property, photos }) {
     <>
       <Head>
         <title>{`${property.title} — Fik Conciergerie Immobilier`}</title>
-        <meta name="description" content={`${property.title} à ${property.city}. ${property.price ? Number(property.price).toLocaleString() + ' ' + cur(property.currency) : 'Prix sur demande'}. Fik Conciergerie.`} />
+        <meta name="description" content={`${property.title} à ${property.city}. ${property.price ? Number(property.price).toLocaleString('fr-FR') + ' ' + cur(property.currency) : 'Prix sur demande'}. Fik Conciergerie.`} />
         {(allPhotos[0] || property.image_url) && <meta property="og:image" key="og-image" content={allPhotos[0] || property.image_url} />}
         {(allPhotos[0] || property.image_url) && <meta name="twitter:image" key="tw-image" content={allPhotos[0] || property.image_url} />}
         <meta property="og:title" content={`${property.title} — ${isSale ? 'À vendre' : 'À louer'} à ${property.city}`} />
@@ -202,7 +202,7 @@ export default function PropertyDetail({ property, photos }) {
                 )}
                 {property.price ? (
                   <div className="flex items-baseline gap-1">
-                    <span className="font-display font-black text-gold-400 text-4xl leading-none">{Number(property.price).toLocaleString()} {cur(property.currency)}</span>
+                    <span className="font-display font-black text-gold-400 text-4xl leading-none">{Number(property.price).toLocaleString('fr-FR')} {cur(property.currency)}</span>
                     {!isSale && <span className="text-white/30 text-sm">{perTxt}</span>}
                   </div>
                 ) : (
@@ -219,7 +219,7 @@ export default function PropertyDetail({ property, photos }) {
                     </div>
                     <div>
                       <p className="text-white/25 text-[10px]">{label}</p>
-                      <p className="text-white font-semibold text-sm capitalize">{value}</p>
+                      <p className="text-white font-semibold text-sm first-letter:uppercase">{value}</p>
                     </div>
                   </div>
                 ))}

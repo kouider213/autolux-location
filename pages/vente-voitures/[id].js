@@ -11,7 +11,7 @@ import LeadCapture from '../../components/LeadCapture';
 import StartDossier from '../../components/StartDossier';
 import Lightbox from '../../components/Lightbox';
 import { trackPageView } from '../../lib/tracker';
-import { useLang } from '../../lib/i18n';
+import { useLang, localizeValue } from '../../lib/i18n';
 import { useTranslated } from '../../lib/autoTranslate';
 import { useSettings, waNumber } from '../../lib/settings';
 import { thumb } from '../../lib/img';
@@ -64,7 +64,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
   const st = STATUS_BADGE[vehicle.status] || STATUS_BADGE.disponible;
   const stLabel = STB[vehicle.status] || STB.disponible;
 
-  const priceStr = vehicle.price ? `${Number(vehicle.price).toLocaleString()} ${cur(vehicle.currency)}` : '';
+  const priceStr = vehicle.price ? `${Number(vehicle.price).toLocaleString('fr-FR')} ${cur(vehicle.currency)}` : '';
   const veh = `${vehicle.brand} ${vehicle.model}${vehicle.year ? ` (${vehicle.year})` : ''}`;
   const waMsg = encodeURIComponent(
     lang === 'ar'
@@ -77,7 +77,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
 
   const specs = [
     vehicle.year     && { icon: Calendar, label: t('d.year'),       value: vehicle.year },
-    vehicle.mileage != null && { icon: Gauge, label: t('d.mileage'), value: `${Number(vehicle.mileage).toLocaleString()} km` },
+    vehicle.mileage != null && { icon: Gauge, label: t('d.mileage'), value: `${Number(vehicle.mileage).toLocaleString('fr-FR')} km` },
     vehicle.fuel     && { icon: Fuel,     label: t("d.fuel"),   value: localizeValue(vehicle.fuel, lang) },
     vehicle.transmission && { icon: Settings, label: t('d.transmission'),   value: vehicle.transmission },
     vehicle.city     && { icon: MapPin,   label: t('d.city'),       value: vehicle.city },
@@ -88,11 +88,11 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
     <>
       <Head>
         <title>{`${vehicle.brand} ${vehicle.model} — À vendre — Fik Conciergerie`}</title>
-        <meta name="description" content={`${vehicle.brand} ${vehicle.model} à vendre à Oran${vehicle.price ? ` — ${Number(vehicle.price).toLocaleString()} ${cur(vehicle.currency)}` : ''}.`} />
+        <meta name="description" content={`${vehicle.brand} ${vehicle.model} à vendre à Oran${vehicle.price ? ` — ${Number(vehicle.price).toLocaleString('fr-FR')} ${cur(vehicle.currency)}` : ''}.`} />
         {(allPhotos[0] || vehicle.image_url) && <meta property="og:image" key="og-image" content={allPhotos[0] || vehicle.image_url} />}
         {(allPhotos[0] || vehicle.image_url) && <meta name="twitter:image" key="tw-image" content={allPhotos[0] || vehicle.image_url} />}
         <meta property="og:title" content={`${vehicle.brand} ${vehicle.model} — À vendre`} />
-        <meta property="og:description" content={`${vehicle.price ? Number(vehicle.price).toLocaleString() + ' ' + cur(vehicle.currency) : 'Prix sur demande'} · Fik Conciergerie Oran`} />
+        <meta property="og:description" content={`${vehicle.price ? Number(vehicle.price).toLocaleString('fr-FR') + ' ' + cur(vehicle.currency) : 'Prix sur demande'} · Fik Conciergerie Oran`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'Car',
@@ -121,7 +121,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
           <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-4 flex items-center justify-between gap-4">
             <div>
               <p className="text-white/40 text-xs">{t('res.total')}</p>
-              <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums">{vehicle.price ? `${Number(vehicle.price).toLocaleString()} ${cur(vehicle.currency)}` : t('b.price_request')}</p>
+              <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums">{vehicle.price ? `${Number(vehicle.price).toLocaleString('fr-FR')} ${cur(vehicle.currency)}` : t('b.price_request')}</p>
             </div>
             <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-gold py-3 px-6 text-sm flex-1 justify-center max-w-[200px]"><MessageCircle size={15} /> {t('d.contact_short')}</a>
           </div>
@@ -168,7 +168,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
                 <div className="mb-4"><ShareButtons title={`${vehicle.brand} ${vehicle.model}`} /></div>
                 <div className="flex items-baseline gap-2">
                   {vehicle.price ? (
-                    <><span className="font-display font-black text-gold-gradient leading-none" style={{ fontSize: 'clamp(36px, 4vw, 52px)' }}>{Number(vehicle.price).toLocaleString()} {cur(vehicle.currency)}</span></>
+                    <><span className="font-display font-black text-gold-gradient leading-none" style={{ fontSize: 'clamp(36px, 4vw, 52px)' }}>{Number(vehicle.price).toLocaleString('fr-FR')} {cur(vehicle.currency)}</span></>
                   ) : <span className="font-display font-black text-gold-gradient text-3xl">{t('b.price_request')}</span>}
                 </div>
               </div>
@@ -178,7 +178,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
                   <div key={label} className="bg-[#141414] border border-white/[0.06] rounded-xl p-4">
                     <Icon size={16} className="text-gold-500 mb-2" />
                     <p className="text-white/30 text-xs mb-0.5">{label}</p>
-                    <p className="text-white font-semibold text-sm capitalize">{value}</p>
+                    <p className="text-white font-semibold text-sm first-letter:uppercase">{value}</p>
                   </div>
                 ))}
               </div>
@@ -204,7 +204,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
                   <StartDossier kind="voiture" subject={veh} listing_id={vehicle.id} budget={vehicle.price} currency={vehicle.currency} />
                 </div>
               )}
-              <p className="text-white/20 text-xs text-center">{t('d.perks_note')}</p>
+              <p className="text-white/20 text-xs text-center">{{ en: 'Quick reply · 7/7 in Oran', ar: 'رد سريع · 7/7 في وهران', es: 'Respuesta rápida · Todos los días en Orán' }[lang] || 'Réponse rapide · 7j/7 à Oran'}</p>
             </div>
           </div>
         </div>

@@ -101,7 +101,7 @@ function VehicleCard({ v }) {
         )}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
           {v.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {t('b.featured')}</span>}
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ml-auto ${st.cls}`}>{stLabel}</span>
+          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ml-auto ${st.cls} !bg-black/70`}>{stLabel}</span>
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(v.id, 'vente'); }}
@@ -114,20 +114,20 @@ function VehicleCard({ v }) {
         <h3 className="text-white font-bold text-lg leading-tight mb-1.5">{v.brand} {v.model}</h3>
         <div className="flex items-center gap-3 flex-wrap">
           {v.year && <span className="flex items-center gap-1 text-white/60 text-xs"><Calendar size={11} className="text-gold-500/70" /> {v.year}</span>}
-          {v.mileage != null && <span className="flex items-center gap-1 text-white/60 text-xs"><Gauge size={11} className="text-gold-500/70" /> {Number(v.mileage).toLocaleString()} km</span>}
+          {v.mileage != null && <span className="flex items-center gap-1 text-white/60 text-xs"><Gauge size={11} className="text-gold-500/70" /> {Number(v.mileage).toLocaleString('fr-FR')} km</span>}
           {v.fuel && <span className="flex items-center gap-1 text-white/60 text-xs"><Fuel size={11} /> {localizeValue(v.fuel, lang)}</span>}
         </div>
       </div>
-      <div className="p-4 flex items-center justify-between">
+      <div className="p-4 pt-3 mt-auto flex flex-col gap-3">
         <div className="flex items-baseline gap-1">
-          <span className="font-body font-bold tracking-tight text-2xl text-gold-400 leading-none tabular-nums">{v.price ? Number(v.price).toLocaleString() : '—'}</span>
+          <span className="font-body font-bold tracking-tight text-2xl text-gold-400 leading-none tabular-nums">{v.price ? Number(v.price).toLocaleString('fr-FR') : '—'}</span>
           {v.price && <span className="text-gold-500/50 text-sm">{cur(v.currency)}</span>}
         </div>
-        <div className="flex items-center gap-2">
-          <Link href={`/vente-voitures/${v.id}`} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/[0.05] hover:bg-white/10 text-white/30 hover:text-white transition-all"><ArrowRight size={14} /></Link>
+        <div className="grid grid-cols-2 gap-2">
+          <Link href={`/vente-voitures/${v.id}`} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-white/[0.06] hover:bg-white/10 text-white/85 transition-all">{{ en: "Details", ar: "التفاصيل", es: "Ver" }[lang] || "Voir"} <ArrowRight size={14} /></Link>
           <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${t('wa.interested_vehicle')} ${v.brand} ${v.model}${v.year ? ' (' + v.year + ')' : ''}. ${t('wa.still_available')}`)}`}
             target="_blank" rel="noopener noreferrer"
-            className="px-4 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>
+            className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>
         </div>
       </div>
     </div>

@@ -46,7 +46,7 @@ const priceLabel = (p, lang) => {
   const suffix = p.price_type === 'jour' ? (lang === 'ar' ? '/يوم' : lang === 'en' ? '/day' : es(lang, '/jour'))
                : p.price_type === 'semaine' ? (lang === 'ar' ? '/أسبوع' : lang === 'en' ? '/week' : es(lang, '/semaine'))
                : (lang === 'ar' ? '/إقامة' : lang === 'en' ? ' /stay' : es(lang, ' /séjour'));
-  return `${Number(p.price).toLocaleString()} ${cur(p.currency)}${suffix}`;
+  return `${Number(p.price).toLocaleString('fr-FR')} ${cur(p.currency)}${suffix}`;
 };
 
 export default function PackDetail({ pack, photos: initialPhotos }) {

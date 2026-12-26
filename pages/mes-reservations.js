@@ -78,7 +78,7 @@ export default function MesReservations() {
             <div className="relative flex-1">
               <Search size={15} className={`absolute ${ar ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-white/30 pointer-events-none z-10`} />
               <input value={phone} onChange={e => setPhone(e.target.value)} onKeyDown={e => e.key === 'Enter' && search()}
-                placeholder={L('N° (résa, IMP, VTE, IMM), email ou tél…', 'رقم، بريد أو هاتف…', 'Number, email or phone…')}
+                placeholder={L('Numéro, email ou téléphone', 'رقم، بريد أو هاتف', 'Number, email or phone')}
                 dir={ar ? 'rtl' : 'ltr'}
                 style={ar ? { paddingRight: '2.85rem' } : { paddingLeft: '2.85rem' }}
                 className={`input-dark w-full ${ar ? 'text-right' : ''} py-3 text-base sm:text-sm truncate`} />

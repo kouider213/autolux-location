@@ -4,10 +4,10 @@ import { useSettings, waLink } from '../lib/settings';
 // Bouton WhatsApp flottant, présent sur toutes les pages (coin bas-droit).
 export default function FloatingWhatsApp() {
   const settings = useSettings();
-  // Fiche voiture : barre « Réserver » collée en bas sur téléphone → on remonte le bouton au-dessus
+  // Fiche voiture, bien, vente ou pack : barre « Réserver » collée en bas sur téléphone → on remonte le bouton au-dessus
   const path = useRouter().asPath || '';
   // Packs : barre « Votre pack » fixe sur téléphone (composeur)
-  const lift = /^\/cars\/[^/?]+/.test(path) || /^\/packs\/?(\?|#|$)/.test(path);
+  const lift = /^\/(cars|immo|vente-voitures|packs)\/[^/?]+/.test(path) || /^\/packs\/?(\?|#|$)/.test(path);
   // Réservation : barre d'action fixe jusqu'à 1024 px
   const liftRes = /^\/reservation/.test(path);
   const href = waLink(settings, 'Bonjour Fik Conciergerie, je vous contacte depuis votre site.');

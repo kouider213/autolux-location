@@ -123,7 +123,7 @@ const priceLabel = (p, lang) => {
   const suffix = p.price_type === 'jour' ? (lang === 'ar' ? '/يوم' : lang === 'en' ? '/day' : es(lang, '/jour'))
                : p.price_type === 'semaine' ? (lang === 'ar' ? '/أسبوع' : lang === 'en' ? '/week' : es(lang, '/semaine'))
                : (lang === 'ar' ? '/إقامة' : lang === 'en' ? ' /stay' : es(lang, ' /séjour'));
-  return `${Number(p.price).toLocaleString()} ${cur(p.currency)}${suffix}`;
+  return `${Number(p.price).toLocaleString('fr-FR')} ${cur(p.currency)}${suffix}`;
 };
 
 function PackCard({ p, lang }) {
@@ -152,7 +152,7 @@ function PackCard({ p, lang }) {
           <div className="w-full h-full bg-gradient-to-br from-[#1a1a1a] to-[#0e0e0e] flex items-center justify-center"><Package size={40} className="text-white/[0.08]" /></div>
         )}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${tier.cls}`}>{lang === 'ar' ? tier.ar : lang === 'en' ? tier.en : es(lang, tier.label)}</span>
+          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${tier.cls} !bg-black/70`}>{lang === 'ar' ? tier.ar : lang === 'en' ? tier.en : es(lang, tier.label)}</span>
           {p.featured && available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1"><Star size={10} className="fill-current" /> {lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : es(lang, 'Populaire')}</span>}
           {!available && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 border border-red-500/25 backdrop-blur-md ml-auto">{lang === 'ar' ? 'غير متوفر حاليا' : lang === 'en' ? 'Unavailable' : es(lang, 'Indisponible')}</span>}
         </div>

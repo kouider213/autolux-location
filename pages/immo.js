@@ -94,7 +94,7 @@ function ImmoFinder({ lang, whatsapp }) {
 }
 
 function PropertyCard({ property: p }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const titleTr = useTranslated(p.title || '');
   const WHATSAPP = waNumber(useSettings());
   const { isFav, toggle } = useFavorites();
@@ -106,7 +106,7 @@ function PropertyCard({ property: p }) {
   const stLabel = STB[p.status] || STB.disponible;
   const isSale = (p.transaction || 'location') === 'vente';
 
-  const waMsg = encodeURIComponent(`${t('wa.interested_property')} ${p.title}${p.price ? ' (' + Number(p.price).toLocaleString() + ' ' + cur(p.currency) + ')' : ''}. ${t('wa.more_info')}`);
+  const waMsg = encodeURIComponent(`${t('wa.interested_property')} ${p.title}${p.price ? ' (' + Number(p.price).toLocaleString('fr-FR') + ' ' + cur(p.currency) + ')' : ''}. ${t('wa.more_info')}`);
 
   return (
     <div className="group relative bg-[#141414] border border-white/[0.06] rounded-2xl overflow-hidden hover:border-gold-500/25 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(0,0,0,0.7)] transition-all duration-500">
@@ -118,10 +118,10 @@ function PropertyCard({ property: p }) {
         )}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1.5">
-            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md w-fit ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
+            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md w-fit bg-black/70 ${isSale ? 'text-purple-300 border-purple-500/40' : 'text-blue-300 border-blue-500/40'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
             {p.featured && <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950 flex items-center gap-1 w-fit"><Star size={9} className="fill-current" /> {t('b.featured')}</span>}
           </div>
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${st.cls}`}>{stLabel}</span>
+          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border backdrop-blur-md ${st.cls} !bg-black/70`}>{stLabel}</span>
         </div>
         {!available && <div className="absolute inset-0 bg-[#0a0a0a]/55 backdrop-blur-[2px]" />}
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(p.id, 'immo'); }}
@@ -139,19 +139,19 @@ function PropertyCard({ property: p }) {
           {p.bathrooms && <span className="flex items-center gap-1 text-white/60 text-xs"><Bath size={11} className="text-gold-500/70" /> {p.bathrooms}</span>}
         </div>
       </div>
-      <div className="p-4 flex items-center justify-between">
+      <div className="p-4 pt-3 mt-auto flex flex-col gap-3">
         <div>
           {p.price ? (
             <div className="flex items-baseline gap-1">
-              <span className="font-body font-bold tracking-tight text-xl text-gold-400 leading-none tabular-nums">{Number(p.price).toLocaleString()}</span>
+              <span className="font-body font-bold tracking-tight text-xl text-gold-400 leading-none tabular-nums">{Number(p.price).toLocaleString('fr-FR')}</span>
               <span className="text-gold-500/50 text-sm">{cur(p.currency)}</span>
               {!isSale && <span className="text-white/25 text-[10px]">{t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}</span>}
             </div>
           ) : <span className="text-white/30 text-sm">{t('b.price_request')}</span>}
         </div>
-        <div className="flex items-center gap-2">
-          <Link href={`/immo/${p.id}`} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/[0.05] hover:bg-white/10 text-white/30 hover:text-white transition-all"><ArrowRight size={14} /></Link>
-          <a href={`https://wa.me/${WHATSAPP}?text=${waMsg}`} target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>
+        <div className="grid grid-cols-2 gap-2">
+          <Link href={`/immo/${p.id}`} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-white/[0.06] hover:bg-white/10 text-white/85 transition-all">{{ en: "Details", ar: "التفاصيل", es: "Ver" }[lang] || "Voir"} <ArrowRight size={14} /></Link>
+          <a href={`https://wa.me/${WHATSAPP}?text=${waMsg}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>
         </div>
       </div>
     </div>
