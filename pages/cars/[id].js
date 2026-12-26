@@ -3,7 +3,7 @@ import { PUBLIC_CAR } from '../../lib/publicCar';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../../lib/db';
 import { Car, Fuel, Users, Settings, ArrowLeft, CalendarCheck, MessageCircle, Wind, Star, CheckCircle, Gauge } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -33,10 +33,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
     if (car?.id) { trackPageView(`/cars/${car.id}`, car.id); addSeen(car.id); }
     // Fetch extra photos client-side
     if (car?.id) {
-      const client = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-      );
+      const client = supabase;
       client.from('car_photos').select('url, position').eq('car_id', car.id).order('position')
         .then(({ data }) => { if (data?.length) setPhotos(data.map(p => p.url)); });
     }
@@ -93,8 +90,8 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
         <meta name="description" content={`Louez le ${car.name} ${P('à Oran')} ${car.resale_price ? 'dès ' + Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : '(prix sur demande)'}${P(', sans caution')}. ${car.seats || 5} places, ${String(car.fuel || 'essence').toLowerCase()}, boîte ${String(car.transmission || 'manuelle').toLowerCase()}. Remise ${P("à l'aéroport d'Oran")}, réservation en ligne.`} />
         {((photos && photos[0]) || car.image_url) && <meta property="og:image" key="og-image" content={(photos && photos[0]) || car.image_url} />}
         {((photos && photos[0]) || car.image_url) && <meta name="twitter:image" key="tw-image" content={(photos && photos[0]) || car.image_url} />}
-        <meta property="og:title" content={`${car.name} — ${P('Location à Oran')}`} />
-        <meta property="og:description" content={`${car.resale_price ? Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : 'Prix sur demande'} · ${P('Sans caution')} · Fik Conciergerie`} />
+        <meta property="og:title" key="og-title" content={`${car.name} — ${P('Location à Oran')}`} />
+        <meta property="og:description" key="og-desc" content={`${car.resale_price ? Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : 'Prix sur demande'} · ${P('Sans caution')} · Fik Conciergerie`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'Product',
@@ -335,10 +332,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
 
 export async function getServerSideProps({ params, resolvedUrl, res }) {
   try {
-    const supabaseClient = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    );
+    const supabaseClient = supabase;
     const rules = await getRules(supabaseClient);
     const { data: found, error } = await supabaseClient.from('cars').select(PUBLIC_CAR).eq('id', carIdFromParam(params.id)).single();
     const car = found ? visibleCars([found], rules)[0] : null;   // voiture d'une ville pas encore ouverte = introuvable

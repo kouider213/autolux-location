@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Package, Car, Building2, Home, Waves, UserCheck, Search, X, ArrowRight, Star, MessageCircle, Sparkles, Heart, Check, Briefcase } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/db';
 import { useLang } from '../lib/i18n';
 import { useTranslated } from '../lib/autoTranslate';
 import { useSettings, waNumber } from '../lib/settings';

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { Star, MessageSquarePlus, Check, Loader2, ShieldCheck } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/db';
 import { useLang } from '../lib/i18n';
 import { GOOGLE_REVIEW_URL } from '../lib/google';
 

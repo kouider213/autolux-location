@@ -1,7 +1,8 @@
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/db';
 import { carHref } from '../lib/carUrl';
 import { cityHref, visibleCars } from '../lib/agencies';
 import { typeHref, typesFor } from '../lib/carTypes';
+import { LANG_PAGES, altsFor } from '../lib/langPages';
 import { getRules } from '../lib/rules';
 
 const BASE = 'https://fikconciergerie.com';
@@ -9,7 +10,7 @@ const BASE = 'https://fikconciergerie.com';
 function SitemapXML() { return null; }
 
 export async function getServerSideProps({ res }) {
-  const rules = await getRules(), cities = rules.agencies?.list || [], spanish = cities.some(a => a.country === 'ES');
+  const rules = await getRules(), cities = rules.agencies?.list || [];
   let carIds = [], saleIds = [], immoIds = [], blogSlugs = [], packIds = [];
   try {
     if (supabase) {
@@ -34,26 +35,25 @@ export async function getServerSideProps({ res }) {
   const immoPages   = immoIds.map(id => `/immo/${id}`);
   const blogPages   = blogSlugs.map(s => `/blog/${s}`);
   const packPages   = packIds.map(id => `/packs/${id}`);
-  const allPages    = [...staticPages, ...cities.map(cityHref), ...typesFor(carIds).map(typeHref), ...carPages, ...salePages, ...immoPages, ...packPages, ...blogPages];
+  const allPages    = [...staticPages, ...LANG_PAGES.flatMap((g) => [g.ar, g.en]), ...cities.map(cityHref), ...typesFor(carIds).map(typeHref), ...carPages, ...salePages, ...immoPages, ...packPages, ...blogPages];
 
   const prio = (page) => {
     if (page === '') return '1.0';
-    if (/-oran$|^\/location-voiture\/|^\/location\//.test(page)) return '0.9'; // pages SEO métier
+    if (/-oran$|^\/(ar|en)\/|^\/location-voiture\/|^\/location\//.test(page)) return '0.9'; // pages SEO métier
     if (/^\/(cars|vente-voitures|immo|blog)\//.test(page)) return '0.8';
     return '0.7';
   };
 
-  // hreflang FR/AR (même URL, langue gérée côté client)
+  // hreflang : seulement les pages qui existent vraiment en arabe / anglais (avant : la même adresse annoncée 4 fois, Google l'ignorait)
+  const links = (page) => {
+    const g = altsFor(page);
+    return g ? [...Object.entries(g), ['x-default', g.fr]].map(([l, h]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${BASE}${h}" />\n`).join('') : '';
+  };
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${allPages.map(page => `  <url>
     <loc>${BASE}${page}</loc>
-    <xhtml:link rel="alternate" hreflang="fr" href="${BASE}${page}" />
-    <xhtml:link rel="alternate" hreflang="ar" href="${BASE}${page}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${BASE}${page}" />${spanish ? `
-    <xhtml:link rel="alternate" hreflang="es" href="${BASE}${page}?lang=es" />` : ''}
-    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}${page}" />
-    <changefreq>${page === '' ? 'daily' : 'weekly'}</changefreq>
+${links(page)}    <changefreq>${page === '' ? 'daily' : 'weekly'}</changefreq>
     <priority>${prio(page)}</priority>
   </url>`).join('\n')}
 </urlset>`;

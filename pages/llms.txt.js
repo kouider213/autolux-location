@@ -20,6 +20,8 @@ const TEXT = `# Fik Conciergerie (FK Location) — Oran, Algérie
 ## Pages principales
 - [Location voiture Oran](https://fikconciergerie.com/location-voiture-oran): prix, conditions et questions fréquentes
 - [Location voiture aéroport d'Oran](https://fikconciergerie.com/location-voiture-aeroport-oran): récupérer la voiture à l'arrivée
+- En arabe : [كراء السيارات في وهران](https://fikconciergerie.com/ar/kira-sayarat-wahran), [كراء سيارة في مطار وهران](https://fikconciergerie.com/ar/kira-sayarat-matar-wahran)
+- In English: [Car rental in Oran](https://fikconciergerie.com/en/car-rental-oran), [Oran airport](https://fikconciergerie.com/en/car-rental-oran-airport)
 - [7 et 9 places](https://fikconciergerie.com/location/7-9-places-oran), [SUV](https://fikconciergerie.com/location/suv-oran), [voiture automatique](https://fikconciergerie.com/location/voiture-automatique-oran), [voiture de mariage](https://fikconciergerie.com/location/voiture-mariage-oran), [petits prix](https://fikconciergerie.com/location/voiture-pas-cher-oran)
 - [Toutes les voitures et prix](https://fikconciergerie.com/cars)
 - [Réserver](https://fikconciergerie.com/reservation)

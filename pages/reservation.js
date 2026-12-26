@@ -10,7 +10,7 @@ import Footer from '../components/Footer';
 import { carsForAge, condFor, condIsOrigin, condLines, condOf, getRules, minAgeFor, passportFor, ruleText } from '../lib/rules';
 import { agencyFor, citiesOf, daysTxt, cityIdOf, cityName, visibleCars } from '../lib/agencies';
 import CityChips from '../components/CityChips';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { localizeValue, plural, useLang } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
@@ -611,8 +611,8 @@ export default function ReservationPage({ cars: initialCars }) {
           ? 'Book your car in Oran without a deposit. Pick your vehicle and dates — handover and return at Oran airport or our agency. 7/7, fast WhatsApp reply.'
           : es(lang, 'Réservez votre voiture à Oran sans caution. Choisissez le véhicule et les dates, remise et retour à l\'aéroport d\'Oran ou à l\'agence. Réponse 7j/7.'), rules, null, agency)} />
         <link rel="canonical" href="https://fikconciergerie.com/reservation" />
-        <meta property="og:title" content="Réserver une voiture à Oran — Fik Conciergerie" />
-        <meta property="og:description" content={ruleText("Réservation simple, sans caution. Véhicule + dates, on s'occupe du reste.", rules, null, agency)} />
+        <meta property="og:title" key="og-title" content="Réserver une voiture à Oran — Fik Conciergerie" />
+        <meta property="og:description" key="og-desc" content={ruleText("Réservation simple, sans caution. Véhicule + dates, on s'occupe du reste.", rules, null, agency)} />
         <meta property="og:url" content="https://fikconciergerie.com/reservation" />
       </Head>
 
@@ -680,7 +680,7 @@ export default function ReservationPage({ cars: initialCars }) {
                         <>
                           <CityChips cities={cities} value={city} onChange={id => { setCity(id); setForm(f => (f.carId && id && cityIdOf(rules, f.carId) !== id ? { ...f, carId: '', startDate: '', endDate: '' } : f)); }} lang={lang} count={id => cars.filter(c => cityIdOf(rules, c.id) === id).length} className="mb-4 pb-1" />
                           <div className="snap-row md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:mx-0 md:px-0 md:pb-0">
-                            {gridCars.map(car => {
+                            {gridCars.map((car, i) => {
                               const on = car.id === form.carId;
                               return (
                                 <button key={car.id} type="button" onClick={() => selectCar(car.id)}
@@ -688,7 +688,7 @@ export default function ReservationPage({ cars: initialCars }) {
                                     on ? 'border-gold-500/70 shadow-[0_0_0_1px_rgba(226,182,20,0.45),0_24px_48px_-24px_rgba(226,182,20,0.45)]' : 'border-white/[0.07] hover:border-gold-500/40 hover:-translate-y-1'}`}>
                                   <div className="relative aspect-[16/10] bg-[#1a1a1a] overflow-hidden">
                                     {car.image_url
-                                      ? <img src={thumb(car.image_url, 500)} alt={car.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                                      ? <img src={thumb(car.image_url, 500)} alt={car.name} loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                       : <div className="w-full h-full grid place-items-center"><Car size={28} className="text-gold-500/30" /></div>}
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                                     {car.category && <span className="absolute bottom-2.5 left-3 text-[11px] uppercase tracking-[0.2em] text-gold-300/90">{localizeValue(car.category, lang)}</span>}

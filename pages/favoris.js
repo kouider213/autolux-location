@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { Heart, ArrowRight, Car, Building2, Tag, Package } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { getRules } from '../lib/rules';
 import { visibleCars } from '../lib/agencies';

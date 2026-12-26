@@ -7,6 +7,7 @@ import Head from 'next/head';
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { trackPageView, trackEvent } from '../lib/tracker';
+import { altsFor } from '../lib/langPages';
 import { LangProvider } from '../lib/i18n';
 import AnnouncementBanner from '../components/AnnouncementBanner';
 import CookieBanner from '../components/CookieBanner';
@@ -34,6 +35,8 @@ export default function App({ Component, pageProps }) {
   // Voiture, pack ou véhicule qui n'existe plus : ne pas le laisser dans Google
   const noindex = PRIVATE.test(router.pathname) || ['car', 'pack', 'vehicle'].some((k) => pageProps[k] === null);
   const ag = pageProps.agencyId ? pageProps.rules?.agencies?.list.find((a) => a.id === pageProps.agencyId) : null;   // page d'une autre ville
+
+  const alts = altsFor(path);   // la même page en arabe / anglais
 
   useEffect(() => {
     // Track initial page — chemin + paramètres (ex. /entreprises?ref=… des mails de démarchage Dzaryx)
@@ -90,7 +93,6 @@ export default function App({ Component, pageProps }) {
               <link rel="manifest" href="/manifest.json" />
               {/* Perf : pré-connexion aux hôtes d'images/API pour accélérer le LCP */}
               {process.env.NEXT_PUBLIC_SUPABASE_URL && <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="anonymous" />}
-              <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
               <link rel="dns-prefetch" href="https://res.cloudinary.com" />
               {/* Favicon carré (Google exige carré) — logo Fik sur fond sombre */}
               <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -108,12 +110,9 @@ export default function App({ Component, pageProps }) {
               <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} key="robots" />
               <meta name="google-site-verification" content="L2kJSkOT3PzBoRuGg8ZnP0iLPZf1Qa-lxPMR2aiEMrk" />
               <link rel="canonical" href={pageUrl} key="canonical" />
-              {/* hreflang : la langue se choisit par ?lang= (lib/i18n.js) → 3 URLs distinctes pour Google */}
-              <link rel="alternate" hrefLang="fr" href={pageUrl} />
-              <link rel="alternate" hrefLang="ar" href={`${pageUrl || 'https://fikconciergerie.com/'}?lang=ar`} />
-              <link rel="alternate" hrefLang="en" href={`${pageUrl || 'https://fikconciergerie.com/'}?lang=en`} />
-              {rules?.agencies?.list.some((a) => a.country === 'ES') && <link rel="alternate" hrefLang="es" href={`${pageUrl || 'https://fikconciergerie.com/'}?lang=es`} />}
-              <link rel="alternate" hrefLang="x-default" href={pageUrl} />
+              {/* hreflang : seulement les pages qui existent vraiment dans une autre langue (lib/langPages.js) */}
+              {alts && Object.entries(alts).map(([l, h]) => <link key={l} rel="alternate" hrefLang={l} href={`https://fikconciergerie.com${h}`} />)}
+              {alts && <link rel="alternate" hrefLang="x-default" href={`https://fikconciergerie.com${alts.fr}`} />}
               {/* Géolocalisation Oran (SEO local) */}
               <meta name="geo.region" content={ag ? ag.country : 'DZ-31'} />
               <meta name="geo.placename" content={ag ? ag.city : 'Oran'} />
@@ -122,14 +121,13 @@ export default function App({ Component, pageProps }) {
               {/* Open Graph — partage WhatsApp/Facebook/Instagram */}
               <meta property="og:type"        content="website" />
               <meta property="og:site_name"   content="Fik Conciergerie" />
-              <meta property="og:title"       content="Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main" />
-              <meta property="og:description" content={G("Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Sans caution, 7j/7.")} />
+              <meta property="og:title" key="og-title" content="Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main" />
+              <meta property="og:description" key="og-desc" content={G("Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Sans caution, 7j/7.")} />
               <meta property="og:url"         content={pageUrl || 'https://fikconciergerie.com'} key="og-url" />
               <meta property="og:image"       content="https://fikconciergerie.com/api/og" key="og-image" />
               <meta property="og:image:width"  content="1200" />
               <meta property="og:image:height" content="630" />
-              <meta property="og:locale"      content="fr_FR" />
-              <meta property="og:locale:alternate" content="ar_DZ" />
+              <meta property="og:locale"      content={{ ar: 'ar_DZ', en: 'en_GB' }[pageProps.pageLang] || 'fr_FR'} />
               {/* Twitter Card */}
               <meta name="twitter:card"        content="summary_large_image" />
               <meta name="twitter:title"       content="Fik Conciergerie Oran — Tout Oran sous une clé" />
@@ -139,7 +137,7 @@ export default function App({ Component, pageProps }) {
               <title>Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main</title>
       </Head>
         <Analytics />
-        <LangProvider initialRules={rules} agencyId={pageProps.agencyId}>
+        <LangProvider pageLang={pageProps.pageLang} initialRules={rules} agencyId={pageProps.agencyId}>
           {!router.pathname.startsWith('/admin') && <AnnouncementBanner />}
           {router.pathname.startsWith('/admin') ? <Component {...pageProps} /> : <>
             <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[999] focus:bg-gold-500 focus:text-black focus:font-bold focus:rounded-xl focus:px-5 focus:py-3">Aller au contenu</a>

@@ -16,9 +16,10 @@ async function read() {
 }
 const loadOrg = () => (Date.now() - at < 30_000 ? org : (busy ||= read().catch(() => org).finally(() => { busy = null; })));
 
-export default function Document({ org: o = BASE }) {
+export default function Document({ org: o = BASE, __NEXT_DATA__: nd }) {
+  const lang = nd?.props?.pageProps?.pageLang || 'fr';
   return (
-    <Html lang="fr">
+    <Html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <Head>
         {o.rules && <script dangerouslySetInnerHTML={{ __html: `window.__FIK_RULES=${JSON.stringify(o.rules).replace(/</g, '\\u003c')}` }} />}
         {/* Microsoft Clarity : chargé uniquement APRÈS consentement cookies (RGPD + perf) — voir components/CookieBanner.js */}

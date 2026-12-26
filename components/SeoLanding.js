@@ -5,7 +5,8 @@ import { useState } from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useLang } from '../lib/i18n';
-import { T } from '../lib/autoTranslate';
+import { T as AutoT } from '../lib/autoTranslate';
+import { localizeValue } from '../lib/i18n';
 import { useSettings, waLink } from '../lib/settings';
 import { ruleText } from '../lib/rules';
 import { placeText } from '../lib/agencies';
@@ -14,14 +15,23 @@ import { thumb } from '../lib/img';
 
 const BASE = 'https://fikconciergerie.com';
 
+// Page écrite en arabe ou en anglais (pageLang) : ses textes sont affichés tels quels, sans traduction automatique
+const Plain = ({ children }) => children;
+const WORDS = {
+  ar: { cars: 'سياراتنا', seats: (n) => `${n} مقاعد`, day: 'اليوم', faq: 'أسئلة شائعة', home: 'الرئيسية', place: 'وهران، الجزائر', rent: 'كراء' },
+  en: { cars: 'Our cars', seats: (n) => `${n} seats`, day: 'day', faq: 'Frequently asked questions', home: 'Home', place: 'Oran, Algeria', rent: 'Rent' },
+};
+
 // Page d'atterrissage SEO (1 mot-clé = 1 page). Contenu FR auto-traduit AR/EN via <T>.
 export default function SeoLanding({
   slug, metaTitle, metaDesc, h1a, h1b, intro, bullets = [], why = [], faq = [],
   ctaPrimary, ctaSecondary, breadcrumbName, serviceType = 'Service',
   guide = [], cars = [], carsTitle, related = [], carsFirst = false,
+  pageLang = null,
   ctaTitle = 'Prêt à réserver ?', ctaText = 'Réponse rapide sur WhatsApp, 7j/7. Sans caution, papiers gérés sur place.',
 }) {
   const { lang, rules, agency, P } = useLang();
+  const W = WORDS[pageLang], T = W ? Plain : AutoT, val = (x) => (W ? String(localizeValue(x, pageLang)).toLowerCase() : String(x).toLowerCase());
   const R = (o) => (typeof o === 'string' ? ruleText(o, rules, null, agency) : Array.isArray(o) ? o.map(R) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, R(v)])) : o);
   intro = R(intro); bullets = R(bullets); why = R(why); faq = R(faq); guide = R(guide);
   h1b = R(h1b); ctaText = R(ctaText); metaTitle = R(metaTitle); metaDesc = R(metaDesc);
@@ -34,15 +44,15 @@ export default function SeoLanding({
   // Voitures (vraies, depuis la base) : liens directs vers chaque fiche
   const carsBlock = cars.length > 0 && (
     <div className="mb-16">
-      <h2 className="font-display text-2xl font-bold text-white mb-6"><T>{carsTitle || 'Nos voitures'}</T></h2>
+      <h2 className="font-display text-2xl font-bold text-white mb-6"><T>{carsTitle || W?.cars || 'Nos voitures'}</T></h2>
       <div className={`grid gap-3 ${cars.length === 1 ? 'grid-cols-1 max-w-xl mx-auto' : cars.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : cars.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 md:grid-cols-3'}`}>
         {cars.map((c) => (
           <Link key={c.id} href={carHref(c)} className="group block bg-[#111]/80 border border-white/[0.07] rounded-2xl overflow-hidden hover:border-gold-500/30 transition-colors">
-            {c.image_url && <div className="aspect-[4/3] overflow-hidden bg-[#161616]"><img src={thumb(c.image_url, 900)} alt={`Location ${c.name} ${agency?.city || 'Oran'}`} loading={carsFirst ? 'eager' : 'lazy'} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /></div>}
+            {c.image_url && <div className="aspect-[4/3] overflow-hidden bg-[#161616]"><img src={thumb(c.image_url, 900)} alt={`${W ? W.rent : 'Location'} ${c.name} ${agency?.city || 'Oran'}`} loading={carsFirst ? 'eager' : 'lazy'} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /></div>}
             <div className="p-4">
               <p className="text-white font-semibold">{c.name}</p>
-              {c.seats ? <p className="text-white/55 text-xs mt-1"><T>{`${c.seats} places`}</T>{c.transmission ? <> · <T>{String(c.transmission).toLowerCase()}</T></> : null}{c.fuel ? <> · <T>{String(c.fuel).toLowerCase()}</T></> : null}</p> : null}
-              {c.resale_price ? <p className="text-gold-400 font-bold mt-2 whitespace-nowrap">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/50 text-xs font-normal"> / <T>jour</T></span></p> : null}
+              {c.seats ? <p className="text-white/55 text-xs mt-1"><T>{W ? W.seats(c.seats) : `${c.seats} places`}</T>{c.transmission ? <> · <T>{val(c.transmission)}</T></> : null}{c.fuel ? <> · <T>{val(c.fuel)}</T></> : null}</p> : null}
+              {c.resale_price ? <p className="text-gold-400 font-bold mt-2 whitespace-nowrap">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/50 text-xs font-normal"> / <T>{W ? W.day : 'jour'}</T></span></p> : null}
             </div>
           </Link>
         ))}
@@ -58,13 +68,14 @@ export default function SeoLanding({
         name: `${h1a} ${h1b}`.trim(),
         description: metaDesc,
         provider: { '@type': 'LocalBusiness', name: 'Fik Conciergerie', address: { '@type': 'PostalAddress', addressLocality: agency?.city || 'Oran', addressCountry: agency?.country || 'DZ' } },
+        ...(pageLang ? { availableLanguage: pageLang } : {}),
         areaServed: { '@type': 'City', name: agency?.city || 'Oran' },
         url: `${BASE}/${slug}`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Accueil', item: BASE },
+          { '@type': 'ListItem', position: 1, name: W ? W.home : 'Accueil', item: BASE },
           { '@type': 'ListItem', position: 2, name: breadcrumbName, item: `${BASE}/${slug}` },
         ],
       },
@@ -82,6 +93,8 @@ export default function SeoLanding({
         <meta name="description" content={metaDesc} />
         <link rel="canonical" href={`${BASE}/${slug}`} key="canonical" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        <meta property="og:title" content={metaTitle} key="og-title" />
+        <meta property="og:description" content={metaDesc} key="og-desc" />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -94,14 +107,14 @@ export default function SeoLanding({
           <div className="absolute top-20 right-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 text-gold-400 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              <MapPin size={11} /> {placeText('Oran, Algérie', agency)}
+              <MapPin size={11} /> {W ? W.place : placeText('Oran, Algérie', agency)}
             </div>
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-5">
-              <T>{h1a}</T> <span className="bg-gradient-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-transparent italic"><T>{h1b}</T></span>
+              <T>{h1a}</T> <span className={`bg-gradient-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-transparent ${pageLang === 'ar' ? 'pb-1' : 'italic'}`}><T>{h1b}</T></span>
             </h1>
             <p className="text-white/60 max-w-2xl mx-auto text-base leading-relaxed mb-8"><T>{intro}</T></p>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              {ctaPrimary && <Link href={ctaPrimary.href} className="inline-flex items-center gap-2 btn-gold py-3.5 px-7"><T>{ctaPrimary.label}</T> <ArrowRight size={15} /></Link>}
+              {ctaPrimary && <Link href={ctaPrimary.href} className="inline-flex items-center gap-2 btn-gold py-3.5 px-7"><T>{ctaPrimary.label}</T> <ArrowRight size={15} className="rtl:rotate-180" /></Link>}
               {ctaSecondary && <a href={wa(ctaSecondary.wa)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3.5 px-7 rounded-xl"><MessageCircle size={16} /> WhatsApp</a>}
             </div>
           </div>
@@ -158,7 +171,7 @@ export default function SeoLanding({
             {/* FAQ */}
             {faq.length > 0 && (
               <div className="mb-16">
-                <h2 className="font-display text-2xl font-bold text-white text-center mb-8"><T>Questions fréquentes</T></h2>
+                <h2 className="font-display text-2xl font-bold text-white text-center mb-8"><T>{W ? W.faq : 'Questions fréquentes'}</T></h2>
                 <div className="space-y-2.5">
                   {faq.map((f, i) => (
                     <div key={i} className="bg-[#111]/70 border border-white/[0.07] rounded-2xl overflow-hidden">

@@ -43,7 +43,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
             <div className="flex items-center gap-3 mb-4">
-              <img src={settings.logo_url || '/logo.png'} alt="Fik Conciergerie" className="w-10 h-10 object-contain" />
+              <img src={settings.logo_url || '/logo-120.webp'} alt="Fik Conciergerie" className="w-10 h-10 object-contain" />
               <div>
                 <span className="font-display font-bold text-white text-base block leading-tight">Fik <span className="text-gold-500">Conciergerie</span></span>
                 <span className="text-white/25 text-[11px] tracking-widest uppercase font-body">{t('foot.premium')}</span>
@@ -150,6 +150,8 @@ export default function Footer() {
             { h: '/location-voiture-oran', l: 'Location voiture Oran' },
             { h: '/location-voiture-aeroport-oran', l: 'Location aéroport Oran' },
             ...CAR_TYPES.map((t) => ({ h: typeHref(t), l: t.label })),
+            { h: '/ar/kira-sayarat-wahran', l: 'كراء السيارات في وهران' },
+            { h: '/en/car-rental-oran', l: 'Car rental Oran' },
             { h: '/vente-voiture-oran', l: 'Vente voiture Oran' },
             { h: '/vente-voiture-occasion-oran', l: 'Voiture occasion Oran' },
             { h: '/importation-voiture-algerie', l: 'Importation véhicule' },

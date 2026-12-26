@@ -72,8 +72,8 @@ export default function ContactPage() {
       <Head>
         <title>{{ en: "Contact & Why choose us — Fik Conciergerie", ar: "اتصل بنا — فيك كونسيرجري وهران", es: "Contacto y por qué elegirnos — Fik Conciergerie" }[lang] || "Contact & Pourquoi nous choisir — Fik Conciergerie"}</title>
         <meta name="description" content={{ en: "Fik Conciergerie, premium car rental in Oran. Fast confirmation, 7 days a week. See why our clients trust us.", ar: "فيك كونسيرجري، كراء السيارات في وهران. تأكيد سريع، 7/7." }[lang] || P("Fik Conciergerie, location de véhicules premium à Oran. Sans caution, 7j/7, confirmation rapide. Découvrez pourquoi nos clients nous font confiance.")} />
-        <meta property="og:title" content="Fik Conciergerie — Contact" />
-        <meta property="og:description" content={P("Location de véhicules premium à Oran. Sans caution. Contactez-nous 24h/24.")} />
+        <meta property="og:title" key="og-title" content="Fik Conciergerie — Contact" />
+        <meta property="og:description" key="og-desc" content={P("Location de véhicules premium à Oran. Sans caution. Contactez-nous 24h/24.")} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0e0e0e]">

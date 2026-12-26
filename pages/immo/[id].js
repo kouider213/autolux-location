@@ -2,7 +2,7 @@ import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../../lib/db';
 import { MapPin, Maximize, BedDouble, Bath, Building2, ArrowLeft, MessageCircle, ChevronLeft, ChevronRight, Home, Layers, Wallet, KeyRound, CalendarClock } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -15,10 +15,7 @@ import { useTranslated } from '../../lib/autoTranslate';
 import { useSettings, waNumber } from '../../lib/settings';
 import { thumb } from '../../lib/img';
 
-const supabaseClient = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+const supabaseClient = supabase;
 
 const cur = (c) => c === 'DZD' ? 'DA' : '€';
 const isVideo = (url) => typeof url === 'string' && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
@@ -85,8 +82,8 @@ export default function PropertyDetail({ property, photos }) {
         <meta name="description" content={`${property.title} à ${property.city}. ${property.price ? Number(property.price).toLocaleString('fr-FR') + ' ' + cur(property.currency) : 'Prix sur demande'}. Fik Conciergerie.`} />
         {(allPhotos[0] || property.image_url) && <meta property="og:image" key="og-image" content={allPhotos[0] || property.image_url} />}
         {(allPhotos[0] || property.image_url) && <meta name="twitter:image" key="tw-image" content={allPhotos[0] || property.image_url} />}
-        <meta property="og:title" content={`${property.title} — ${isSale ? 'À vendre' : 'À louer'} à ${property.city}`} />
-        <meta property="og:description" content={`${priceTxt} · Fik Conciergerie Oran`} />
+        <meta property="og:title" key="og-title" content={`${property.title} — ${isSale ? 'À vendre' : 'À louer'} à ${property.city}`} />
+        <meta property="og:description" key="og-desc" content={`${priceTxt} · Fik Conciergerie Oran`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'Product',

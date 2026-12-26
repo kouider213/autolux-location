@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { Car, Fuel, MapPin, Users, Search, ArrowRight, ArrowLeftRight, X, Heart } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { useLang, localizeValue, plural } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
@@ -154,7 +154,7 @@ export default function CarsPage({ cars: initialCars }) {
                         : 'bg-white/[0.04] border border-white/[0.07] text-white/55 hover:text-white hover:border-gold-500/30'
                     }`}>
                     {cat === 'Tous' ? (lang === 'ar' ? 'الكل' : lang === 'en' ? 'All' : es(lang, 'Tous')) : localizeValue(cat, lang)}
-                    <span className={`text-[11px] tabular-nums ${filter === cat ? 'text-noir-950/60' : 'text-white/30'}`}>
+                    <span className={`text-[11px] tabular-nums ${filter === cat ? 'text-noir-950/80' : 'text-white/30'}`}>
                       {cat === 'Tous' ? cars.length : cars.filter(c => c.category === cat).length}
                     </span>
                   </button>

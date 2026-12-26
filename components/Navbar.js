@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
 import { Menu, X, LayoutDashboard, LogOut, LogIn, CalendarCheck, Heart, ChevronDown } from 'lucide-react';
 import { menuLangs, useLang } from '../lib/i18n';
 import { useSettings } from '../lib/settings';
@@ -16,7 +15,7 @@ export default function Navbar({ scrollContainerRef }) {
   const { lang, setLang, t, rules } = useLang();
   const settings = useSettings();
   const { count: favCount } = useFavorites();
-  const logo = settings.logo_url || '/logo.png';
+  const logo = settings.logo_url || '/logo-120.webp';
   const favLabel = lang === 'ar' ? 'مفضلتي' : lang === 'en' ? 'Favorites' : es(lang, 'Mes favoris');
 
   useEffect(() => {
@@ -32,14 +31,23 @@ export default function Navbar({ scrollContainerRef }) {
   }, [scrollContainerRef]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, s) => setUser(s?.user ?? null));
-    return () => subscription.unsubscribe();
+    // Un visiteur n'a pas de compte : la partie connexion n'est téléchargée que si une session existe dans ce navigateur
+    let off = null, gone = false;
+    let has = /access_token=/.test(window.location.hash);
+    try { has = has || Object.keys(localStorage).some((k) => /^sb-.+-auth-token/.test(k)); } catch {}
+    if (!has) return;
+    import('../lib/supabase').then(({ supabase }) => {
+      if (gone || !supabase) return;
+      supabase.auth.getSession().then(({ data }) => { if (!gone) setUser(data.session?.user ?? null); }, () => {});
+      off = supabase.auth.onAuthStateChange((_, s) => setUser(s?.user ?? null)).data.subscription;
+    }, () => {});
+    return () => { gone = true; off?.unsubscribe(); };
   }, []);
 
   useEffect(() => { setMenuOpen(false); }, [router.pathname]);
 
   const handleLogout = async () => {
+    const { supabase } = await import('../lib/supabase');
     await supabase.auth.signOut();
     router.push('/');
   };

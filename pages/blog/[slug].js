@@ -41,8 +41,8 @@ export default function BlogPost({ post }) {
         <title>{title.length > 48 ? title : `${title} — Fik Conciergerie`}</title>
         <meta name="description" content={excerpt || title} />
         <meta property="og:type" content="article" />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={excerpt || title} />
+        <meta property="og:title" key="og-title" content={title} />
+        <meta property="og:description" key="og-desc" content={excerpt || title} />
         {post.cover_url && <meta property="og:image" content={thumb(post.cover_url, 1200).replace(/^\//, `${BASE}/`)} key="og-image" />}
         <link rel="canonical" href={`${BASE}/blog/${post.slug}`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({

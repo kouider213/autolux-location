@@ -64,7 +64,7 @@ function SocialIcons() {
     </div>
   );
 }
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { getRules, streetOf } from '../lib/rules';
 import { visibleCars } from '../lib/agencies';

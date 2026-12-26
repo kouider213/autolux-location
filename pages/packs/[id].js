@@ -2,7 +2,7 @@ import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../../lib/db';
 import { Package, Car, Building2, Home, Waves, UserCheck, ArrowLeft, MessageCircle, Check, Clock } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -61,7 +61,7 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
   useEffect(() => {
     if (pack?.id) {
       trackPageView(`/packs/${pack.id}`, null);
-      const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+      const client = supabase;
       client.from('pack_photos').select('url, position').eq('pack_id', pack.id).order('position')
         .then(({ data }) => { if (data?.length) setPhotos(data.map(p => p.url)); });
     }
@@ -104,8 +104,8 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
         <title>{`${pack.title} — Pack séjour — Fik Conciergerie Oran`}</title>
         <meta name="description" content={`${pack.title} — ${pack.tagline || 'Pack séjour tout-en-un à Oran'}. ${priceLabel(pack, 'fr')}.`} />
         {(allPhotos[0] || pack.image_url) && <meta property="og:image" key="og-image" content={allPhotos[0] || pack.image_url} />}
-        <meta property="og:title" content={`${pack.title} — Pack séjour`} />
-        <meta property="og:description" content={`${pack.tagline || ''} · Fik Conciergerie Oran`} />
+        <meta property="og:title" key="og-title" content={`${pack.title} — Pack séjour`} />
+        <meta property="og:description" key="og-desc" content={`${pack.tagline || ''} · Fik Conciergerie Oran`} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">
@@ -254,7 +254,7 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
 
 export async function getServerSideProps({ params, res }) {
   try {
-    const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+    const client = supabase;
     const { data: pack, error } = await client.from('packs')
       .select('*, car:cars(id, name, image_url, available, category, seats, fuel), property:properties(id, title, city, district, status, image_url, transaction, rooms)')
       .eq('id', params.id).single();

@@ -2,7 +2,7 @@ import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../../lib/db';
 import { Tag, Fuel, Gauge, Calendar, Settings, MapPin, ArrowLeft, MessageCircle, CheckCircle, Car } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -37,7 +37,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
   useEffect(() => {
     if (vehicle?.id) {
       trackPageView(`/vente-voitures/${vehicle.id}`, null);
-      const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+      const client = supabase;
       client.from('vehicle_sale_photos').select('url, position').eq('vehicle_id', vehicle.id).order('position')
         .then(({ data }) => { if (data?.length) setPhotos(data.map(p => p.url)); });
     }
@@ -91,8 +91,8 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
         <meta name="description" content={`${vehicle.brand} ${vehicle.model} à vendre à Oran${vehicle.price ? ` — ${Number(vehicle.price).toLocaleString('fr-FR')} ${cur(vehicle.currency)}` : ''}.`} />
         {(allPhotos[0] || vehicle.image_url) && <meta property="og:image" key="og-image" content={allPhotos[0] || vehicle.image_url} />}
         {(allPhotos[0] || vehicle.image_url) && <meta name="twitter:image" key="tw-image" content={allPhotos[0] || vehicle.image_url} />}
-        <meta property="og:title" content={`${vehicle.brand} ${vehicle.model} — À vendre`} />
-        <meta property="og:description" content={`${vehicle.price ? Number(vehicle.price).toLocaleString('fr-FR') + ' ' + cur(vehicle.currency) : 'Prix sur demande'} · Fik Conciergerie Oran`} />
+        <meta property="og:title" key="og-title" content={`${vehicle.brand} ${vehicle.model} — À vendre`} />
+        <meta property="og:description" key="og-desc" content={`${vehicle.price ? Number(vehicle.price).toLocaleString('fr-FR') + ' ' + cur(vehicle.currency) : 'Prix sur demande'} · Fik Conciergerie Oran`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'Car',
@@ -217,7 +217,7 @@ export default function VehicleSaleDetail({ vehicle, photos: initialPhotos }) {
 
 export async function getServerSideProps({ params, res }) {
   try {
-    const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+    const client = supabase;
     const { data: vehicle, error } = await client.from('vehicles_for_sale').select('*').eq('id', params.id).single();
     if (!vehicle) res.statusCode = !error || ['PGRST116', '22P02'].includes(error.code) ? 404 : 503;
     return { props: { vehicle: vehicle || null, photos: [] } };

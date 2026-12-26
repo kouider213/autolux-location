@@ -5,7 +5,7 @@ import { ArrowLeft, Car, X } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { es } from '../lib/es';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { visibleCars } from '../lib/agencies';
 import { minAgeFor, passportFor } from '../lib/rules';

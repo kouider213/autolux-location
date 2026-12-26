@@ -143,8 +143,8 @@ export default function Entreprises() {
         <link rel="alternate" hrefLang="ar" href={`${BASE}/entreprises?lang=ar`} />
         <link rel="alternate" hrefLang="x-default" href={`${BASE}/entreprises`} />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content={L('Fik Conciergerie — Service dédié aux entreprises à Oran', 'فيك — خدمة مخصصة للشركات في وهران', 'Fik Conciergerie — Corporate service in Oran')} />
-        <meta property="og:description" content={L('Véhicule avec chauffeur, logement et accompagnement clé en main pour vos équipes et partenaires à Oran.', 'سيارة مع سائق، سكن ومرافقة لفرقكم في وهران.', 'Car with driver, housing and full support for your teams and partners in Oran.')} />
+        <meta property="og:title" key="og-title" content={L('Fik Conciergerie — Service dédié aux entreprises à Oran', 'فيك — خدمة مخصصة للشركات في وهران', 'Fik Conciergerie — Corporate service in Oran')} />
+        <meta property="og:description" key="og-desc" content={L('Véhicule avec chauffeur, logement et accompagnement clé en main pour vos équipes et partenaires à Oran.', 'سيارة مع سائق، سكن ومرافقة لفرقكم في وهران.', 'Car with driver, housing and full support for your teams and partners in Oran.')} />
         <meta property="og:image" content={`${BASE}/entreprises-hero.jpg`} />
         <meta property="og:url" content={`${BASE}/entreprises`} />
         <meta name="twitter:card" content="summary_large_image" />
