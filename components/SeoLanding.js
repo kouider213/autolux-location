@@ -28,7 +28,7 @@ export default function SeoLanding({
   slug, metaTitle, metaDesc, h1a, h1b, intro, bullets = [], why = [], faq = [],
   ctaPrimary, ctaSecondary, breadcrumbName, serviceType = 'Service',
   guide = [], cars = [], carsTitle, related = [], carsFirst = false,
-  pageLang = null,
+  pageLang = null, children = null, updated = '', place = '', country = false,
   ctaTitle = 'Prêt à réserver ?', ctaText = 'Réponse rapide sur WhatsApp, 7j/7. Sans caution, papiers gérés sur place.',
 }) {
   const { lang, rules, agency, P } = useLang();
@@ -38,7 +38,7 @@ export default function SeoLanding({
   h1b = R(h1b); ctaText = R(ctaText); metaTitle = R(metaTitle); metaDesc = R(metaDesc);
   if (agency) { h1a = P(h1a); metaTitle = P(metaTitle); metaDesc = P(metaDesc); breadcrumbName = P(breadcrumbName); carsTitle = P(carsTitle); related = related.map((r) => (r.keep ? r : R(r))); ctaPrimary = R(ctaPrimary); ctaSecondary = R(ctaSecondary); }
   if (metaTitle.length > 62) metaTitle = metaTitle.replace(/\s*\|\s*Fik Conciergerie$/, ' | Fik');   // Google coupe après ~60 caractères
-  const esTitle = useTranslated(breadcrumbName || h1a);   // titre de l'onglet dans la langue du visiteur
+  const esTitle = useTranslated(pageLang ? '' : breadcrumbName || h1a);   // titre de l'onglet dans la langue du visiteur
   const settings = useSettings();
   const wa = (msg) => waLink(settings, msg);
   const [open, setOpen] = useState(0);
@@ -78,7 +78,7 @@ export default function SeoLanding({
         description: metaDesc,
         provider: { '@type': 'LocalBusiness', name: 'Fik Conciergerie', address: { '@type': 'PostalAddress', addressLocality: agency?.city || 'Oran', addressCountry: agency?.country || 'DZ' } },
         ...(pageLang ? { availableLanguage: pageLang } : {}),
-        areaServed: { '@type': 'City', name: agency?.city || 'Oran' },
+        areaServed: country ? { '@type': 'Country', name: 'Algérie' } : { '@type': 'City', name: agency?.city || 'Oran' },
         url: `${BASE}/${slug}`,
       },
       {
@@ -116,7 +116,7 @@ export default function SeoLanding({
           <div className="absolute top-20 end-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 text-gold-400 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              <MapPin size={11} /> <T>{W ? W.place : placeText('Oran, Algérie', agency)}</T>
+              <MapPin size={11} /> <T>{place || (W ? W.place : placeText('Oran, Algérie', agency))}</T>
             </div>
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-5">
               <T>{h1a}</T> <span className={`bg-gradient-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-transparent ${pageLang === 'ar' ? 'pb-1' : 'italic'}`}><T>{h1b}</T></span>
@@ -132,6 +132,7 @@ export default function SeoLanding({
         <div className="pb-28 px-5">
           <div className="max-w-4xl mx-auto">
 
+            {children}
             {carsFirst && carsBlock}
 
             {/* Bullets */}
@@ -194,6 +195,8 @@ export default function SeoLanding({
                 </div>
               </div>
             )}
+
+            {updated && <p className="text-white/50 text-xs leading-relaxed mb-8 text-center"><T>{updated}</T></p>}
 
             {/* CTA final */}
             <div className="bg-gradient-to-br from-gold-500/[0.08] to-transparent border border-gold-500/15 rounded-3xl p-8 md:p-10 text-center">

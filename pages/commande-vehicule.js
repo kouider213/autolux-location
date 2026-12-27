@@ -1,7 +1,8 @@
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState, cloneElement, isValidElement } from 'react';
+import { useState, useEffect, cloneElement, isValidElement } from 'react';
+import { useRouter } from 'next/router';
 import {
   Globe, Search, FileCheck, Wallet, Truck, ShieldCheck, AlertTriangle,
   Send, Car, MapPin, Gauge, Fuel, Settings, Calendar, Palette, MessageCircle, CheckCircle2, Copy, Loader2,
@@ -19,7 +20,7 @@ const COND_KEYS = ['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11'];
 
 const emptyForm = {
   nom: '', prenom: '', whatsapp: '', ville: '',
-  type: '', marque: '', modele: '', annee_min: '', km_max: '',
+  situation: '', type: '', marque: '', modele: '', annee_min: '', km_max: '',
   carburant: '', boite: '', budget: '', devise: 'EUR',
   origine: '', delai: '', couleur: '', options: '',
   etat: 'occasion', liens: '', message: '', referral: '',
@@ -45,6 +46,23 @@ export default function CommandeVehiculePage() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult]   = useState(null); // { ref }
 
+  // Arrivée depuis le calculateur ou le test « puis-je importer ? » : on ne redemande pas ce qui est déjà répondu
+  const router = useRouter();
+  useEffect(() => {
+    if (!router.isReady) return;
+    const q = router.query, one = (v) => (typeof v === 'string' ? v : ''), p = {};
+    if (['resident', 'retour', 'etranger'].includes(q.situation)) p.situation = q.situation;
+    const c = { essence: 'essence', hybride: 'hybride', electrique: 'électrique' }[one(q.carburant)]; if (c) p.carburant = c;
+    if (/^\d{3,7}$/.test(one(q.budget))) p.budget = q.budget;
+    if (Object.keys(p).length) setForm((s) => ({ ...s, ...p }));
+  }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  const SITU = {
+    resident: L('Je réside en Algérie', 'أقيم في الجزائر', 'I live in Algeria'),
+    retour: L('Je rentre définitivement (CCR)', 'أعود نهائياً (CCR)', 'I am moving back for good (CCR)'),
+    etranger: L('Je vis à l’étranger', 'أعيش في الخارج', 'I live abroad'),
+  };
+  const exYear = String(new Date().getFullYear() - 1);
+
   const set = (f) => (e) => setForm(s => ({ ...s, [f]: e.target.value }));
   const cur = form.devise === 'DZD' ? 'DA' : '€';
   const ar = lang === 'ar';
@@ -59,6 +77,7 @@ export default function CommandeVehiculePage() {
       L.push(`الاسم : ${form.nom} ${form.prenom}`);
       L.push(`واتساب : ${form.whatsapp}`);
       if (form.ville) L.push(`المدينة/البلد : ${form.ville}`);
+      if (form.situation) L.push(`الوضعية : ${SITU[form.situation]}`);
       L.push('');
       L.push('*🚘 السيارة المطلوبة*');
       if (form.type)    L.push(`النوع : ${form.type}`);
@@ -90,6 +109,7 @@ export default function CommandeVehiculePage() {
       L.push(`Name: ${form.nom} ${form.prenom}`);
       L.push(`WhatsApp: ${form.whatsapp}`);
       if (form.ville) L.push(`City/Country: ${form.ville}`);
+      if (form.situation) L.push(`Situation: ${SITU[form.situation]}`);
       L.push('');
       L.push('*🚘 VEHICLE WANTED*');
       if (form.type)    L.push(`Type: ${form.type}`);
@@ -120,6 +140,7 @@ export default function CommandeVehiculePage() {
     L.push(`Nom : ${form.nom} ${form.prenom}`);
     L.push(`WhatsApp : ${form.whatsapp}`);
     if (form.ville) L.push(`Ville/Pays : ${form.ville}`);
+    if (form.situation) L.push(`Situation : ${SITU[form.situation]}`);
     L.push('');
     L.push('*🚘 VÉHICULE RECHERCHÉ*');
     if (form.type)    L.push(`Type : ${form.type}`);
@@ -147,7 +168,9 @@ export default function CommandeVehiculePage() {
   const handleSubmit = async () => {
     const E = ar
       ? { name: 'الاسم واللقب إجباريان.', wa: 'رقم واتساب إجباري.', veh: 'حدّد على الأقل نوع أو ماركة السيارة.', acc: 'يجب الموافقة على الشروط لإرسال الطلب.' }
-      : { name: 'Nom et prénom obligatoires.', wa: 'Numéro WhatsApp obligatoire.', veh: 'Indiquez au moins le type ou la marque du véhicule.', acc: 'Vous devez accepter les conditions pour envoyer la demande.' };
+      : lang === 'en'
+        ? { name: 'Please enter your first and last name.', wa: 'Please enter your WhatsApp number.', veh: 'Please give at least the type or make of the car.', acc: 'Please accept the conditions to send your request.' }
+        : { name: es(lang, 'Nom et prénom obligatoires.'), wa: es(lang, 'Numéro WhatsApp obligatoire.'), veh: es(lang, 'Indiquez au moins le type ou la marque du véhicule.'), acc: es(lang, 'Vous devez accepter les conditions pour envoyer la demande.') };
     if (!form.nom.trim() || !form.prenom.trim()) { setError(E.name); return; }
     if (!form.whatsapp.trim()) { setError(E.wa); return; }
     if (!form.marque.trim() && !form.type.trim()) { setError(E.veh); return; }
@@ -164,7 +187,7 @@ export default function CommandeVehiculePage() {
           client_name: `${form.nom} ${form.prenom}`.trim(), client_phone: form.whatsapp, client_city: form.ville, lang,
           vehicle_brand: form.marque, vehicle_model: form.modele, vehicle_year: form.annee_min, vehicle_type: form.type,
           vehicle_fuel: form.carburant, vehicle_gearbox: form.boite, vehicle_color: form.couleur,
-          vehicle_specs: [form.options, form.km_max ? `Km max: ${form.km_max}` : '', form.etat ? `État: ${form.etat}` : '', form.liens, form.message].filter(Boolean).join(' · '),
+          vehicle_specs: [form.situation ? `Client : ${{ resident: 'réside en Algérie', retour: 'retour définitif (CCR)', etranger: 'vit à l’étranger' }[form.situation]}` : '', form.options, form.km_max ? `Km max: ${form.km_max}` : '', form.etat ? `État: ${form.etat}` : '', form.liens, form.message].filter(Boolean).join(' · '),
           budget: form.budget || null, currency: form.devise, country_origin: form.origine, deadline: form.delai,
           referral_code: form.referral || null,
         }),
@@ -175,8 +198,10 @@ export default function CommandeVehiculePage() {
 
     setSubmitting(false);
     const wmsg = buildMessage() + (ref ? `\n\n${ar ? 'رقم طلبي' : lang === 'en' ? 'My order no.' : es(lang, 'N° de ma commande')} : ${ref}` : '');
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(wmsg)}`, '_blank');
-    if (ref) { setResult({ ref }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    const waUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(wmsg)}`;
+    const w = window.open(waUrl, '_blank');
+    if (!ref && !w) window.location.href = waUrl;   // iPhone : fenêtre bloquée et rien d'enregistré → on ouvre WhatsApp ici
+    if (ref) { setResult({ ref, waUrl }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     // Conversion tracking (GA4 + Meta Pixel) — non-bloquant
     trackEvent('import_order', { budget: form.budget || null, marque: form.marque || null });
   };
@@ -219,15 +244,16 @@ export default function CommandeVehiculePage() {
             <section className="max-w-2xl mx-auto">
               <div className="bg-gradient-to-b from-emerald-500/[0.08] to-[#111] border border-emerald-500/25 rounded-3xl p-7 text-center">
                 <div className="w-14 h-14 bg-emerald-500/15 rounded-full flex items-center justify-center mx-auto mb-4"><CheckCircle2 size={26} className="text-emerald-400" /></div>
-                <h2 className="text-white font-bold text-xl mb-2">{ar ? 'تم تسجيل طلبك ✅' : 'Votre demande est enregistrée ✅'}</h2>
-                <p className="text-white/45 text-sm mb-5">{ar ? 'احتفظ برقم طلبك لتتبّع استيراد سيارتك في أي وقت.' : 'Conservez votre numéro de commande pour suivre votre importation à tout moment.'}</p>
+                <h2 className="text-white font-bold text-xl mb-2">{L('Votre demande est enregistrée ✅', 'تم تسجيل طلبك ✅', 'Your request is registered ✅')}</h2>
+                <p className="text-white/45 text-sm mb-5">{L('Conservez votre numéro de commande pour suivre votre importation à tout moment.', 'احتفظ برقم طلبك لتتبّع استيراد سيارتك في أي وقت.', 'Keep your order number to track your import at any time.')}</p>
                 <div className="inline-flex items-center gap-3 bg-white/[0.05] border border-white/10 rounded-xl px-5 py-3 mb-5">
                   <span className="font-mono font-bold text-gold-400 text-lg tracking-wider">{result.ref}</span>
                   <button onClick={copyRef} className="text-white/40 hover:text-gold-400" aria-label="Copier"><Copy size={16} /></button>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
-                  <Link href={`/suivi-import/${result.ref}`} className="btn-gold px-6 py-3 justify-center"><Search size={15} />{ar ? 'تتبّع طلبي' : 'Suivre ma commande'}</Link>
-                  <button onClick={() => setResult(null)} className="border border-white/12 text-white/60 hover:text-white rounded-xl px-6 py-3 text-sm font-semibold">{ar ? 'طلب آخر' : 'Nouvelle demande'}</button>
+                  <Link href={`/suivi-import/${result.ref}`} className="btn-gold px-6 py-3 justify-center"><Search size={15} />{L('Suivre ma commande', 'تتبّع طلبي', 'Track my order')}</Link>
+                  <a href={result.waUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-[#062a14] font-bold rounded-xl px-6 py-3 text-sm"><MessageCircle size={15} />{L('Envoyer sur WhatsApp', 'إرسال عبر واتساب', 'Send on WhatsApp')}</a>
+                  <button onClick={() => setResult(null)} className="border border-white/12 text-white/60 hover:text-white rounded-xl px-6 py-3 text-sm font-semibold">{L('Nouvelle demande', 'طلب آخر', 'New request')}</button>
                 </div>
               </div>
             </section>
@@ -272,6 +298,11 @@ export default function CommandeVehiculePage() {
                 </div>
               </div>
 
+              {/* Situation : c'est elle qui décide des règles d'importation */}
+              <Field label={L('Votre situation (pour une importation)', 'وضعيتك (للاستيراد)', 'Your situation (for an import)')}>
+                <select value={form.situation} onChange={set('situation')} className={inputCls}><option value="">{L('À préciser', 'للتحديد', 'To be specified')}</option>{Object.entries(SITU).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+              </Field>
+
               {/* Véhicule */}
               <div>
                 <p className="text-gold-400/80 text-[11px] font-black uppercase tracking-widest mb-4">{t('os.vehicle')}</p>
@@ -280,8 +311,8 @@ export default function CommandeVehiculePage() {
                   <Field label={t('f.marque')}><input aria-label="Volkswagen" value={form.marque} onChange={set('marque')} placeholder="Volkswagen" className={inputCls} /></Field>
                   <Field label={t('f.modele')}><input aria-label="Golf 8" value={form.modele} onChange={set('modele')} placeholder="Golf 8" className={inputCls} /></Field>
                   <Field label={t('f.etat')}><select value={form.etat} onChange={set('etat')} className={inputCls}><option value="occasion">{t('f.etat_occ')}</option><option value="neuf">{t('f.etat_neuf')}</option><option value="indifferent">{t('f.etat_ind')}</option></select></Field>
-                  <Field label={t('f.annee')} icon={Calendar}><input aria-label="2018" type="number" value={form.annee_min} onChange={set('annee_min')} placeholder="2018" className={inputCls} /></Field>
-                  <Field label={t('f.km')} icon={Gauge}><input aria-label="80000" type="number" value={form.km_max} onChange={set('km_max')} placeholder="80000" className={inputCls} /></Field>
+                  <Field label={t('f.annee')} icon={Calendar}><input aria-label={exYear} type="number" value={form.annee_min} onChange={set('annee_min')} placeholder={exYear} className={inputCls} /></Field>
+                  <Field label={t('f.km')} icon={Gauge}><input aria-label="30000" type="number" value={form.km_max} onChange={set('km_max')} placeholder="30000" className={inputCls} /></Field>
                   <Field label={t('f.carburant')} icon={Fuel}><select value={form.carburant} onChange={set('carburant')} className={inputCls}><option value="">{t('f.indifferent')}</option><option value="essence">{lang === 'ar' ? 'بنزين' : lang === 'en' ? 'Petrol' : es(lang, 'Essence')}</option><option value="diesel">{lang === 'ar' ? 'ديزل' : 'Diesel'}</option><option value="hybride">{lang === 'ar' ? 'هجين' : lang === 'en' ? 'Hybrid' : es(lang, 'Hybride')}</option><option value="électrique">{lang === 'ar' ? 'كهربائي' : lang === 'en' ? 'Electric' : es(lang, 'Électrique')}</option></select>{form.carburant === 'diesel' && <span className="block text-amber-300/90 text-xs mt-2 leading-relaxed">{L('Le diesel de moins de 3 ans n’est pas accepté à l’importation. On peut le chercher en Algérie.', 'الديزل أقل من 3 سنوات غير مقبول للاستيراد. يمكننا البحث عنه في الجزائر.', 'Diesel cars under 3 years old cannot be imported. We can look for one in Algeria.')}</span>}</Field>
                   <Field label={t('f.boite')} icon={Settings}><select value={form.boite} onChange={set('boite')} className={inputCls}><option value="">{t('f.indifferent')}</option><option value="automatique">{lang === 'ar' ? 'أوتوماتيك' : lang === 'en' ? 'Automatic' : es(lang, 'Automatique')}</option><option value="manuelle">{lang === 'ar' ? 'يدوي' : lang === 'en' ? 'Manual' : es(lang, 'Manuelle')}</option></select></Field>
                   <Field label={t('f.couleur')} icon={Palette}><input aria-label={lang === 'ar' ? 'أسود، أبيض...' : lang === 'en' ? 'Black, white...' : es(lang, 'Noir, blanc...')} value={form.couleur} onChange={set('couleur')} placeholder={lang === 'ar' ? 'أسود، أبيض...' : lang === 'en' ? 'Black, white...' : es(lang, 'Noir, blanc...')} className={inputCls} /></Field>
@@ -297,7 +328,7 @@ export default function CommandeVehiculePage() {
                     <div className="col-span-2"><Field label={t('f.budget')}><input aria-label="15000" type="number" value={form.budget} onChange={set('budget')} placeholder="15000" className={inputCls} /></Field></div>
                     <Field label={t('f.devise')}><select value={form.devise} onChange={set('devise')} className={inputCls}><option value="EUR">EUR</option><option value="DZD">DZD</option></select></Field>
                   </div>
-                  <Field label={t('f.origine')} icon={Globe}><input aria-label={lang === 'ar' ? 'فرنسا، ألمانيا...' : lang === 'en' ? 'France, Germany...' : es(lang, 'France, Allemagne...')} value={form.origine} onChange={set('origine')} placeholder={lang === 'ar' ? 'فرنسا، ألمانيا...' : lang === 'en' ? 'France, Germany...' : es(lang, 'France, Allemagne...')} className={inputCls} /></Field>
+                  <Field label={t('f.origine')} icon={Globe}><input aria-label={lang === 'ar' ? 'ألمانيا، الصين...' : lang === 'en' ? 'Germany, China...' : es(lang, 'Allemagne, Chine...')} value={form.origine} onChange={set('origine')} placeholder={lang === 'ar' ? 'ألمانيا، الصين...' : lang === 'en' ? 'Germany, China...' : es(lang, 'Allemagne, Chine...')} className={inputCls} /></Field>
                   <Field label={t('f.delai')}><input aria-label={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} value={form.delai} onChange={set('delai')} placeholder={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} className={inputCls} /></Field>
                   <Field label={t('f.liens')}><input aria-label="https://..." value={form.liens} onChange={set('liens')} type="url" inputMode="url" placeholder="https://..." className={inputCls} /></Field>
                 </div>

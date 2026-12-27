@@ -27,7 +27,12 @@ const TEXT = `# Fik Conciergerie (FK Location) — Oran, Algérie
 - [Toutes les voitures et prix](https://fikconciergerie.com/cars)
 - [Réserver](https://fikconciergerie.com/reservation)
 - [Vente de voitures à Oran](https://fikconciergerie.com/vente-voitures)
-- [Importation de voiture en Algérie](https://fikconciergerie.com/importation-voiture-algerie)
+- [Importation de voiture en Algérie](https://fikconciergerie.com/importation-voiture-algerie): devis écrit, achat au nom du client, suivi jusqu'à Oran
+- [Voiture de moins de 3 ans en Algérie](https://fikconciergerie.com/voiture-moins-de-3-ans-algerie): règles 2027, papiers, tolérance de 6 mois
+- [Dédouanement d'une voiture en Algérie](https://fikconciergerie.com/dedouanement-voiture-algerie): calculateur et exemple détaillé
+- [Importer une voiture de Chine](https://fikconciergerie.com/importation-voiture-chine-algerie): coût, délais, pièges
+- [Voiture avec un CCR](https://fikconciergerie.com/voiture-ccr-algerie): retour définitif, moins de 5 ans
+- Importation en arabe : [استيراد سيارة إلى الجزائر](https://fikconciergerie.com/ar/istirad/sayara-ila-aljazair) ; in English: [Import a car to Algeria](https://fikconciergerie.com/en/import/car-to-algeria)
 - [Immobilier à Oran](https://fikconciergerie.com/immobilier-oran)
 - [Conciergerie à Oran](https://fikconciergerie.com/conciergerie-oran)
 - [Packs séjour](https://fikconciergerie.com/packs)

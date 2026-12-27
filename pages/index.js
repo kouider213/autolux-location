@@ -673,7 +673,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
               {[
                 { icon: Car,       title: t('poles.rental.title'),       desc: t('poles.rental.desc'),       href: '/cars',               cta: t('poles.rental.cta') },
                 { icon: Tag,       title: t('poles.sale.title'),         desc: t('poles.sale.desc'),         href: '/vente-voitures',     cta: t('poles.sale.cta') },
-                { icon: Ship,      title: t('poles.import.title'),       desc: t('poles.import.desc'),       href: '/commande-vehicule',  cta: t('poles.import.cta') },
+                { icon: Ship,      title: t('poles.import.title'),       desc: t('poles.import.desc'),       href: '/importation-voiture-algerie',  cta: t('poles.import.cta') },
                 { icon: Building2, title: t('poles.immo.title'),         desc: t('poles.immo.desc'),         href: '/immo',               cta: t('poles.immo.cta') },
                 { icon: Package,   title: t('poles.packs.title'),        desc: t('poles.packs.desc'),        href: '/packs',              cta: t('poles.packs.cta') },
                 { icon: Sparkles,  title: t('poles.conciergerie.title'), desc: t('poles.conciergerie.desc'), href: '/contact',            cta: t('poles.conciergerie.cta') },

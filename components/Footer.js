@@ -156,7 +156,11 @@ export default function Footer() {
             ...(lang === 'fr' ? [{ h: '/ar/kira-sayarat-wahran', l: 'كراء السيارات في وهران' }, { h: '/en/car-rental-oran', l: 'Car rental Oran' }] : []),
             { h: '/vente-voiture-oran', l: 'Vente voiture Oran' },
             { h: '/vente-voiture-occasion-oran', l: 'Voiture occasion Oran' },
-            { h: '/importation-voiture-algerie', l: 'Importation véhicule' },
+            { h: '/importation-voiture-algerie', l: 'Importation voiture Algérie' },
+            { h: '/voiture-moins-de-3-ans-algerie', l: 'Voiture de moins de 3 ans' },
+            { h: '/dedouanement-voiture-algerie', l: 'Calculer la douane' },
+            { h: '/importation-voiture-chine-algerie', l: 'Importer depuis la Chine' },
+            { h: '/voiture-ccr-algerie', l: 'Retour définitif (CCR)' },
             { h: '/immobilier-oran', l: 'Immobilier Oran' },
           ].map(x => (
             <Link key={x.h} href={altsFor(x.h)?.[lang] || x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors"><T>{x.l}</T></Link>

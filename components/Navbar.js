@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { Menu, X, LayoutDashboard, LogOut, LogIn, CalendarCheck, Heart, ChevronDown } from 'lucide-react';
 import { menuLangs, useLang } from '../lib/i18n';
 import { useSettings } from '../lib/settings';
+import { altsFor } from '../lib/langPages';
 import { useFavorites } from '../lib/favorites';
 
 export default function Navbar({ scrollContainerRef }) {
@@ -56,7 +57,7 @@ export default function Navbar({ scrollContainerRef }) {
     { href: '/',                  label: t('nav.home') },
     { href: '/cars',              label: t('nav.rental') },
     { href: '/vente-voitures',    label: t('nav.sale') },
-    { href: '/commande-vehicule', label: t('nav.order') },
+    { href: altsFor('/importation-voiture-algerie')[lang] || '/importation-voiture-algerie', key: 'import', label: lang === 'ar' ? 'الاستيراد' : lang === 'en' ? 'Import' : es(lang, 'Importation') },
     { href: '/immo',              label: t('nav.immo') },
     { href: '/packs',             label: lang === 'ar' ? 'الباقات' : 'Packs' },
     { href: '/entreprises',       label: lang === 'ar' ? 'الشركات' : lang === 'en' ? 'Business' : es(lang, 'Entreprises') },
@@ -69,9 +70,9 @@ export default function Navbar({ scrollContainerRef }) {
     { href: '/contact',           label: t('nav.contact') },
   ];
   // Barre PC : les pages principales visibles, le reste dans « Plus » (14 liens ne tiennent pas sur une ligne).
-  const PRIMARY = ['/cars', '/vente-voitures', '/immo', '/packs', '/entreprises', '/contact'];
-  const primaryLinks = links.filter(l => PRIMARY.includes(l.href));
-  const moreLinks = links.filter(l => l.href !== '/' && !PRIMARY.includes(l.href));
+  const PRIMARY = ['/cars', '/vente-voitures', 'import', '/immo', '/packs', '/contact'];
+  const primaryLinks = links.filter(l => PRIMARY.includes(l.key || l.href));
+  const moreLinks = links.filter(l => l.href !== '/' && !PRIMARY.includes(l.key || l.href));
   const moreActive = moreLinks.some(l => l.href === router.pathname);
   const moreLabel = lang === 'ar' ? 'المزيد' : lang === 'en' ? 'More' : es(lang, 'Plus');
 
