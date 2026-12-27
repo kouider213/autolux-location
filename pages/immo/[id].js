@@ -292,15 +292,17 @@ export default function PropertyDetail({ property, photos }) {
   );
 }
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, res }) {
   try {
-    const { data: property } = await supabaseClient
+    const { data: property, error } = await supabaseClient
       .from('properties').select('*').eq('id', params.id).single();
+    if (!property && error && !['PGRST116', '22P02'].includes(error.code)) throw error;   // base en panne ≠ bien retiré
     if (!property) return { notFound: true };
 
     const { data: photoRows } = await supabaseClient
       .from('property_photos').select('url, position').eq('property_id', params.id).order('position');
 
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return {
       props: {
         property,
@@ -308,6 +310,7 @@ export async function getServerSideProps({ params }) {
       },
     };
   } catch {
-    return { notFound: true };
+    res.statusCode = 503;
+    return { props: { property: null, photos: [] } };
   }
 }

@@ -353,6 +353,7 @@ export async function getServerSideProps({ params, resolvedUrl, res }) {
       others = visibleCars(data || [], rules).filter((c) => c.image_url && Number(c.resale_price) > 0 && c.currency === car.currency && cityIdOf(rules, c.id) === city)
         .sort((a, b) => gap(a) - gap(b)).slice(0, 4).map(({ id, name, image_url, seats, fuel, resale_price, currency, category }) => ({ id, name, image_url, seats, fuel, resale_price, currency, category }));
     } catch {}
+    if (car) res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');   // 27/12 : fiche gardée 1 min près du visiteur, ouverture bien plus rapide
     return { props: { car: car || null, others, rules, ...(city !== ORAN ? { agencyId: city } : {}) } };
   } catch {
     res.statusCode = 503;

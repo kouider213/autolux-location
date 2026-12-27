@@ -1,5 +1,7 @@
 import { CAR_TYPES, typeHref } from '../lib/carTypes';
 import { es } from '../lib/es';
+import { T } from '../lib/autoTranslate';
+import { altsFor } from '../lib/langPages';
 import { cityHref } from '../lib/agencies';
 import Link from 'next/link';
 import { MapPin, MessageCircle, Star, Instagram, Music2, Facebook, Mail, Phone } from 'lucide-react';
@@ -150,14 +152,13 @@ export default function Footer() {
             { h: '/location-voiture-oran', l: 'Location voiture Oran' },
             { h: '/location-voiture-aeroport-oran', l: 'Location aéroport Oran' },
             ...CAR_TYPES.map((t) => ({ h: typeHref(t), l: t.label })),
-            { h: '/ar/kira-sayarat-wahran', l: 'كراء السيارات في وهران' },
-            { h: '/en/car-rental-oran', l: 'Car rental Oran' },
+            ...(lang === 'fr' ? [{ h: '/ar/kira-sayarat-wahran', l: 'كراء السيارات في وهران' }, { h: '/en/car-rental-oran', l: 'Car rental Oran' }] : []),
             { h: '/vente-voiture-oran', l: 'Vente voiture Oran' },
             { h: '/vente-voiture-occasion-oran', l: 'Voiture occasion Oran' },
             { h: '/importation-voiture-algerie', l: 'Importation véhicule' },
             { h: '/immobilier-oran', l: 'Immobilier Oran' },
           ].map(x => (
-            <Link key={x.h} href={x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
+            <Link key={x.h} href={altsFor(x.h)?.[lang] || x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors"><T>{x.l}</T></Link>
           ))}
         </div>
 

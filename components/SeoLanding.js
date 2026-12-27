@@ -1,10 +1,11 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import { Check, MessageCircle, ArrowRight, MapPin, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useLang } from '../lib/i18n';
+import { altsFor } from '../lib/langPages';
 import { T as AutoT } from '../lib/autoTranslate';
 import { localizeValue } from '../lib/i18n';
 import { useSettings, waLink } from '../lib/settings';
@@ -40,6 +41,13 @@ export default function SeoLanding({
   const settings = useSettings();
   const wa = (msg) => waLink(settings, msg);
   const [open, setOpen] = useState(0);
+  // Cette page existe en vraie version arabe / anglaise : le visiteur qui lit dans cette langue y va
+  useEffect(() => {
+    const to = !pageLang && lang !== 'fr' && altsFor(`/${slug}`)?.[lang];
+    if (!to) return;
+    const q = new URLSearchParams(window.location.search); q.delete('lang');
+    window.location.replace(to + (q.toString() ? `?${q}` : ''));
+  }, [lang, slug, pageLang]);
 
   // Voitures (vraies, depuis la base) : liens directs vers chaque fiche
   const carsBlock = cars.length > 0 && (
@@ -107,7 +115,7 @@ export default function SeoLanding({
           <div className="absolute top-20 end-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 text-gold-400 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              <MapPin size={11} /> {W ? W.place : placeText('Oran, Algérie', agency)}
+              <MapPin size={11} /> <T>{W ? W.place : placeText('Oran, Algérie', agency)}</T>
             </div>
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-5">
               <T>{h1a}</T> <span className={`bg-gradient-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-transparent ${pageLang === 'ar' ? 'pb-1' : 'italic'}`}><T>{h1b}</T></span>

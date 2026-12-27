@@ -60,7 +60,7 @@ export default function LoginPage() {
         <title>Connexion — Fik Conciergerie</title>
       </Head>
 
-      <div className="grain relative overflow-hidden min-h-screen bg-[#0e0e0e] flex items-center justify-center px-5">
+      <div dir="ltr" className="grain relative overflow-hidden min-h-screen bg-[#0e0e0e] flex items-center justify-center px-5">
         {/* Background elements */}
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/20 to-transparent" />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />

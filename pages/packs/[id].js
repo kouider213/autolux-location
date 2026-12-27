@@ -260,6 +260,7 @@ export async function getServerSideProps({ params, res }) {
       .select('*, car:cars(id, name, image_url, available, category, seats, fuel), property:properties(id, title, city, district, status, image_url, transaction, rooms)')
       .eq('id', params.id).single();
     if (!pack) res.statusCode = !error || ['PGRST116', '22P02'].includes(error.code) ? 404 : 503;
+    else res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return { props: { pack: pack || null, photos: [] } };
   } catch {
     res.statusCode = 503;

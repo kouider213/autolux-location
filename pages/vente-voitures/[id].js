@@ -221,6 +221,7 @@ export async function getServerSideProps({ params, res }) {
     const client = supabase;
     const { data: vehicle, error } = await client.from('vehicles_for_sale').select('*').eq('id', params.id).single();
     if (!vehicle) res.statusCode = !error || ['PGRST116', '22P02'].includes(error.code) ? 404 : 503;
+    else res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return { props: { vehicle: vehicle || null, photos: [] } };
   } catch {
     res.statusCode = 503;
