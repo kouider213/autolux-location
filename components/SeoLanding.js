@@ -1,3 +1,4 @@
+import AltPrice from './AltPrice';
 import Head from 'next/head';
 import Link from 'next/link';
 import { Check, MessageCircle, ArrowRight, MapPin, ChevronDown } from 'lucide-react';
@@ -62,6 +63,7 @@ export default function SeoLanding({
               <p className="text-white font-semibold">{c.name}</p>
               {c.seats ? <p className="text-white/55 text-xs mt-1"><T>{W ? W.seats(c.seats) : `${c.seats} places`}</T>{c.transmission ? <> · <T>{val(c.transmission)}</T></> : null}{c.fuel ? <> · <T>{val(c.fuel)}</T></> : null}</p> : null}
               {c.resale_price ? <p className="text-gold-400 font-bold mt-2 whitespace-nowrap">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/50 text-xs font-normal"> / <T>{W ? W.day : 'jour'}</T></span></p> : null}
+              <AltPrice id={c.id} amount={c.resale_price} currency={c.currency} className="block text-white/60 text-xs mt-0.5" />
             </div>
           </Link>
         ))}

@@ -1,3 +1,4 @@
+import AltPrice from '../../components/AltPrice';
 import TripPrice, { useTrip } from '../../components/TripPrice';
 import { carShare } from '../../lib/ogPages';
 import { es } from '../../lib/es';
@@ -138,6 +139,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
               <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums">
                 {(Number(car.resale_price) * (trip.query ? trip.days : 1)).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}{!trip.query && <span className="text-sm font-body text-white/25 ms-1">{t('d.perday')}</span>}
               </p>
+              <AltPrice id={car.id} amount={Number(car.resale_price) * (trip.query ? trip.days : 1)} currency={car.currency} className="block text-white/65 text-xs mt-1" />
             </div>
             <div className="flex gap-2 flex-1 justify-end">
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
@@ -234,9 +236,10 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
                     <span className="font-display font-black text-gold-gradient text-3xl">{t('d.on_demand')}</span>
                   )}
                 </div>
+                <AltPrice id={car.id} amount={car.resale_price} currency={car.currency} className="block text-white/70 text-lg mt-2" suffix={t('d.perday')} />
               </div>
 
-              {Number(car.resale_price) > 0 && (availMode || car.available !== false) && <TripPrice trip={trip} minDays={minDays} price={Number(car.resale_price)} cur={car.currency === 'EUR' ? '€' : 'DA'} lang={lang} />}
+              {Number(car.resale_price) > 0 && (availMode || car.available !== false) && <TripPrice trip={trip} minDays={minDays} price={Number(car.resale_price)} cur={car.currency === 'EUR' ? '€' : 'DA'} id={car.id} currency={car.currency} lang={lang} />}
 
               {/* Specs grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -327,6 +330,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
                       <h3 className="font-body text-white font-semibold text-sm md:text-base leading-tight line-clamp-1">{c.name}</h3>
                       <p className="text-white/50 text-xs mt-1 line-clamp-1">{[`${c.seats || 5} ${t('b.places').toLowerCase()}`, localizeValue(c.fuel, lang)?.toLowerCase()].filter(Boolean).join(' · ')}</p>
                       <p className="mt-2 text-gold-400 font-bold tabular-nums">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 font-normal text-xs ms-1">{t('d.perday')}</span></p>
+                      <AltPrice id={c.id} amount={c.resale_price} currency={c.currency} className="block text-white/60 text-xs mt-1" />
                     </div>
                   </Link>
                 ))}

@@ -1,3 +1,4 @@
+import AltPrice from '../components/AltPrice';
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -651,6 +652,7 @@ export default function ReservationPage({ cars: initialCars }) {
                                       <span className="text-white/35 text-xs truncate">{car.seats ? `${car.seats} ${L('places', 'seats', 'مقاعد')}` : ''}{car.fuel ? ` · ${localizeValue(car.fuel, lang)}` : ''}</span>
                                       <span className="text-gold-400 font-bold text-sm whitespace-nowrap">{fmt(car.resale_price)} {sym(car.currency)}<span className="text-white/30 font-normal text-[11px]">{t('res.perday')}</span></span>
                                     </div>
+                                    <AltPrice id={car.id} amount={car.resale_price} currency={car.currency} className="block text-end text-white/60 text-xs" />
                                   </div>
                                 </button>
                               );
@@ -680,6 +682,7 @@ export default function ReservationPage({ cars: initialCars }) {
                               ))}
                             </div>
                             <p className="mt-3 text-gold-400 font-bold text-xl">{fmt(selectedCar.resale_price)} {sym(selectedCar.currency)}<span className="text-white/35 text-sm font-normal">{t('res.perday')}</span></p>
+                            <AltPrice id={selectedCar.id} amount={selectedCar.resale_price} currency={selectedCar.currency} className="block text-white/65 text-sm" />
                           </div>
                         </div>
                       )}
@@ -1027,6 +1030,7 @@ export default function ReservationPage({ cars: initialCars }) {
                         ? <span className="font-display text-4xl font-bold text-gold-gradient leading-none">{fmt(total)}<span className="text-lg ms-1">{sym(selectedCar?.currency)}</span></span>
                         : <span className="text-white/30 text-sm">{L('Choisissez vos dates', 'Pick your dates', 'اختر تواريخك')}</span>}
                     </div>
+                    <AltPrice id={selectedCar?.id} amount={total} currency={selectedCar?.currency} className="block text-end text-white/65 text-sm -mt-1" />
                     {total > 0 && cost.pending && <p className="text-end text-white/35 text-[11px] -mt-1">{L('+ options sur demande', '+ options on request', '+ خيارات حسب الطلب')}</p>}
                     <ul className="pt-3 space-y-2">
                       {[L('Sans caution', 'No deposit', 'بدون كفالة'), L('Kilométrage illimité', 'Unlimited mileage', 'كيلومترات غير محدودة'), L('Assurance incluse', 'Insurance included', 'التأمين مشمول'), L('Livraison possible à l\'aéroport', 'Airport delivery available', 'توصيل ممكن إلى المطار')].map(x => (
@@ -1054,6 +1058,7 @@ export default function ReservationPage({ cars: initialCars }) {
               <>
                 <p className="text-white/40 text-[11px] truncate">{selectedCar?.name} · {days} {plural(days, t('res.days'))}</p>
                 <p className="font-display text-2xl font-bold text-gold-gradient leading-tight">{fmt(total)} {sym(selectedCar?.currency)}</p>
+                <AltPrice id={selectedCar?.id} amount={total} currency={selectedCar?.currency} className="block text-white/65 text-xs" />
               </>
             ) : (
               <p className="text-white/55 text-sm truncate">

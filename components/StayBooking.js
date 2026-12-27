@@ -1,5 +1,6 @@
 // Fiche d'un bien à louer : le client voit les dates libres ou prises, choisit son séjour, voit le prix et envoie sa demande (27/12/2026).
 // Prix au jour → arrivée puis départ. Prix au mois → arrivée puis nombre de mois.
+import AltPrice from './AltPrice';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Loader2, MessageCircle, Minus, Plus, CalendarDays } from 'lucide-react';
@@ -107,6 +108,7 @@ export default function StayBooking({ property: p, lang, whatsapp, title }) {
                 <div className="flex items-end justify-between gap-3 flex-wrap">
                   <span className="text-white/70 text-sm">{lengthTxt(q.n, q.unit, lang)} × <span dir="ltr">{money(p.price, p.currency)}</span></span>
                   <span className="font-bold text-gold-400 text-3xl leading-none tabular-nums" dir="ltr">{money(q.total, p.currency)}</span>
+                  <AltPrice id={p.id} amount={q.total} currency={p.currency} className="basis-full text-end text-white/70 text-sm" />
                 </div>
               ) : <p className="text-white/75 text-sm">{x.ask}</p>}
               {p.deposit ? <p className="text-white/55 text-xs mt-3">{x.dep2(money(p.deposit, p.currency))}</p> : null}

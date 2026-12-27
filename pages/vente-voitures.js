@@ -1,3 +1,4 @@
+import AltPrice from '../components/AltPrice';
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -118,9 +119,10 @@ function VehicleCard({ v }) {
         </div>
       </div>
       <div className="p-4 pt-3 mt-auto flex flex-col gap-3">
-        <div className="flex items-baseline gap-1">
+        <div>
           {v.price ? <span className="font-body font-bold tracking-tight text-2xl text-gold-400 leading-none tabular-nums" dir="ltr">{money(v.price, v.currency)}</span>
             : <span className="text-white/60 text-sm">{t('b.price_request')}</span>}
+          <AltPrice id={v.id} amount={v.price} currency={v.currency} />
         </div>
         <div className={gone ? 'grid' : 'grid grid-cols-2 gap-2'}>
           <Link href={`/vente-voitures/${v.id}`} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-white/[0.06] hover:bg-white/10 text-white/85 transition-all">{{ en: "Details", ar: "التفاصيل", es: "Ver" }[lang] || "Voir"} <ArrowRight size={14} /></Link>

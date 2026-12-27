@@ -1,3 +1,4 @@
+import AltPrice from '../components/AltPrice';
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -148,6 +149,7 @@ function PropertyCard({ property: p, dates, free }) {
               {!isSale && <span className="text-white/60 text-[11px]">{t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}</span>}
             </div>
           ) : <span className="text-white/60 text-sm">{t('b.price_request')}</span>}
+          <AltPrice id={p.id} amount={p.price} currency={p.currency} />
         </div>
         {free != null && <p className={`inline-flex items-center gap-1.5 text-xs font-semibold ${free ? 'text-emerald-300' : 'text-amber-300/90'}`}><CalendarDays size={13} />{free ? { en: 'Free on your dates', ar: 'متاح في تواريخكم', es: 'Libre en sus fechas' }[lang] || 'Libre à vos dates' : { en: 'Taken on your dates', ar: 'محجوز في تواريخكم', es: 'Ocupado en sus fechas' }[lang] || 'Pris à vos dates'}</p>}
         <div className={gone ? 'grid' : 'grid grid-cols-2 gap-2'}>

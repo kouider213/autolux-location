@@ -1,5 +1,6 @@
 // « Trouver ma voiture » (27/12/2026) : trois questions, trois voitures expliquées. Pour le visiteur qui hésite devant la liste.
 // Tout vient des vraies fiches (places, boîte, catégorie, prix). On n'écrit jamais « disponible » : on vérifie et on confirme.
+import AltPrice from './AltPrice';
 import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Heart, MapPin, MessageCircle, RotateCcw, Route, Share2, Sparkles, Users, Wallet } from 'lucide-react';
@@ -84,7 +85,7 @@ export default function CarFinder({ cars, lang, whatsapp }) {
               <div className="p-4 flex flex-col flex-1">
                 <div className="flex items-baseline justify-between gap-3"><h3 className="text-white font-semibold text-lg font-body leading-tight">{car.name}</h3>
                   <span className="text-gold-400 font-bold text-lg font-body whitespace-nowrap tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}</span></div>
-                <span className="text-white/55 text-xs font-body text-end">{x.day}</span>
+                <span className="text-white/55 text-xs font-body text-end">{x.day}<AltPrice id={car.id} amount={car.resale_price} currency={car.currency} className="block text-white/65 text-xs mt-0.5" /></span>
                 <ul className="my-3 space-y-1.5">{why.map(([k, v]) => <li key={k} className="flex items-center gap-2 text-white/80 text-sm font-body"><Check size={14} className="text-gold-400 flex-shrink-0" />{typeof x.why[k] === 'function' ? x.why[k](v) : x.why[k]}</li>)}</ul>
                 <div className="mt-auto grid grid-cols-2 gap-2">
                   <Link href={carHref(car)} className="min-h-[46px] rounded-xl border border-white/[0.14] text-white text-sm font-semibold font-body flex items-center justify-center text-center px-2 hover:border-white/30">{x.see}</Link>

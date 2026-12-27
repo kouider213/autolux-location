@@ -1,3 +1,4 @@
+import AltPrice from '../../components/AltPrice';
 import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -121,6 +122,7 @@ export default function PropertyDetail({ property, photos, others }) {
           <div>
             <p className="text-white/40 text-xs">{isSale ? t('d.sale_price') : t('d.rent_price')}</p>
             <p className="font-display font-black text-gold-400 text-lg leading-none">{priceTxt}</p>
+            <AltPrice id={property.id} amount={property.price} currency={property.currency} className="block text-white/65 text-xs mt-1" />
           </div>
           {bookable ? <a href="#dates" className="btn-gold justify-center py-3 px-6 text-sm flex-1 max-w-[200px]"><CalendarClock size={16} />{stayTx(lang).cta}</a>
             : <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3 px-6 rounded-xl text-sm flex-1 max-w-[200px]"><MessageCircle size={16} /> {t('d.contact_short')}</a>}
@@ -218,6 +220,7 @@ export default function PropertyDetail({ property, photos, others }) {
                 ) : (
                   <div className="text-white/60 text-lg">{t('b.price_request')}</div>
                 )}
+                <AltPrice id={property.id} amount={property.price} currency={property.currency} suffix={isSale ? null : perTxt} className="block text-white/70 text-lg mt-2" />
               </div>
 
               {/* Specs */}
@@ -300,7 +303,7 @@ export default function PropertyDetail({ property, photos, others }) {
             );
           })()}
           <SimilarListings title={gone ? L('Ce bien est parti, mais regardez ceux-ci', 'هذا العقار لم يعد متاحاً، شاهد هذه', 'This one is gone, but have a look at these', 'Este ya no está, pero mire estos') : L('Vous aimerez aussi', 'قد يعجبك أيضاً', 'You may also like', 'También le puede gustar')}
-            items={(others || []).map((p) => ({ id: p.id, href: `/immo/${p.id}`, img: p.cover, title: p.title, translate: true, sub: [p.district, cityLabel(p.city, lang)].filter(Boolean).join(', '), price: p.price ? `${money(p.price, p.currency)}${(p.transaction || 'location') === 'vente' ? '' : ` ${t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}`}` : t('b.price_request') }))} />
+            items={(others || []).map((p) => ({ id: p.id, amount: p.price, currency: p.currency, href: `/immo/${p.id}`, img: p.cover, title: p.title, translate: true, sub: [p.district, cityLabel(p.city, lang)].filter(Boolean).join(', '), price: p.price ? `${money(p.price, p.currency)}${(p.transaction || 'location') === 'vente' ? '' : ` ${t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}`}` : t('b.price_request') }))} />
         </div>
       </div>
       <Footer />

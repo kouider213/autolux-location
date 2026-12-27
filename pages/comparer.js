@@ -1,3 +1,4 @@
+import AltPrice from '../components/AltPrice';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -85,7 +86,7 @@ export default function ComparePage() {
                   <div className="grid" style={grid}>
                     {cars.map((c) => (
                       <div key={c.id} className="px-3 sm:px-4 pt-1 pb-3 text-white text-sm sm:text-base font-semibold break-words first-letter:uppercase">
-                        {val(c)}{tag && tag(c) && <span className="block text-gold-400 text-xs font-semibold mt-0.5">{tag(c)}</span>}
+                        {val(c)}{label === rows[0][0] && <AltPrice id={c.id} amount={c.resale_price} currency={c.currency} className="block text-white/65 text-xs mt-0.5" />}{tag && tag(c) && <span className="block text-gold-400 text-xs font-semibold mt-0.5">{tag(c)}</span>}
                       </div>
                     ))}
                   </div>

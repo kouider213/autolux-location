@@ -1,3 +1,4 @@
+import AltPrice from '../components/AltPrice';
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -210,7 +211,7 @@ export default function CarsPage({ cars: initialCars }) {
                     <Link key={c.id} href={carHref(c)} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#131313] hover:border-gold-500/40 p-2.5 transition-colors min-w-0">
                       {c.image_url && <img src={thumb(c.image_url, 200)} alt="" loading="lazy" className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />}
                       <span className="min-w-0"><span className="block text-white text-sm font-semibold leading-tight line-clamp-2">{c.name}</span>
-                        <span className="block text-gold-400 text-sm font-bold mt-0.5">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}</span></span>
+                        <span className="block text-gold-400 text-sm font-bold mt-0.5">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}</span><AltPrice id={c.id} amount={c.resale_price} currency={c.currency} className="block text-white/60 text-xs mt-0.5" /></span>
                     </Link>
                   ))}
                 </div>
@@ -337,6 +338,7 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
             <span className="font-body font-bold tracking-tight text-2xl text-gold-gradient tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>
             <span className="text-gold-500/60 text-xs ms-0.5">{cur}</span>
             <span className="block text-white/30 text-[11px] mt-1">{t('b.per_day')}</span>
+            <AltPrice id={car.id} amount={car.resale_price} currency={car.currency} className="block text-white/65 text-xs mt-1.5" />
           </div>
           {cta}
         </div>
@@ -344,10 +346,11 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
 
       {/* Prix + action — tablette/PC */}
       <div className="hidden sm:flex p-4 items-center justify-between gap-2 border-t border-white/[0.05]">
-        <div className="flex items-baseline gap-1">
+        <div className="flex items-baseline gap-1 flex-wrap">
           <span className="font-body font-bold tracking-tight text-3xl text-gold-gradient leading-none tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>
           <span className="text-gold-500/60 text-sm">{cur}</span>
           <span className="text-white/30 text-xs">{t('b.per_day')}</span>
+          <AltPrice id={car.id} amount={car.resale_price} currency={car.currency} className="basis-full text-white/65 text-sm mt-1" />
         </div>
         <div className="flex items-center gap-2">
           <Link href={carHref(car)} aria-label={car.name}

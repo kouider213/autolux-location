@@ -1,5 +1,6 @@
 // Fiche voiture : le client choisit ses dates et voit le prix de SON séjour ; la réservation s'ouvre avec ces dates (27/12/2026).
 // Même calcul que la réservation (blocs de 24 h, durée minimum de la voiture). On n'écrit jamais « disponible ».
+import AltPrice from './AltPrice';
 import { useEffect, useState } from 'react';
 import { rentalDays, toYMD, fromYMD } from '../lib/date';
 import { daysTxt } from '../lib/agencies';
@@ -28,7 +29,7 @@ export function useTrip(minDays, carId) {
   return { ...d, set, days: short ? 0 : n, short, taken, query: ok && !short && !taken ? `&from=${d.from}&to=${d.to}` : '' };
 }
 
-export default function TripPrice({ trip, minDays, price, cur, lang }) {
+export default function TripPrice({ trip, minDays, price, cur, id, currency, lang }) {
   const x = TXT[lang] || TXT.fr, today = toYMD(new Date()), f = (n) => Number(n).toLocaleString('fr-FR');
   const field = (k, label, min) => (
     <label className="min-w-0 block">
@@ -49,6 +50,7 @@ export default function TripPrice({ trip, minDays, price, cur, lang }) {
             <span className="text-white/70 text-sm font-body pb-1">{daysTxt(trip.days, lang)} × {f(price)} {cur}</span>
             <span className="font-body font-bold text-gold-400 text-3xl leading-none tabular-nums">{f(price * trip.days)} {cur}</span>
           </div>
+          <AltPrice id={id} amount={price * trip.days} currency={currency} className="block text-end text-white/70 text-sm mt-1.5" />
           <p className="mt-3 text-white/55 text-xs font-body">{x.out}</p>
         </>)}
       </div>

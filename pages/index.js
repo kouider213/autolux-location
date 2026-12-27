@@ -1,3 +1,4 @@
+import AltPrice from '../components/AltPrice';
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -215,6 +216,7 @@ function CarCarousel({ cars }) {
                       {Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}
                     </span>
                     <span className="text-white/30 text-sm font-body ms-1">{t("cc.perday")}</span>
+                    <AltPrice id={car.id} amount={car.resale_price} currency={car.currency} className="block text-white/65 text-base mt-2" />
                   </div>
                   <Link
                     prefetch={false} href={`/reservation?car=${car.id}`}
@@ -270,7 +272,7 @@ function CarMiniCard({ car }) {
           <h3 className="font-body font-semibold tracking-tight text-white text-xl leading-tight line-clamp-1">{car.name}</h3>
           <p className="text-white/65 text-xs mt-1.5 line-clamp-1">{[localizeValue(car.fuel, lang), `${car.seats} ${t('b.places')}`, localizeValue(car.transmission, lang)].filter(Boolean).join(' · ')}</p>
           <div className="flex items-end justify-between mt-4">
-            <span className="font-display font-black text-gold-gradient text-3xl leading-none">{Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 text-xs font-body font-normal ms-1">{t('cc.perday')}</span></span>
+            <span className="font-display font-black text-gold-gradient text-3xl leading-none">{Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 text-xs font-body font-normal ms-1">{t('cc.perday')}</span><AltPrice id={car.id} amount={car.resale_price} currency={car.currency} /></span>
             <span className="w-10 h-10 rounded-full bg-gold-500 text-noir-950 flex items-center justify-center"><ArrowRight size={16} /></span>
           </div>
         </div>
@@ -319,6 +321,7 @@ function ShowcaseCarousel({ items, render }) {
                     {c.priceLabel && <span className="text-white/30 text-xs tracking-widest uppercase font-body block mb-1">{c.priceLabel}</span>}
                     <span className="font-display font-black text-gold-gradient leading-none whitespace-nowrap" style={{ fontSize: 'clamp(22px, 2.6vw, 36px)' }}>{c.price}</span>
                     {c.priceSuffix && <span className="text-white/30 text-sm font-body ms-1">{c.priceSuffix}</span>}
+                    {c.alt}
                   </div>
                   <Link href={c.href} className="btn-gold px-6 py-3 text-sm md:text-base whitespace-nowrap">{c.ctaIcon}{c.cta}</Link>
                 </div>
@@ -748,7 +751,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   {v.fuel && <><span className="text-white/20">·</span><span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><Fuel size={12} className="text-gold-500/60" />{localizeValue(v.fuel, lang)}</span></>}
                   {v.city && <><span className="text-white/20">·</span><span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><MapPin size={12} className="text-gold-500/60" />{cityLabel(v.city, lang)}</span></>}
                 </>,
-                price: v.price ? `${Number(v.price).toLocaleString('fr-FR')} ${curSym(v.currency)}` : t('b.price_request'),
+                price: v.price ? `${Number(v.price).toLocaleString('fr-FR')} ${curSym(v.currency)}` : t('b.price_request'), alt: <AltPrice id={v.id} amount={v.price} currency={v.currency} />,
                 href2: null, cta: t('home.view'), ctaIcon: <ArrowRight size={15} />,
               })} />
             ) : null}
@@ -783,7 +786,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                     {p.surface && <><span className="text-white/20">·</span><span className="text-white/50 text-sm font-body">{p.surface} m²</span></>}
                     {(p.bedrooms || p.rooms) && <><span className="text-white/20">·</span><span className="text-white/50 text-sm font-body">{p.bedrooms || p.rooms} {t(p.bedrooms ? 'd.bedrooms' : 'd.rooms')}</span></>}
                   </>,
-                  price: p.price ? `${Number(p.price).toLocaleString('fr-FR')} ${curSym(p.currency)}` : t('b.price_request'),
+                  price: p.price ? `${Number(p.price).toLocaleString('fr-FR')} ${curSym(p.currency)}` : t('b.price_request'), alt: <AltPrice id={p.id} amount={p.price} currency={p.currency} />,
                   priceSuffix: p.price && !isSale ? t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month') : null,
                   cta: isSale ? t('home.buy') : t('home.view'), ctaIcon: <ArrowRight size={15} />,
                 };

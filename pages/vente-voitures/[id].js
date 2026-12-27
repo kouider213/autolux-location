@@ -1,3 +1,4 @@
+import AltPrice from '../../components/AltPrice';
 import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -123,6 +124,7 @@ export default function VehicleSaleDetail({ vehicle, photos, others }) {
             <div>
               <p className="text-white/40 text-xs">{t('d.sale_price')}</p>
               <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums" dir={priceStr ? 'ltr' : undefined}>{priceStr || t('b.price_request')}</p>
+              <AltPrice id={vehicle.id} amount={vehicle.price} currency={vehicle.currency} className="block text-white/65 text-xs mt-1" />
             </div>
             <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-gold py-3 px-6 text-sm flex-1 justify-center max-w-[200px]"><MessageCircle size={15} /> {t('d.contact_short')}</a>
           </div>
@@ -172,6 +174,7 @@ export default function VehicleSaleDetail({ vehicle, photos, others }) {
                     <span className="font-display font-black text-gold-gradient leading-none" dir="ltr" style={{ fontSize: 'clamp(34px, 4vw, 52px)' }}>{priceStr}</span>
                   ) : <span className="font-display font-black text-gold-gradient text-3xl">{t('b.price_request')}</span>}
                 </div>
+                <AltPrice id={vehicle.id} amount={vehicle.price} currency={vehicle.currency} className="block text-white/70 text-lg mt-2" />
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -209,7 +212,7 @@ export default function VehicleSaleDetail({ vehicle, photos, others }) {
             </div>
           </div>
           <SimilarListings title={gone ? L('Vendue, mais regardez celles-ci', 'بيعت، لكن شاهد هذه', 'Sold, but have a look at these', 'Vendido, pero mire estos') : L('Vous aimerez aussi', 'قد يعجبك أيضاً', 'You may also like', 'También le puede gustar')}
-            items={(others || []).map((v) => ({ id: v.id, href: `/vente-voitures/${v.id}`, img: v.cover, title: `${vehName(v)}${v.year ? ` ${v.year}` : ''}`, sub: cityLabel(v.city || 'Oran', lang), price: v.price ? money(v.price, v.currency) : t('b.price_request') }))} />
+            items={(others || []).map((v) => ({ id: v.id, amount: v.price, currency: v.currency, href: `/vente-voitures/${v.id}`, img: v.cover, title: `${vehName(v)}${v.year ? ` ${v.year}` : ''}`, sub: cityLabel(v.city || 'Oran', lang), price: v.price ? money(v.price, v.currency) : t('b.price_request') }))} />
         </div>
       </div>
       <Footer />

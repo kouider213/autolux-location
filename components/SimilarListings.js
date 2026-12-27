@@ -1,3 +1,4 @@
+import AltPrice from './AltPrice';
 import Link from 'next/link';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { es } from '../lib/es';
@@ -22,7 +23,7 @@ export default function SimilarListings({ items, title }) {
               <h3 className="text-white font-bold text-base leading-tight mb-1 line-clamp-1">{x.translate ? <T>{x.title}</T> : x.title}</h3>
               {x.sub && <p className="flex items-center gap-1 text-white/60 text-xs mb-3"><MapPin size={11} className="text-gold-500/70" />{x.sub}</p>}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-gold-400 font-bold">{x.price}</span>
+                <span className="text-gold-400 font-bold">{x.price}<AltPrice id={x.id} amount={x.amount} currency={x.currency} className="block text-white/60 text-xs font-normal mt-0.5" /></span>
                 <span className="inline-flex items-center gap-1 text-white/70 text-sm font-semibold">{{ en: 'Details', ar: 'التفاصيل', es: 'Ver' }[lang] || es(lang, 'Voir')} <ArrowRight size={14} className="rtl:rotate-180" /></span>
               </div>
             </div>
