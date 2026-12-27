@@ -1,10 +1,10 @@
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Building2, MapPin, Maximize, BedDouble, Bath, Search, X, ArrowRight,
-  Star, MessageCircle, Home, Key, TrendingUp, Megaphone, Briefcase, Calculator, Heart, Check,
+  Star, MessageCircle, Home, Key, TrendingUp, Megaphone, Briefcase, Calculator, Heart, Check, CalendarDays,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -14,6 +14,7 @@ import { useTranslated } from '../lib/autoTranslate';
 import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
 import { thumb } from '../lib/img';
+import { addDays, clashOf, isRental, todayDz } from '../lib/stay';
 import { PUBLIC_PROP, key, statusOf, isOpen, isGone, rankOpen, coverOf, typeKey, typeLabel, cityLabel, money } from '../lib/listing';
 
 const STATUS_BADGE = {
@@ -93,7 +94,7 @@ function ImmoFinder({ lang, whatsapp }) {
   );
 }
 
-function PropertyCard({ property: p }) {
+function PropertyCard({ property: p, dates, free }) {
   const { t, lang } = useLang();
   const titleTr = useTranslated(p.title || '');
   const WHATSAPP = waNumber(useSettings());
@@ -103,13 +104,14 @@ function PropertyCard({ property: p }) {
   const STB = { disponible: t('b.available'), loue: t('b.rented'), vendu: t('b.sold'), reserve: t('b.reserved'), coming_soon: t('b.soon') };
   const st = STATUS_BADGE[status] || STATUS_BADGE.disponible;
   const stLabel = STB[status] || STB.disponible;
-  const isSale = (p.transaction || 'location') === 'vente';
+  const isSale = !isRental(p), bookable = !isSale && available;
 
+  const href = `/immo/${p.id}${dates && free ? `?from=${dates.from}&to=${dates.to}` : ''}`;
   const waMsg = encodeURIComponent(`${t('wa.interested_property')} ${p.title}${p.price ? ' (' + money(p.price, p.currency) + ')' : ''}. ${t('wa.more_info')}\nhttps://fikconciergerie.com/immo/${p.id}`);
 
   return (
     <div className="group relative bg-[#141414] border border-white/[0.06] rounded-2xl overflow-hidden hover:border-gold-500/25 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(0,0,0,0.7)] transition-all duration-500">
-      <Link href={`/immo/${p.id}`} className="block relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
+      <Link href={href} className="block relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
         {photo ? (
           <img src={thumb(photo, 700)} alt={p.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
         ) : (
@@ -147,8 +149,9 @@ function PropertyCard({ property: p }) {
             </div>
           ) : <span className="text-white/60 text-sm">{t('b.price_request')}</span>}
         </div>
+        {free != null && <p className={`inline-flex items-center gap-1.5 text-xs font-semibold ${free ? 'text-emerald-300' : 'text-amber-300/90'}`}><CalendarDays size={13} />{free ? { en: 'Free on your dates', ar: 'متاح في تواريخكم', es: 'Libre en sus fechas' }[lang] || 'Libre à vos dates' : { en: 'Taken on your dates', ar: 'محجوز في تواريخكم', es: 'Ocupado en sus fechas' }[lang] || 'Pris à vos dates'}</p>}
         <div className={gone ? 'grid' : 'grid grid-cols-2 gap-2'}>
-          <Link href={`/immo/${p.id}`} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-white/[0.06] hover:bg-white/10 text-white/85 transition-all">{{ en: "Details", ar: "التفاصيل", es: "Ver" }[lang] || "Voir"} <ArrowRight size={14} /></Link>
+          <Link href={bookable ? `${href}#dates` : href} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-white/[0.06] hover:bg-white/10 text-white/85 transition-all">{bookable ? { en: 'Dates', ar: 'التواريخ', es: 'Fechas' }[lang] || 'Dates' : { en: 'Details', ar: 'التفاصيل', es: 'Ver' }[lang] || 'Voir'} <ArrowRight size={14} /></Link>
           {!gone && <a href={`https://wa.me/${WHATSAPP}?text=${waMsg}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>}
         </div>
       </div>
@@ -173,6 +176,12 @@ export default function ImmoPage({ properties }) {
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
   const [sort, setSort]       = useState('recent'); // recent | price_asc | price_desc
+  const [stay, setStay] = useState({ from: '', to: '' });
+  const [busy, setBusy] = useState(null);   // null = pas encore lu : on ne dit rien plutôt que « libre » au hasard
+  const dates = stay.from && stay.to > stay.from ? stay : null, rentals = (properties || []).some((p) => isRental(p) && isOpen(p));
+  useEffect(() => { if (!dates) return undefined; let on = true; fetch('/api/immo-busy').then((r) => (r.ok ? r.json() : null)).then((b) => { if (on) setBusy(b); }).catch(() => { if (on) setBusy(null); }); return () => { on = false; }; }, [stay.from, stay.to]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const freeOf = (p) => (!dates || !busy || !isRental(p) || !isOpen(p) ? null : !clashOf(busy[p.id], dates.from, dates.to));
+  const pickDate = (k) => (e) => { const n = { ...stay, [k]: e.target.value }; if (n.from && !(n.to > n.from)) n.to = k === 'from' ? addDays(n.from, 7) : ''; setStay(n); };
   const hasListings = properties && properties.length > 0;
 
   const types  = ['Tous', ...Array.from(new Set((properties || []).map(p => typeKey(p.type)).filter(Boolean)))];
@@ -189,7 +198,7 @@ export default function ImmoPage({ properties }) {
     const matchMax = !priceMax || (pr > 0 && pr <= Number(priceMax));
     return matchSearch && matchTxn && matchType && matchCity && matchMin && matchMax;
   }).sort((a, b) => {
-    const g = rankOpen(a, b); if (g) return g;   // loués / vendus : toujours à la fin
+    const g = rankOpen(a, b) || Number(freeOf(a) === false) - Number(freeOf(b) === false); if (g) return g;   // pris aux dates demandées, loués / vendus : toujours à la fin
     if (sort === 'recent' && !!a.featured !== !!b.featured) return a.featured ? -1 : 1;
     if (sort === 'price_asc')  return (Number(a.price) || Infinity) - (Number(b.price) || Infinity);
     if (sort === 'price_desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
@@ -252,6 +261,18 @@ export default function ImmoPage({ properties }) {
                       <button key={ty} onClick={() => setType(ty)} className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${type === ty ? 'bg-white/[0.12] text-white border border-white/15' : 'bg-white/[0.04] border border-white/[0.07] text-white/40 hover:text-white/70'}`}>{ty === 'Tous' ? t('immo.f_all') : typeLabel(ty, lang)}</button>
                     ))}
                   </div>
+                  {/* Dates du séjour (location) */}
+                  {rentals && txn !== 'vente' && (
+                    <div className="flex flex-wrap items-end gap-3">
+                      {[['from', { en: 'Arrival', ar: 'الوصول', es: 'Llegada' }[lang] || 'Arrivée', todayDz()], ['to', { en: 'Departure', ar: 'المغادرة', es: 'Salida' }[lang] || 'Départ', stay.from ? addDays(stay.from, 1) : addDays(todayDz(), 1)]].map(([k, l, min]) => (
+                        <label key={k} className="flex-1 min-w-[140px] sm:max-w-[200px]">
+                          <span className="block text-white/60 text-xs mb-1.5">{l}</span>
+                          <input type="date" value={stay[k]} min={min} onChange={pickDate(k)} className="block w-full min-w-0 h-11 px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] focus:border-gold-500/50 outline-none text-white text-base sm:text-sm" style={{ colorScheme: 'dark', WebkitAppearance: 'none' }} />
+                        </label>
+                      ))}
+                      <p className="text-white/50 text-xs pb-3 basis-full sm:basis-auto">{{ en: 'Enter your dates to see what is free.', ar: 'أدخلوا تواريخكم لمعرفة المتاح.', es: 'Ponga sus fechas para ver lo que está libre.' }[lang] || 'Mettez vos dates pour voir ce qui est libre.'}</p>
+                    </div>
+                  )}
                   {/* Ville + prix + tri */}
                   <div className="flex flex-wrap gap-2 items-center">
                     <select aria-label={t('d.city')} value={city} onChange={e => setCity(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-base sm:text-sm outline-none capitalize">
@@ -264,8 +285,8 @@ export default function ImmoPage({ properties }) {
                       <option value="price_asc" className="bg-[#111]">{t('common.sort_price_asc')}</option>
                       <option value="price_desc" className="bg-[#111]">{t('common.sort_price_desc')}</option>
                     </select>
-                    {(search || txn !== 'Tous' || type !== 'Tous' || city !== 'Toutes' || priceMin || priceMax) && (
-                      <button onClick={() => { setSearch(''); setTxn('Tous'); setType('Tous'); setCity('Toutes'); setPriceMin(''); setPriceMax(''); }} className="text-white/40 hover:text-white text-xs px-3 py-2.5 border border-white/[0.07] rounded-xl">{t('common.reset_short')}</button>
+                    {(search || txn !== 'Tous' || type !== 'Tous' || city !== 'Toutes' || priceMin || priceMax || stay.from) && (
+                      <button onClick={() => { setSearch(''); setTxn('Tous'); setType('Tous'); setCity('Toutes'); setPriceMin(''); setPriceMax(''); setStay({ from: '', to: '' }); }} className="text-white/40 hover:text-white text-xs px-3 py-2.5 border border-white/[0.07] rounded-xl">{t('common.reset_short')}</button>
                     )}
                   </div>
                 </div>
@@ -276,7 +297,7 @@ export default function ImmoPage({ properties }) {
                   <div className="text-center py-24"><Search size={22} className="text-white/15 mx-auto mb-4" /><p className="text-white/35">{t('immo.none')}</p></div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                    {filtered.map(p => <PropertyCard key={p.id} property={p} />)}
+                    {filtered.map(p => <PropertyCard key={p.id} property={p} dates={dates} free={freeOf(p)} />)}
                   </div>
                 )}
               </>

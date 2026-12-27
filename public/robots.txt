@@ -16,6 +16,7 @@ Allow: /api/og
 Disallow: /api/
 Disallow: /login
 Disallow: /suivi/
+Disallow: /suivi-sejour/
 Disallow: /avis/
 Disallow: /sign/
 
@@ -27,6 +28,7 @@ Allow: /api/og
 Disallow: /api/
 Disallow: /login
 Disallow: /suivi/
+Disallow: /suivi-sejour/
 Disallow: /avis/
 Disallow: /sign/
 

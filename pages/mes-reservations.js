@@ -2,7 +2,7 @@ import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Phone, Search, Loader2, Car, ArrowRight, Star, RefreshCw, Ship, FolderKanban } from 'lucide-react';
+import { Phone, Search, Loader2, Car, ArrowRight, Star, RefreshCw, Ship, FolderKanban, Building2 } from 'lucide-react';
 import { statusLabel } from '../lib/importStatus';
 import { dossierStatusLabel } from '../lib/dossierStatus';
 import Navbar from '../components/Navbar';
@@ -16,11 +16,12 @@ const STATUS_CLS = {
   ACTIVE:    'bg-blue-500/15 text-blue-400',
   COMPLETED: 'bg-white/10 text-white/50',
   REJECTED:  'bg-red-500/15 text-red-400',
+  CANCELLED: 'bg-white/10 text-white/60',
 };
 const STATUS_LABEL = {
-  fr: { PENDING: 'En attente', ACCEPTED: 'Confirmée', CONFIRMED: 'Confirmée', ACTIVE: 'En cours', COMPLETED: 'Terminée', REJECTED: 'Refusée' },
-  ar: { PENDING: 'قيد الانتظار', ACCEPTED: 'مؤكَّدة', CONFIRMED: 'مؤكَّدة', ACTIVE: 'جارية', COMPLETED: 'منتهية', REJECTED: 'مرفوضة' },
-  en: { PENDING: 'Pending', ACCEPTED: 'Confirmed', CONFIRMED: 'Confirmed', ACTIVE: 'Ongoing', COMPLETED: 'Completed', REJECTED: 'Declined' },
+  fr: { PENDING: 'En attente', ACCEPTED: 'Confirmée', CONFIRMED: 'Confirmée', ACTIVE: 'En cours', COMPLETED: 'Terminée', REJECTED: 'Refusée', CANCELLED: 'Annulée' },
+  ar: { PENDING: 'قيد الانتظار', ACCEPTED: 'مؤكَّدة', CONFIRMED: 'مؤكَّدة', ACTIVE: 'جارية', COMPLETED: 'منتهية', REJECTED: 'مرفوضة', CANCELLED: 'ملغاة' },
+  en: { PENDING: 'Pending', ACCEPTED: 'Confirmed', CONFIRMED: 'Confirmed', ACTIVE: 'Ongoing', COMPLETED: 'Completed', REJECTED: 'Declined', CANCELLED: 'Cancelled' },
 };
 const sym = (c) => (c === 'DZD' || c === 'DA' ? 'DA' : '€');
 
@@ -32,12 +33,13 @@ export default function MesReservations() {
   const [list, setList]     = useState(null);
   const [imports, setImports] = useState([]);
   const [dossiers, setDossiers] = useState([]);
+  const [stays, setStays] = useState([]);
   const [loading, setLoad]  = useState(false);
   const [err, setErr]       = useState('');
 
   const search = async () => {
     if (phone.trim().length < 4) return;
-    setErr(''); setLoad(true); setList(null); setImports([]); setDossiers([]);
+    setErr(''); setLoad(true); setList(null); setImports([]); setDossiers([]); setStays([]);
     try {
       const [rb, ri, rd] = await Promise.all([
         fetch('/api/my-bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone }) }),
@@ -46,7 +48,7 @@ export default function MesReservations() {
       ]);
       if (!rb.ok) throw new Error(String(rb.status));
       const db = await rb.json();
-      setList(db.bookings || []);
+      setList(db.bookings || []); setStays(db.stays || []);
       const di = await ri.json().catch(() => ({}));
       setImports(di?.order ? [di.order] : []);
       const dd = await rd.json().catch(() => ({}));
@@ -120,6 +122,23 @@ export default function MesReservations() {
             </div>
           )}
 
+          {/* Logements loués */}
+          {stays.length > 0 && (
+            <div className="space-y-3 mb-4">
+              {stays.map((b) => (
+                <Link key={b.id} href={`/suivi-sejour/${b.id}`} className="flex bg-[#141414] border border-gold-500/15 hover:border-gold-500/40 rounded-2xl overflow-hidden transition-colors">
+                  <span className="w-24 shrink-0 bg-white/[0.03] flex items-center justify-center"><Building2 size={22} className="text-gold-500/60" /></span>
+                  <span className="flex-1 p-4 block">
+                    <span className="flex items-start justify-between gap-2 mb-2"><b className="text-white font-semibold text-sm">{b.title}</b><span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${STATUS_CLS[b.status] || ''}`}>{(STATUS_LABEL[lang] || es(lang, STATUS_LABEL.fr))[b.status]}</span></span>
+                    <span className="block text-white/50 text-[11px] font-mono mb-1">{L('Logement', 'سكن', 'Stay')} · {b.ref}</span>
+                    <span className="block text-white/60 text-xs">{b.start} → {b.end}</span>
+                    {b.total ? <span className="block text-gold-400 text-sm font-bold mt-1">{Number(b.total).toLocaleString('fr-FR')} {sym(b.currency)}</span> : null}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+
           {/* Dossiers achat véhicule / immobilier */}
           {dossiers.length > 0 && (
             <div className="space-y-3 mb-4">
@@ -146,7 +165,7 @@ export default function MesReservations() {
           )}
 
           {list !== null && (
-            list.length === 0 && imports.length === 0 && dossiers.length === 0 ? (
+            list.length === 0 && imports.length === 0 && dossiers.length === 0 && stays.length === 0 ? (
               <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-10 text-center">
                 <Car size={28} className="text-white/15 mx-auto mb-3" />
                 <p className="text-white/40 text-sm mb-1">{L('Aucune réservation trouvée.', 'لم يُعثر على أي حجز.', 'No booking found.')}</p>

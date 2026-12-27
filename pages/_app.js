@@ -17,7 +17,7 @@ import FloatingWhatsApp from '../components/FloatingWhatsApp';
 import Analytics from '../components/Analytics';
 
 // Pages privées / sans intérêt pour Google : noindex (espace client, admin, suivis, 404)
-const PRIVATE = /^\/(admin|login|reset-password|favoris|comparer|mes-reservations|suivi|suivi-dossier|suivi-import|avis|sign|404)(\/|$)/;
+const PRIVATE = /^\/(admin|login|reset-password|favoris|comparer|mes-reservations|suivi|suivi-sejour|suivi-dossier|suivi-import|avis|sign|404)(\/|$)/;
 
 // Re-réservation : nom, téléphone… sont dans l'adresse → jamais enregistrés dans les statistiques
 const noPersonal = (url) => {

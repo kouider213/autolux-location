@@ -11,11 +11,11 @@ import { requireAdmin } from '../../lib/adminAuth';
 
 export default async function handler(req, res) {
   if (!(await requireAdmin(req, res))) return;
-  if (req.method !== 'POST') {
+  if (req.method !== 'POST' && req.method !== 'DELETE') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { clientName, clientPhone, carName, startDate, endDate, nbDays, finalPrice, notes } = req.body;
+  const { clientName, clientPhone, carName, startDate, endDate, nbDays, finalPrice, notes, icon = '🚗', what, length, total: totalTxt, eventId } = req.body;
   const { GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY, GOOGLE_CALENDAR_ID } = process.env;
 
   if (!GOOGLE_CLIENT_EMAIL || !GOOGLE_PRIVATE_KEY || !GOOGLE_CALENDAR_ID) {
@@ -27,20 +27,26 @@ export default async function handler(req, res) {
 
   try {
     const accessToken = await getGoogleAccessToken(GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY);
+    // 27/12 : logement annulé → l'événement s'en va de l'agenda (déjà parti = c'est bon aussi)
+    if (req.method === 'DELETE') {
+      if (!/^[a-z0-9_]{5,200}$/i.test(String(eventId || ''))) return res.status(400).json({ error: 'eventId' });
+      const d = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(GOOGLE_CALENDAR_ID)}/events/${eventId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${accessToken}` } });
+      return res.status(200).json({ success: d.ok || d.status === 404 || d.status === 410 });
+    }
     // 13/11 : final_price = prix TOTAL de la location (pas par jour) → prix/jour = total ÷ jours
     const total = Math.round(Number(finalPrice) || 0);
     const perDay = Number(nbDays) > 0 ? Math.round((total / Number(nbDays)) * 100) / 100 : total;
     const eventEndDate = addOneDay(endDate);
 
     const event = {
-      summary: `🚗 ${carName} — ${clientName}`,
+      summary: `${icon} ${carName} — ${clientName}`,
       description: [
         `👤 Client : ${clientName}`,
         `📞 Téléphone : ${clientPhone}`,
-        `🚗 Véhicule : ${carName}`,
+        ...(what ? [`${icon} ${what} : ${carName}`, `⏱ Durée : ${length}`, `💵 Total : ${totalTxt || 'à voir'}`] : [`🚗 Véhicule : ${carName}`,
         `⏱ Durée : ${nbDays} jour(s)`,
         `💰 Prix/jour : ${perDay} €`,
-        `💵 Total : ${total} €`,
+        `💵 Total : ${total} €`]),
         notes ? `📝 Notes : ${notes}` : '',
       ].filter(Boolean).join('\n'),
       start: { date: startDate },

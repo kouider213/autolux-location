@@ -1,6 +1,7 @@
 // Espace client léger : retrouve les réservations par téléphone, email OU numéro de réservation.
 // Pas de compte/mot de passe → on ne renvoie JAMAIS passeport, date de naissance, email ni téléphone (20/12).
 import { supabaseAdmin } from '../../lib/supabase';
+import { listStays } from '../../lib/stayStore';
 
 const digits = (s) => String(s || '').replace(/\D/g, '');
 const hits = new Map();   // anti-abus simple : 15 recherches / 10 min par IP (instance)
@@ -27,8 +28,10 @@ export default async function handler(req, res) {
   if (error) { console.error('[my-bookings]', error.message); return res.status(500).json({ error: 'indisponible' }); }
 
   const mine = matchBookings(data || [], q);
+  const stays = matchBookings((await listStays(admin).catch(() => [])).filter((b) => b.status !== 'BLOCKED').map((b) => ({ ...b, client_phone: b.phone, client_email: b.email })), q).sort((a, b) => b.from.localeCompare(a.from));
   return res.status(200).json({
     ok: true,
+    stays: stays.map((b) => ({ id: b.id, ref: b.id.slice(0, 8).toUpperCase(), title: b.title, start: b.from, end: b.to, status: b.status, total: b.total, currency: b.currency })),
     bookings: mine.map(b => ({
       id: b.id, ref: String(b.id).slice(0, 8).toUpperCase(), client_name: b.client_name,
       car: b.cars?.name || '—', image: b.cars?.image_url || null, car_id: b.car_id,

@@ -16,6 +16,8 @@ import { useTranslated } from '../../lib/autoTranslate';
 import { useSettings, waNumber } from '../../lib/settings';
 import { thumb } from '../../lib/img';
 import { PUBLIC_PROP, statusOf, isOpen, isGone, photosOf, coverOf, isVideo, typeKey, typeLabel, cityLabel, floorLabel, money, similar, key } from '../../lib/listing';
+import StayBooking, { stayTx } from '../../components/StayBooking';
+import { isRental } from '../../lib/stay';
 import SimilarListings from '../../components/SimilarListings';
 import { trackPageView } from '../../lib/tracker';
 
@@ -52,8 +54,8 @@ export default function PropertyDetail({ property, photos, others }) {
     </>
   );
 
-  const isSale = (property.transaction || 'location') === 'vente';
-  const status = statusOf(property), available = isOpen(property), gone = isGone(property), title = titleTr || property.title;
+  const isSale = !isRental(property);
+  const status = statusOf(property), available = isOpen(property), gone = isGone(property), bookable = !isSale && available, title = titleTr || property.title;
   const st = STATUS_BADGE[status] || STATUS_BADGE.disponible;
   const stLabel = STB[status] || STB.disponible;
   const perTxt = t(property.price_type === 'jour' ? 'b.per_day' : 'b.per_month');
@@ -91,6 +93,7 @@ export default function PropertyDetail({ property, photos, others }) {
         <meta name="description" content={`${title} · ${kindTxt} · ${place}. ${priceTxt}${property.surface ? ` · ${property.surface} m²` : ''}. Fik Conciergerie.`} />
         {cover && <meta property="og:image" key="og-image" content={cover} />}
         {cover && <meta name="twitter:image" key="tw-image" content={cover} />}
+        {bookable && <style>{'@media(max-width:767px){.fab-wa{display:none}}'}</style>}
         <meta property="og:title" key="og-title" content={`${title} — ${kindTxt} · ${cityLabel(property.city, lang)}`} />
         <meta property="og:description" key="og-desc" content={`${priceTxt} · Fik Conciergerie Oran`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -119,7 +122,8 @@ export default function PropertyDetail({ property, photos, others }) {
             <p className="text-white/40 text-xs">{isSale ? t('d.sale_price') : t('d.rent_price')}</p>
             <p className="font-display font-black text-gold-400 text-lg leading-none">{priceTxt}</p>
           </div>
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3 px-6 rounded-xl text-sm flex-1 max-w-[200px]"><MessageCircle size={16} /> {t('d.contact_short')}</a>
+          {bookable ? <a href="#dates" className="btn-gold justify-center py-3 px-6 text-sm flex-1 max-w-[200px]"><CalendarClock size={16} />{stayTx(lang).cta}</a>
+            : <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3 px-6 rounded-xl text-sm flex-1 max-w-[200px]"><MessageCircle size={16} /> {t('d.contact_short')}</a>}
         </div>}
 
         <div className="pt-24 pb-0 px-5 max-w-6xl mx-auto">
@@ -247,16 +251,18 @@ export default function PropertyDetail({ property, photos, others }) {
                 </div>
               )}
 
+              {bookable && <StayBooking key={property.id} property={property} lang={lang} whatsapp={WHATSAPP} title={title} />}
+
               {/* CTA desktop */}
               <div className="space-y-3 mt-auto">
                 {gone && <div className="py-4 text-base bg-white/[0.04] text-white/60 rounded-xl text-center font-semibold">{stLabel}</div>}
                 {!gone && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
-                  className="hidden md:flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-4 rounded-xl transition-all shadow-[0_4px_16px_rgba(37,211,102,0.3)] text-base">
+                  className={`${bookable ? 'flex' : 'hidden md:flex'} items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-4 rounded-xl transition-all shadow-[0_4px_16px_rgba(37,211,102,0.3)] text-base`}>
                   <MessageCircle size={18} />{t('d.contact_this')}
                 </a>}
                 {!gone && <><LeadCapture category={isSale ? 'immo_vente' : 'immo_location'} criteria={property.title}
                   budget_max={property.price} currency={property.currency} city={property.city} whatsappUrl={whatsappUrl} />
-                <StartDossier kind="immo" subject={property.title} listing_id={property.id} budget={property.price} currency={property.currency} /></>}
+                {isSale && <StartDossier kind="immo" subject={property.title} listing_id={property.id} budget={property.price} currency={property.currency} />}</>}
                 <Link href="/immo" className="flex items-center justify-center gap-2 w-full btn-outline py-3.5">
                   <Home size={15} />{t('d.all_immo')}
                 </Link>

@@ -7,6 +7,8 @@ import { getRules } from '../../lib/rules';
 import { confirmFor } from '../../lib/confirmMsg';
 import { clientLang } from '../../lib/format';
 import { tgCall, TG_CHAT, waLink } from '../../lib/telegramNotify';
+import { STATUS_FR, decideStay } from '../../lib/stayStore';
+import { afterDecision, waStay } from '../../lib/stayAfter';
 
 const SITE = 'https://fikconciergerie.com';
 export const hookSecret = () => crypto.createHash('sha256').update(`tg-notif|${process.env.INTERNAL_API_TOKEN || ''}`).digest('hex').slice(0, 48);
@@ -40,7 +42,7 @@ async function done(cq, line, keepUrls = true, waUrls = null) {
   const msg = cq.message;
   let urls = keepUrls ? (msg.reply_markup?.inline_keyboard || []).map(r => r.filter(b => b.url)).filter(r => r.length) : [];
   // 22/11 : après un refus, « 💬 WhatsApp client » ouvre WhatsApp avec le message poli « véhicule indisponible » déjà écrit
-  if (waUrls?.confirm) urls = urls.map(r => r.map(b => /wa\.me\//.test(b.url) ? { text: '💬 WhatsApp : confirmation prête', url: waUrls.confirm } : b));
+  if (waUrls?.confirm) urls = urls.map(r => r.map(b => /wa\.me\//.test(b.url) ? { text: '💬 WhatsApp : message prêt', url: waUrls.confirm } : b));
   else if (waUrls) urls = [[{ text: '🚗 « Autre véhicule »', url: waUrls.autre }, { text: '📅 « Complet, autres dates »', url: waUrls.complet }], ...urls.map(r => r.filter(b => !/wa\.me\//.test(b.url))).filter(r => r.length)];
   await tgCall('editMessageText', { chat_id: msg.chat.id, message_id: msg.message_id, text: `${msg.text}\n\n${line}`, disable_web_page_preview: true, ...(urls.length ? { reply_markup: { inline_keyboard: urls } } : {}) });
 }
@@ -84,6 +86,16 @@ export default async function handler(req, res) {
       await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: accept ? '✅ Acceptée' : '❌ Refusée' });
       const wa = accept ? (waLink(b.client_phone) ? { confirm: `${waLink(b.client_phone)}?text=${encodeURIComponent(confirmFor(b, Math.round(Number(d.finalPrice ?? b.final_price ?? 0)), await getRules(admin)))}` } : null) : waLink(b.client_phone) ? { autre: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'autre'))}`, complet: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'complet'))}` } : null;
       await done(cq, accept ? `✅ ACCEPTÉE à ${hhmm()} — email au client${cal}.${wa ? ' WhatsApp de confirmation prêt : appuie 👇' : ' Pense au WhatsApp de confirmation.'}` : `❌ REFUSÉE à ${hhmm()} — email « indisponible » au client.${wa ? ' Choisis le message WhatsApp 👇 : 🚗 autre véhicule ou 📅 complet à ces dates' : ''}`, true, wa);
+    } else if (kind === 'im') {
+      // 27/12 : demande de logement. L'accord bloque les dates sur le site ; dates prises entre-temps → refusé tout seul, rien n'est changé.
+      let r;
+      try { r = await decideStay(admin, id, act === 'acc' ? 'accept' : 'refuse'); }
+      catch (e) { await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: String(e.message).slice(0, 190), show_alert: true }); if (e.code === 'deja') await done(cq, `ℹ️ ${e.message}`); return res.status(200).json({ ok: true }); }
+      const b = r.stay, yes = b.status === 'CONFIRMED';
+      if (r.already) { await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: `Déjà ${STATUS_FR[b.status]}` }); await done(cq, `ℹ️ Déjà ${STATUS_FR[b.status]}`); return res.status(200).json({ ok: true }); }
+      await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: yes ? '✅ Acceptée' : '❌ Refusée' });
+      const a = await afterDecision(admin, b), wa = waStay(b, yes ? 'accept' : 'refuse');
+      await done(cq, `${yes ? `✅ ACCEPTÉE à ${hhmm()} — dates bloquées sur le site` : `❌ REFUSÉE à ${hhmm()}`}${a.emailed ? ' · e-mail au client ✅' : ''}${yes ? a.agenda ? ' · agenda ✅' : ' · ⚠️ agenda pas créé' : ''}.${wa ? ` ${yes ? 'WhatsApp de confirmation' : 'WhatsApp poli'} prêt : appuie 👇` : ''}`, true, wa ? { confirm: wa } : null);
     } else if (kind === 'rv') {
       if (act === 'ok') { const { error } = await admin.from('reviews').update({ approved: true }).eq('id', id); if (error) throw error; }
       else { const { error } = await admin.from('reviews').delete().eq('id', id); if (error) throw error; }

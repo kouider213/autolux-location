@@ -12,7 +12,7 @@ export default function FloatingWhatsApp() {
   const liftRes = /^\/reservation/.test(path);
   const href = waLink(settings, 'Bonjour Fik Conciergerie, je vous contacte depuis votre site.');
 
-  if (/^\/suivi\//.test(path)) return null;   // la page a déjà son gros bouton WhatsApp, la bulle cachait les dates
+  if (/^\/suivi(-sejour)?\//.test(path)) return null;   // la page a déjà son gros bouton WhatsApp, la bulle cachait les dates
 
   return (
     <a
