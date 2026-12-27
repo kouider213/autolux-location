@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Calculator, ShieldCheck, ArrowRight, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 import { useLang } from '../lib/i18n';
-import { estimate, check } from '../lib/importRules';
+import { estimate, check, adaptText, DEFAULT_RULES } from '../lib/importRules';
 import { trackEvent } from '../lib/tracker';
 
 // [français, arabe, anglais, espagnol]
@@ -37,6 +37,7 @@ const X = {
   ok: ['Oui, a priori vous pouvez l’importer', 'نعم، مبدئياً يمكنك استيرادها', 'Yes, in principle you can import it', 'Sí, en principio puede importarlo'],
   warn: ['Peut-être : un point est à vérifier', 'ربما: هناك نقطة يجب التحقق منها', 'Maybe: something needs checking', 'Quizá: hay un punto que comprobar'],
   no: ['Non, pas dans ces conditions', 'لا، ليس بهذه الشروط', 'No, not under these conditions', 'No, no en estas condiciones'],
+  c_closed: ['L’importation par un particulier est suspendue en ce moment. Écrivez-nous : on vous prévient dès que ça rouvre.', 'استيراد السيارات من طرف الأفراد معلّق حالياً. راسلنا وسنخبرك فور استئنافه.', 'Imports by private individuals are suspended for now. Write to us and we will tell you when they reopen.', 'La importación por particulares está suspendida por ahora. Escríbanos y le avisaremos cuando se reabra.'],
   c_abroad: ['Cette voie est réservée aux personnes qui résident en Algérie, à leur propre nom. Si vous rentrez définitivement, choisissez « CCR ».', 'هذه الطريقة مخصصة للمقيمين في الجزائر وباسمهم الشخصي. إذا كنت عائداً نهائياً، اختر «CCR».', 'This route is only for people living in Algeria, in their own name. If you are moving back for good, choose “CCR”.', 'Esta vía es solo para residentes en Argelia, a su propio nombre. Si vuelve definitivamente, elija «CCR».'],
   c_diesel: ['Le diesel est refusé pour les voitures de moins de 3 ans.', 'الديزل مرفوض للسيارات الأقل من 3 سنوات.', 'Diesel is refused for cars under 3 years old.', 'El diésel no se admite para coches de menos de 3 años.'],
   c_dieselCcr: ['Diesel avec un CCR : à confirmer auprès du consulat et de la douane avant d’acheter.', 'الديزل مع CCR: يجب التأكد من القنصلية والجمارك قبل الشراء.', 'Diesel with a CCR: confirm with the consulate and customs before buying.', 'Diésel con CCR: confírmelo con el consulado y la aduana antes de comprar.'],
@@ -58,17 +59,17 @@ const Pick = ({ t, value, onChange, options }) => (
       <button key={String(v)} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={`px-3.5 py-2.5 rounded-xl text-sm border transition-colors ${value === v ? 'bg-gold-500 border-gold-500 text-noir-950 font-bold' : 'border-white/[0.12] text-white/70 hover:border-gold-500/40'}`}>{l}</button>))}</div></div>
 );
 
-export default function ImportTools({ pageLang, first = 'check' }) {
-  const { lang } = useLang(), l = pageLang || lang, i = IDX[l] ?? 0, t = (k) => X[k][i];
+export default function ImportTools({ pageLang, first = 'check', rules = DEFAULT_RULES }) {
+  const { lang } = useLang(), l = pageLang || lang, i = IDX[l] ?? 0, t = (k) => adaptText(X[k][i], rules);
   const [c, setC] = useState({ price: '', transport: '', engine: 'petit' });
   const [q, setQ] = useState({ who: 'resident', fuel: 'essence', m: '', y: '', done3y: false }), [res, setRes] = useState(null);
-  const e = estimate(c), n = (v) => `${v.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}\u00a0€`;
+  const e = rules.open ? estimate(c, rules) : null, n = (v) => `${v.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}\u00a0€`;
   const between = (a, b) => (a === b ? n(a) : `${n(a)} – ${n(b)}`);
   const upd = (p) => { setQ((s) => ({ ...s, ...p })); setRes(null); };
   const Y = new Date().getFullYear(), years = Array.from({ length: 7 }, (_, k) => Y - k);
   const monthName = (ym) => new Intl.DateTimeFormat(l === 'ar' ? 'ar-DZ-u-nu-latn' : l, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-01T12:00:00Z`));
   const order = (p) => `/commande-vehicule?${new URLSearchParams({ ...(l !== 'fr' ? { lang: l } : {}), ...p })}`;
-  const run = () => { setRes(check({ ...q, reg: q.y && q.m ? `${q.y}-${q.m}` : '' })); trackEvent('import_check', { who: q.who, fuel: q.fuel }); };
+  const run = () => { setRes(check({ ...q, reg: q.y && q.m ? `${q.y}-${q.m}` : '' }, new Date(), rules)); trackEvent('import_check', { who: q.who, fuel: q.fuel }); };
   const Ico = res && { ok: CheckCircle2, warn: AlertTriangle, no: XCircle }[res.level];
   const tone = res && { ok: 'border-emerald-500/35 bg-emerald-500/[0.08] text-emerald-300', warn: 'border-amber-500/35 bg-amber-500/[0.08] text-amber-300', no: 'border-red-500/35 bg-red-500/[0.08] text-red-300' }[res.level];
   const Title = ({ I, a, b }) => <div className="flex items-start gap-3 mb-5"><span className="w-10 h-10 shrink-0 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center"><I size={18} className="text-gold-400" /></span><div><h2 className="font-display text-xl md:text-2xl font-bold text-white">{a}</h2><p className="text-white/60 text-sm mt-1">{b}</p></div></div>;

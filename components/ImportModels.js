@@ -16,7 +16,7 @@ const X = {
   n: ['Photos d’illustration. Un même modèle existe avec plusieurs moteurs : vérifiez la cylindrée (case P.1 de la carte grise) avant de payer.', 'صور توضيحية. الموديل الواحد يتوفر بعدة محركات: تحقق من سعة المحرك (الخانة P.1 في البطاقة الرمادية) قبل الدفع.', 'Photos for illustration. The same model comes with several engines: check the engine size (box P.1 on the registration document) before paying.', 'Fotos ilustrativas. Un mismo modelo existe con varios motores: compruebe la cilindrada (casilla P.1 del permiso de circulación) antes de pagar.'],
   o: ['Un autre modèle ? Dites-nous lequel', 'موديل آخر؟ أخبرنا أي واحد', 'Another model? Tell us which one', '¿Otro modelo? Díganos cuál'],
 };
-export default function ImportModels({ pageLang }) {
+export default function ImportModels({ pageLang, short = false }) {
   const { lang } = useLang(), l = pageLang || lang, i = { fr: 0, ar: 1, en: 2, es: 3 }[l] ?? 0, t = (k) => X[k][i];
   const order = (p) => `/commande-vehicule?${new URLSearchParams({ ...(l !== 'fr' ? { lang: l } : {}), ...p })}`;
   return (
@@ -24,7 +24,7 @@ export default function ImportModels({ pageLang }) {
       <h2 className="font-display text-2xl md:text-3xl font-bold text-white">{t('t')}</h2>
       <p className="text-white/65 text-sm leading-relaxed mt-2 mb-6 max-w-2xl">{t('s')}</p>
       <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 gap-4">
-        {MODELS.map(([id, brand, model, kind, eng]) => (
+        {(short ? MODELS.slice(0, 6) : MODELS).map(([id, brand, model, kind, eng]) => (
           <Link key={id} href={order({ marque: brand, modele: model })} className="group bg-[#111] border border-white/[0.08] hover:border-gold-500/40 rounded-2xl overflow-hidden transition-colors flex flex-col">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/import/${id}.jpg`} alt={`${brand} ${model}`} width="800" height="534" loading="lazy" className="w-full aspect-[3/2] object-cover" />

@@ -1,4 +1,4 @@
 export { default } from '../components/ImportLanding';
-import { importProps } from '../lib/importPages';
+import { importStatic } from '../lib/importPages';
 
-export const getStaticProps = () => ({ props: importProps('/voiture-ccr-algerie') });
+export const getStaticProps = () => importStatic('/voiture-ccr-algerie');

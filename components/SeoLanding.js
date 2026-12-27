@@ -28,7 +28,7 @@ export default function SeoLanding({
   slug, metaTitle, metaDesc, h1a, h1b, intro, bullets = [], why = [], faq = [],
   ctaPrimary, ctaSecondary, breadcrumbName, serviceType = 'Service',
   guide = [], cars = [], carsTitle, related = [], carsFirst = false,
-  pageLang = null, children = null, updated = '', place = '', country = false,
+  pageLang = null, children = null, updated = '', place = '', country = false, heroImg = '',
   ctaTitle = 'Prêt à réserver ?', ctaText = 'Réponse rapide sur WhatsApp, 7j/7. Sans caution, papiers gérés sur place.',
 }) {
   const { lang, rules, agency, P } = useLang();
@@ -112,6 +112,8 @@ export default function SeoLanding({
         {/* Hero */}
         <div className="relative pt-32 pb-16 px-5 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-[#0f0f0f] to-[#0a0a0a]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {heroImg && <><img src={heroImg} alt="" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-[50%_60%] opacity-70" /><div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/85 via-[#0a0a0a]/55 to-[#0a0a0a]" /></>}
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/25 to-transparent" />
           <div className="absolute top-20 end-1/3 w-72 h-72 bg-gold-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
           <div className="relative max-w-4xl mx-auto text-center">
@@ -121,7 +123,7 @@ export default function SeoLanding({
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-5">
               <T>{h1a}</T> <span className={`bg-gradient-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-transparent ${pageLang === 'ar' ? 'pb-1' : 'italic'}`}><T>{h1b}</T></span>
             </h1>
-            <p className="text-white/60 max-w-2xl mx-auto text-base leading-relaxed mb-8"><T>{intro}</T></p>
+            <p className={`${heroImg ? 'text-white/85' : 'text-white/60'} max-w-2xl mx-auto text-base leading-relaxed mb-8`}><T>{intro}</T></p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               {ctaPrimary && <Link href={ctaPrimary.href} className="inline-flex items-center gap-2 btn-gold py-3.5 px-7"><T>{ctaPrimary.label}</T> <ArrowRight size={15} className="rtl:rotate-180" /></Link>}
               {ctaSecondary && <a href={wa(ctaSecondary.wa)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3.5 px-7 rounded-xl"><MessageCircle size={16} /> WhatsApp</a>}
