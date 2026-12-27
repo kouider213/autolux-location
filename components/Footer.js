@@ -74,7 +74,7 @@ export default function Footer() {
                 { h: '/contact', l: t('foot.f_contact') },
               ].map(x => (
                 <li key={x.h}>
-                  <Link href={x.h} className="text-white/50 text-sm font-body hover:text-gold-300 transition-colors flex items-center gap-2 group">
+                  <Link prefetch={false} href={x.h} className="text-white/50 text-sm font-body hover:text-gold-300 transition-colors flex items-center gap-2 group">
                     <span className="w-1 h-1 bg-gold-500/0 group-hover:bg-gold-500 rounded-full transition-colors" />
                     {x.l}
                   </Link>
@@ -95,7 +95,7 @@ export default function Footer() {
                 { h: '/immo', l: t('foot.f_immo') },
               ].map(x => (
                 <li key={x.h}>
-                  <Link href={x.h} className="text-white/50 text-sm font-body hover:text-gold-300 transition-colors flex items-center gap-2 group">
+                  <Link prefetch={false} href={x.h} className="text-white/50 text-sm font-body hover:text-gold-300 transition-colors flex items-center gap-2 group">
                     <span className="w-1 h-1 bg-gold-500/0 group-hover:bg-gold-500 rounded-full transition-colors" />
                     {x.l}
                   </Link>
@@ -165,7 +165,7 @@ export default function Footer() {
             { h: '/voiture-ccr-algerie', l: 'Retour définitif (CCR)' },
             { h: '/immobilier-oran', l: 'Immobilier Oran' },
           ].map(x => (
-            <Link key={x.h} href={altsFor(x.h)?.[lang] || x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors"><T>{x.l}</T></Link>
+            <Link prefetch={false} key={x.h} href={altsFor(x.h)?.[lang] || x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors"><T>{x.l}</T></Link>
           ))}
         </div>
 
@@ -182,7 +182,7 @@ export default function Footer() {
             { h: '/mentions-legales', l: lang === 'ar' ? 'إشعارات قانونية' : lang === 'en' ? 'Legal notice' : es(lang, 'Mentions légales') },
             { h: '/confidentialite', l: lang === 'ar' ? 'الخصوصية' : lang === 'en' ? 'Privacy' : es(lang, 'Confidentialité') },
           ].map(x => (
-            <Link key={x.h} href={x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
+            <Link prefetch={false} key={x.h} href={x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
           ))}
         </div>
 

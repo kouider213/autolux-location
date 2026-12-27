@@ -105,7 +105,7 @@ export default function Navbar({ scrollContainerRef }) {
       }}
       className={`fixed left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'pb-3' : 'pb-5'}`}>
       <div className="max-w-7xl mx-auto px-4 min-[400px]:px-5 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 min-[400px]:gap-3 group flex-shrink-0">
+        <Link prefetch={false} href="/" className="flex items-center gap-2 min-[400px]:gap-3 group flex-shrink-0">
           <div className="relative w-10 h-10 flex-shrink-0">
             <div className="absolute inset-0 bg-gold-500/20 rounded-lg blur-md group-hover:opacity-60 transition-opacity" />
             <img
@@ -126,7 +126,7 @@ export default function Navbar({ scrollContainerRef }) {
           {primaryLinks.map(link => {
             const active = router.pathname === link.href;
             return (
-              <Link key={link.href} href={link.href}
+              <Link prefetch={false} key={link.href} href={link.href}
                 className={`relative px-3 py-2 text-sm font-medium font-body rounded-lg whitespace-nowrap transition-all duration-200 ${
                   active ? 'text-gold-400' : 'text-white/50 hover:text-white hover:bg-white/[0.04]'
                 }`}>
@@ -147,7 +147,7 @@ export default function Navbar({ scrollContainerRef }) {
                 {moreLinks.map(link => {
                   const active = router.pathname === link.href;
                   return (
-                    <Link key={link.href} href={link.href}
+                    <Link prefetch={false} key={link.href} href={link.href}
                       className={`block px-3.5 py-2.5 rounded-lg text-sm font-body whitespace-nowrap transition-all ${
                         active ? 'bg-gold-500/10 text-gold-400' : 'text-white/60 hover:text-white hover:bg-white/[0.05]'
                       }`}>
@@ -161,7 +161,7 @@ export default function Navbar({ scrollContainerRef }) {
         </div>
 
         <div className="hidden xl:flex items-center gap-2">
-          <Link href="/favoris" title={favLabel} aria-label={favLabel}
+          <Link prefetch={false} href="/favoris" title={favLabel} aria-label={favLabel}
             className="relative w-10 h-10 flex items-center justify-center rounded-xl text-white/55 hover:text-red-400 hover:bg-white/[0.04] transition-all">
             <Heart size={18} className={favCount > 0 ? 'fill-red-500 text-red-500' : ''} />
             {favCount > 0 && (
@@ -171,17 +171,17 @@ export default function Navbar({ scrollContainerRef }) {
           <LangToggle />
           {user ? (
             <>
-              <Link href="/admin" className="btn-ghost text-sm font-body"><LayoutDashboard size={14} />Dashboard</Link>
+              <Link prefetch={false} href="/admin" className="btn-ghost text-sm font-body"><LayoutDashboard size={14} />Dashboard</Link>
               <button onClick={handleLogout} className="btn-ghost text-sm font-body text-white/40 hover:text-red-400"><LogOut size={14} />Déconnexion</button>
             </>
           ) : (
             /* Accès admin masqué : connexion via URL /login directement */
-            <Link href="/reservation" className="btn-gold text-sm py-2 px-5 font-body"><CalendarCheck size={14} />{t('nav.book')}</Link>
+            <Link prefetch={false} href="/reservation" className="btn-gold text-sm py-2 px-5 font-body"><CalendarCheck size={14} />{t('nav.book')}</Link>
           )}
         </div>
 
         <div className="xl:hidden flex items-center gap-2">
-          <span className="hidden md:block"><Link href="/reservation" className="btn-gold text-sm py-2 px-4 font-body"><CalendarCheck size={14} />{t('nav.book')}</Link></span>
+          <span className="hidden md:block"><Link prefetch={false} href="/reservation" className="btn-gold text-sm py-2 px-4 font-body"><CalendarCheck size={14} />{t('nav.book')}</Link></span>
           <LangToggle className="!p-1 min-[400px]:!py-1.5 min-[400px]:!px-2.5 text-xs" />
           <button onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? 'Fermer le menu' : 'Menu'} aria-expanded={menuOpen}
             className="w-10 h-10 -me-2 flex items-center justify-center rounded-xl text-white/60 hover:text-white hover:bg-white/[0.06] transition-all">
@@ -195,7 +195,7 @@ export default function Navbar({ scrollContainerRef }) {
           {links.map(link => {
             const active = router.pathname === link.href;
             return (
-              <Link key={link.href} href={link.href}
+              <Link prefetch={false} key={link.href} href={link.href}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium font-body transition-all ${
                   active ? 'bg-gold-500/10 text-gold-400 border border-gold-500/20' : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
                 }`}>
@@ -205,18 +205,18 @@ export default function Navbar({ scrollContainerRef }) {
             );
           })}
           <div className="pt-3 border-t border-white/[0.05] space-y-2">
-            <Link href="/favoris" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/55 hover:text-red-400 hover:bg-white/[0.04] font-body transition-all">
+            <Link prefetch={false} href="/favoris" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/55 hover:text-red-400 hover:bg-white/[0.04] font-body transition-all">
               <Heart size={15} className={favCount > 0 ? 'fill-red-500 text-red-500' : ''} />{favLabel}
               {favCount > 0 && <span className="ms-auto min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[11px] font-bold">{favCount}</span>}
             </Link>
             {user ? (
               <>
-                <Link href="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/55 hover:text-white hover:bg-white/[0.04] font-body transition-all"><LayoutDashboard size={15} />Dashboard</Link>
+                <Link prefetch={false} href="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/55 hover:text-white hover:bg-white/[0.04] font-body transition-all"><LayoutDashboard size={15} />Dashboard</Link>
                 <button onClick={handleLogout} className="flex w-full items-center gap-3 px-4 py-3 rounded-xl text-sm text-red-400/60 hover:text-red-400 hover:bg-red-500/5 font-body transition-all"><LogOut size={15} />Déconnexion</button>
               </>
             ) : (
               /* Accès admin masqué : connexion via /login directement */
-              <Link href="/reservation" className="btn-gold w-full py-3 text-sm font-body"><CalendarCheck size={15} />{t('nav.book_now')}</Link>
+              <Link prefetch={false} href="/reservation" className="btn-gold w-full py-3 text-sm font-body"><CalendarCheck size={15} />{t('nav.book_now')}</Link>
             )}
           </div>
         </div>

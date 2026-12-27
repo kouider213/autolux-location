@@ -2,7 +2,6 @@ import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRef, useEffect, useState } from 'react';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
   Shield, Zap, Car, Star, ChevronDown, ArrowRight, ChevronLeft, ChevronRight,
   Users, MapPin, CalendarCheck, Fuel, MessageCircle, Sparkles, Building2, Tag,
@@ -109,30 +108,41 @@ function BenefitsGrid({ benefits }) {
   );
 }
 
+/** Même contenu : on ne redessine pas la page (elle l'était 5 fois à chaque ouverture, pour rien). */
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
 /* ── Animated counter ── */
 function AnimCounter({ to, suffix }) {
-  const [v, setV] = useState(0);
+  const [v, setV] = useState(to);
+  const ref = useRef(null);
   useEffect(() => {
+    setV(to);
+    const el = ref.current;
+    if (!el || !to || !('IntersectionObserver' in window)) return;
     let raf;
-    const start = Date.now();
-    const tick = () => {
-      const p = Math.min((Date.now() - start) / 2200, 1);
-      setV(Math.floor((1 - Math.pow(1 - p, 3)) * to));
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setV(to);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = Date.now();
+      const tick = () => {
+        const p = Math.min((Date.now() - start) / 1600, 1);
+        setV(p < 1 ? Math.floor((1 - Math.pow(1 - p, 3)) * to) : to);
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [to]);
   // « + » rogné dans la police décorative (« 500| ») → police du texte
-  return <>{v}{suffix === '+' ? <span className="font-body font-bold ms-0.5">+</span> : suffix}</>;
+  return <span ref={ref}>{v}{suffix === '+' ? <span className="font-body font-bold ms-0.5">+</span> : suffix}</span>;
 }
 
 /* ── Interactive car carousel ── */
 function CarCarousel({ cars }) {
   const { t, lang } = useLang();
   const [idx, setIdx] = useState(0);
-  const [dir, setDir] = useState(1);
+  const [dir, setDir] = useState(0);   // 0 = rien touché : la 1re fiche est affichée tout de suite, sans attendre le JavaScript
   const total = cars.length;
 
   const goTo = (next) => {
@@ -145,39 +155,17 @@ function CarCarousel({ cars }) {
   const car = cars[idx];
   if (!car) return null;
 
-  const variants = {
-    enter:  (d) => ({ x: d > 0 ? '100%' : '-100%', opacity: 0, scale: 0.95 }),
-    center: { x: 0, opacity: 1, scale: 1 },
-    exit:   (d) => ({ x: d > 0 ? '-100%' : '100%', opacity: 0, scale: 0.95 }),
-  };
 
   return (
     <div>
     <div className="relative h-[440px] lg:h-[500px] rounded-3xl gold-frame p-px">
       {/* Car slides */}
       <div className="absolute inset-px overflow-hidden rounded-[23px]">
-        <AnimatePresence mode="wait" custom={lang === 'ar' ? -dir : dir}>
-          <motion.div
-            key={idx}
-            custom={lang === 'ar' ? -dir : dir}
-            variants={variants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-0"
-          >
+          <div key={idx} className={`absolute inset-0 ${dir ? 'slide-in' : ''}`} style={{ '--from': (lang === 'ar' ? -dir : dir) < 0 ? '-60%' : '60%' }}>
             {/* Background image — clickable to detail page */}
             <Link href={carHref(car)} className="absolute inset-y-0 end-0 start-[38%] z-0 overflow-hidden">
               {car.image_url ? (
-                <motion.img
-                  src={thumb(car.image_url, 1000)}
-                  alt={car.name}
-                  className="w-full h-full object-cover"
-                  initial={{ scale: 1.06 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                />
+                <img src={thumb(car.image_url, 1000)} alt={car.name} loading="lazy" decoding="async" className="slide-img w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-[#1a1a1a] to-[#080808] flex items-center justify-center">
                   <Car size={100} className="text-white/[0.05]" />
@@ -187,11 +175,7 @@ function CarCarousel({ cars }) {
 
             {/* Car info */}
             <div className="absolute inset-y-0 start-0 w-[38%] flex flex-col justify-center p-8 lg:p-10 bg-gradient-to-br from-[#171511] to-[#0c0c0c] border-e border-white/[0.06]">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-              >
+              <div className="slide-txt">
                 {/* Category + index */}
                 <div className="flex items-center gap-3 mb-3">
                   <span className="tag-category capitalize">{localizeValue(car.category, lang)}</span>
@@ -232,16 +216,15 @@ function CarCarousel({ cars }) {
                     <span className="text-white/30 text-sm font-body ms-1">{t("cc.perday")}</span>
                   </div>
                   <Link
-                    href={`/reservation?car=${car.id}`}
+                    prefetch={false} href={`/reservation?car=${car.id}`}
                     className="btn-gold px-6 py-3 text-sm md:text-base whitespace-nowrap"
                   >
                     <CalendarCheck size={15} />{t('nav.book')}
                   </Link>
                 </div>
-              </motion.div>
+              </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
       </div>
 
       {/* Navigation arrows */}
@@ -299,7 +282,7 @@ function CarMiniCard({ car }) {
 function ShowcaseCarousel({ items, render }) {
   const { lang } = useLang();
   const [idx, setIdx] = useState(0);
-  const [dir, setDir] = useState(1);
+  const [dir, setDir] = useState(0);   // 0 = rien touché : la 1re fiche est affichée tout de suite, sans attendre le JavaScript
   const total = items.length;
   const goTo = (n) => { setDir(n > idx ? 1 : -1); setIdx(n); };
   const prev = () => goTo(idx === 0 ? total - 1 : idx - 1);
@@ -307,21 +290,13 @@ function ShowcaseCarousel({ items, render }) {
   const item = items[idx];
   if (!item) return null;
   const c = render(item, idx, total);
-  const variants = {
-    enter:  (d) => ({ x: d > 0 ? '100%' : '-100%', opacity: 0, scale: 0.95 }),
-    center: { x: 0, opacity: 1, scale: 1 },
-    exit:   (d) => ({ x: d > 0 ? '-100%' : '100%', opacity: 0, scale: 0.95 }),
-  };
   return (
     <div className="relative h-[600px] md:h-[480px]">
       <div className="absolute inset-0 overflow-hidden rounded-2xl">
-        <AnimatePresence mode="wait" custom={lang === 'ar' ? -dir : dir}>
-          <motion.div key={idx} custom={lang === 'ar' ? -dir : dir} variants={variants} initial="enter" animate="center" exit="exit"
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }} className="absolute inset-0">
+          <div key={idx} className={`absolute inset-0 ${dir ? 'slide-in' : ''}`} style={{ '--from': (lang === 'ar' ? -dir : dir) < 0 ? '-60%' : '60%' }}>
             <Link href={c.href} className="absolute inset-x-0 top-0 h-1/2 md:h-full md:start-[38%] z-0 overflow-hidden">
               {c.image ? (
-                <motion.img src={c.image} alt={c.title} className="w-full h-full object-cover"
-                  initial={{ scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
+                <img src={c.image} alt={c.title} loading="lazy" decoding="async" className="slide-img w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-[#1a1a1a] to-[#080808] flex items-center justify-center">
                   {c.emptyIcon}
@@ -329,7 +304,7 @@ function ShowcaseCarousel({ items, render }) {
               )}
             </Link>
             <div className="absolute inset-x-0 bottom-0 h-1/2 md:h-full md:end-auto md:w-[38%] flex flex-col justify-center p-6 pb-10 md:p-10 bg-gradient-to-br from-[#171511] to-[#0c0c0c] md:border-e border-white/[0.06]">
-              <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
+              <div className="slide-txt">
                 <div className="flex items-center gap-3 mb-3 flex-wrap">
                   {c.badges}
                   <span className="text-white/25 text-xs font-body tracking-widest">
@@ -346,10 +321,9 @@ function ShowcaseCarousel({ items, render }) {
                   </div>
                   <Link href={c.href} className="btn-gold px-6 py-3 text-sm md:text-base whitespace-nowrap">{c.ctaIcon}{c.cta}</Link>
                 </div>
-              </motion.div>
+              </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
       </div>
       <button onClick={prev} aria-label={{ ar: 'السابق', en: 'Previous', es: 'Anterior' }[lang] || 'Précédent'} className="absolute start-3 top-1/4 md:start-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronLeft size={18} /></button>
       <button onClick={next} aria-label={{ ar: 'التالي', en: 'Next', es: 'Siguiente' }[lang] || 'Suivant'} className="absolute end-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronRight size={18} /></button>
@@ -373,7 +347,6 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   const heroTitleTr = useTranslated(settings.hero_title || '');
   const heroSubtitleTr = useTranslated(settings.hero_subtitle || '');
   const statsRef    = useRef(null);
-  const statsInView = useInView(statsRef, { once: true, amount: 0.4 });
   const benefitsRef = useRef(null);
   const [rawCars, setCars]    = useState(initialCars   || []);
   const cars = visibleCars(rawCars, rules);
@@ -386,19 +359,19 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   useEffect(() => {
     if (!supabase) return;
     supabase.from('cars').select(PUBLIC_CAR).order('resale_price').then(({ data }) => {
-      if (data && data.length > 0) setCars(data);
+      if (data && data.length > 0) setCars(old => same(visibleCars(old, rules), visibleCars(data, rules)) ? old : data);
     }).catch(() => {});
     supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(6).then(({ data }) => {
-      if (data && data.length > 0) setReviews(data);
+      if (data && data.length > 0) setReviews(old => same(old, data) ? old : data);
     }).catch(() => {});
     supabase.from('vehicles_for_sale').select('*, vehicle_sale_photos(url, position)').order('featured', { ascending: false }).order('created_at', { ascending: false }).then(({ data }) => {
-      if (data) setVehiclesSale(data);
+      if (data) setVehiclesSale(old => same(old, data) ? old : data);
     }).catch(() => {});
     supabase.from('properties').select('*, property_photos(url, position)').order('featured', { ascending: false }).order('created_at', { ascending: false }).then(({ data }) => {
-      if (data) setProperties(data);
+      if (data) setProperties(old => same(old, data) ? old : data);
     }).catch(() => {});
     supabase.from('packs').select('*, pack_photos(url, position), car:cars(available), property:properties(status)').order('featured', { ascending: false }).order('position', { ascending: true }).then(({ data }) => {
-      if (data) setPacks(data);
+      if (data) setPacks(old => same(old, data) ? old : data);
     }).catch(() => {});
   }, []);
 
@@ -417,7 +390,6 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
   // GSAP removed — CSS animations handle hero entry, no scroll-driven opacity issues
 
-  const ease = [0.16, 1, 0.3, 1];
   const fleet = (cars || []).filter(c => c.available !== false).slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   const L = (fr, en, ar) => P(lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const ratingAvg = reviewStats?.count > 0 ? reviewStats.avg.toFixed(1) : avgRating;
@@ -539,10 +511,10 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
                 {/* CTAs */}
                 <div className="hero-css-cta mt-6 md:mt-8 flex gap-3 flex-wrap">
-                  <Link href="/reservation" className="btn-gold text-sm md:text-base px-6 md:px-8 py-3 md:py-4">
+                  <Link href="/reservation" prefetch={false} className="btn-gold text-sm md:text-base px-6 md:px-8 py-3 md:py-4">
                     <CalendarCheck size={16} />{t('nav.book')}
                   </Link>
-                  <Link href="/cars" className="inline-flex items-center justify-center gap-2 glass rounded-xl text-white hover:text-gold-300 hover:border-gold-500/40 font-semibold text-sm md:text-base px-5 md:px-7 py-3 md:py-4 transition-all">
+                  <Link href="/cars" prefetch={false} className="inline-flex items-center justify-center gap-2 glass rounded-xl text-white hover:text-gold-300 hover:border-gold-500/40 font-semibold text-sm md:text-base px-5 md:px-7 py-3 md:py-4 transition-all">
                     <Car size={15} />{t('hero.fleet')}
                   </Link>
                 </div>
@@ -576,7 +548,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                       ))}
                     </ul>
                     <div className="grid grid-cols-2 gap-2">
-                      <Link href="/reservation" className="btn-gold py-3 text-sm"><CalendarCheck size={15} />{t('nav.book')}</Link>
+                      <Link href="/reservation" prefetch={false} className="btn-gold py-3 text-sm"><CalendarCheck size={15} />{t('nav.book')}</Link>
                       <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#25D366]/40 text-[#4ade80] hover:bg-[#25D366]/10 text-sm font-semibold py-3 transition-colors">
                         <MessageCircle size={15} />WhatsApp
@@ -598,37 +570,33 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         <HomeChoices />
 
         {/* ══ VÉHICULES INTERACTIFS ══ — juste sous l'accueil (24/10 : sur 16 visiteurs, aucun n'ouvrait une voiture quand elles venaient en 4e) */}
-        <section className="py-16 md:py-24 px-5 relative overflow-hidden bg-[#080808]">
+        <section className="later py-16 md:py-24 px-5 relative overflow-hidden bg-[#080808]">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/15 to-transparent" />
           <div className="relative z-10 max-w-6xl mx-auto">
-            <motion.div className="mb-10"
-              initial={{ opacity:1, y:0 }} whileInView={{ opacity:1, y:0 }}
-              viewport={{ once:true }} transition={{ duration:0.7, ease }}>
+            <div className="mb-10">
               <span className="section-badge mb-5 inline-block">{t('home.fleet_badge')}</span>
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mt-3">
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-white">
                   {t('home.fleet_t1')} <span className="text-gold-gradient italic">{t('home.fleet_t2')}</span>
                 </h2>
-                <Link href="/cars" className="btn-outline text-sm py-2.5 self-start">
+                <Link href="/cars" prefetch={false} className="btn-outline text-sm py-2.5 self-start">
                   {t('home.fleet_all')} <ArrowRight size={13} />
                 </Link>
               </div>
               <Link href="/location-voiture-oran" className="inline-block mt-4 text-sm text-white/50 hover:text-gold-300 underline underline-offset-4">
                 {P(lang === 'ar' ? 'كراء السيارات في وهران بدون كفالة: الأسعار والشروط' : lang === 'en' ? 'Car rental in Oran with no deposit: prices & conditions' : es(lang, 'Location de voiture à Oran sans caution : prix et conditions'))}
               </Link>
-            </motion.div>
+            </div>
 
             {cars && cars.length > 0 && (
-              <motion.div
-                initial={{ opacity:1, y:0 }} whileInView={{ opacity:1, y:0 }}
-                viewport={{ once:true }} transition={{ duration:0.7, delay:0.15, ease }}>
+              <div>
                 <div className="md:hidden snap-row">
                   {fleet.map(c => <CarMiniCard key={c.id} car={c} />)}
                 </div>
                 <div className="hidden md:block">
                   <CarCarousel cars={fleet} />
                 </div>
-              </motion.div>
+              </div>
             )}
             {/* Une question avant de réserver → WhatsApp direct (compté dans le parcours du rapport de 21h) */}
             <div className="mt-8 flex justify-center">
@@ -642,7 +610,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </section>
 
         {/* ══ BENEFITS CAROUSEL — simple, stable ══ */}
-        <section className="relative py-16 md:py-24 px-5 overflow-hidden bg-[#050505]">
+        <section className="later relative py-16 md:py-24 px-5 overflow-hidden bg-[#050505]">
           <div className="absolute inset-0 opacity-[0.018] pointer-events-none"
             style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.9) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.9) 1px,transparent 1px)', backgroundSize: '70px 70px' }} />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full pointer-events-none"
@@ -659,7 +627,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </section>
 
         {/* ══ NOS 3 PÔLES ══ */}
-        <section className="relative py-20 md:py-28 px-5 overflow-hidden bg-[#080808]">
+        <section className="later relative py-20 md:py-28 px-5 overflow-hidden bg-[#080808]">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/15 to-transparent" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle,rgba(226,182,20,0.04) 0%,transparent 65%)' }} />
           <div className="relative max-w-6xl mx-auto">
@@ -717,7 +685,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </section>
 
         {/* ══ COMMENT LOUER EN 3 ÉTAPES ══ */}
-        <section className="relative py-20 md:py-28 px-5 overflow-hidden bg-[#080808]">
+        <section className="later relative py-20 md:py-28 px-5 overflow-hidden bg-[#080808]">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/15 to-transparent" />
           <div className="relative max-w-5xl mx-auto">
             <div className="text-center mb-16">
@@ -760,7 +728,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </section>
 
         {/* ══ VÉHICULES À VENDRE ══ (masquée tant qu'il n'y a rien : voir « Bientôt chez Fik ») */}
-        {saleAvailable.length > 0 && <section className="py-16 md:py-20 px-5 relative overflow-hidden bg-[#050505]">
+        {saleAvailable.length > 0 && <section className="later py-16 md:py-20 px-5 relative overflow-hidden bg-[#050505]">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/15 to-transparent" />
           <div className="relative z-10 max-w-5xl mx-auto">
             <div className="mb-10">
@@ -790,7 +758,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </section>}
 
         {/* ══ IMMOBILIER ══ */}
-        {immoAvailable.length > 0 && <section className="py-16 md:py-20 px-5 relative overflow-hidden bg-[#080808]">
+        {immoAvailable.length > 0 && <section className="later py-16 md:py-20 px-5 relative overflow-hidden bg-[#080808]">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/15 to-transparent" />
           <div className="relative z-10 max-w-5xl mx-auto">
             <div className="mb-10">
@@ -827,7 +795,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </section>}
 
         {/* ══ PACKS SÉJOUR ══ */}
-        {packsAvailable.length > 0 && <section className="py-16 md:py-20 px-5 relative overflow-hidden bg-[#050505]">
+        {packsAvailable.length > 0 && <section className="later py-16 md:py-20 px-5 relative overflow-hidden bg-[#050505]">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/15 to-transparent" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle,rgba(226,182,20,0.05) 0%,transparent 65%)' }} />
           <div className="relative z-10 max-w-5xl mx-auto">
@@ -868,19 +836,17 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </section>}
 
         {/* ══ STATS ══ */}
-        <section ref={statsRef} className="relative py-16 md:py-24 px-5 overflow-hidden bg-[#050505]">
+        <section ref={statsRef} className="later relative py-16 md:py-24 px-5 overflow-hidden bg-[#050505]">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full pointer-events-none"
                style={{ background: 'radial-gradient(circle,rgba(226,182,20,0.05) 0%,transparent 65%)' }} />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/20 to-transparent" />
           <div className="relative z-10 max-w-6xl mx-auto">
-            <motion.div className="text-center mb-16"
-              initial={{ opacity:1, y:0 }} whileInView={{ opacity:1, y:0 }}
-              viewport={{ once:true }} transition={{ duration:0.7 }}>
+            <div className="text-center mb-16">
               <span className="section-badge mb-5 inline-block">{t('home.stats_badge')}</span>
               <h2 className="font-display text-4xl md:text-6xl font-bold text-white mt-5">
                 {t('home.stats_t1')} <span className="text-gold-gradient italic">{t('home.stats_t2')}</span>
               </h2>
-            </motion.div>
+            </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
               {[
                 { val:cars?.length||14,                        suffix:'',  label:t('st.veh'), desc:t('st.veh_d') },
@@ -888,9 +854,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 { val:0,                                       suffix:'€', label:t('st.cau'), desc:t('st.cau_d') },
                 { val:Number(settings.stat_satisfaction)||98,  suffix:'%', label:t('st.sat'), desc:t('st.sat_d') },
               ].map((s, i) => (
-                <motion.div key={i} onMouseMove={glow} className="lux-card text-center px-3 py-7 md:py-10"
-                  initial={{ opacity:1, y:0 }} whileInView={{ opacity:1, y:0 }}
-                  viewport={{ once:true }} transition={{ duration:0.7, delay:i*0.1, ease }}>
+                <div key={i} onMouseMove={glow} className="lux-card text-center px-3 py-7 md:py-10">
                   <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/60 to-transparent" />
                   <div className="relative font-display font-black text-gold-gradient leading-none mb-3"
                        style={{ fontSize:'clamp(40px,6vw,76px)' }}>
@@ -898,7 +862,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   </div>
                   <div className="relative text-white font-semibold text-sm md:text-base font-body mb-1">{s.label}</div>
                   <div className="relative text-white/35 text-xs md:text-sm font-body">{s.desc}</div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -906,13 +870,11 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
         {/* ══ REVIEWS ══ */}
         {reviews?.length > 0 && (
-          <section className="py-16 md:py-24 px-5 relative overflow-hidden bg-[#080808]">
+          <section className="later py-16 md:py-24 px-5 relative overflow-hidden bg-[#080808]">
             <div className="absolute top-1/2 start-1/4 w-[400px] h-[400px] -translate-y-1/2 rounded-full pointer-events-none"
                  style={{ background:'radial-gradient(circle,rgba(226,182,20,0.04) 0%,transparent 70%)' }} />
             <div className="relative z-10 max-w-7xl mx-auto">
-              <motion.div className="text-center mb-14"
-                initial={{ opacity:1, y:0 }} whileInView={{ opacity:1, y:0 }}
-                viewport={{ once:true }} transition={{ duration:0.7 }}>
+              <div className="text-center mb-14">
                 <span className="section-badge mb-5 inline-block">{t('home.rev_badge')}</span>
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-white mt-4">
                   {t('home.rev_t1')} <span className="text-gold-gradient italic">{t('home.rev_t2')}</span>
@@ -925,7 +887,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   </div>
                   <span className="text-white/35 text-sm font-body">{reviewStats?.count > 0 ? reviewStats.avg.toFixed(1) : avgRating}{t("rv.outof")} · {reviewStats?.count > 0 ? reviewStats.count : reviews.length} {t("rv.word")}</span>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Téléphone : défilement au doigt (6 avis) · tablette : 2×2 · PC : 3 colonnes */}
               <div className="snap-row md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible">
@@ -961,7 +923,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         )}
 
         {/* ══ CTA ══ */}
-        <section className="relative py-20 md:py-28 px-5 overflow-hidden bg-[#080808]">
+        <section className="later relative py-20 md:py-28 px-5 overflow-hidden bg-[#080808]">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/20 to-transparent" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] rounded-full pointer-events-none"
                style={{ background:'radial-gradient(circle,rgba(226,182,20,0.07) 0%,transparent 65%)' }} />
@@ -969,12 +931,10 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
             <img src={settings.hero_media_url && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(settings.hero_media_url) ? settings.hero_media_url : '/hero-home.jpg'} alt="" loading="lazy"
               className="absolute inset-0 w-full h-full object-cover opacity-[0.18]" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0b0b0b]/70 via-[#0b0b0b]/80 to-[#0b0b0b]" />
-            <motion.div className="relative" initial={{ opacity:1, y:0 }} whileInView={{ opacity:1, y:0 }}
-              viewport={{ once:true }} transition={{ duration:0.8, ease }}>
-              <motion.div className="w-20 h-20 bg-gold-500/[0.08] border border-gold-500/20 rounded-2xl flex items-center justify-center mx-auto mb-10"
-                animate={{ y:[0,-10,0] }} transition={{ duration:3.5, repeat:Infinity, ease:'easeInOut' }}>
+            <div className="relative">
+              <div className="w-20 h-20 bg-gold-500/[0.08] border border-gold-500/20 rounded-2xl flex items-center justify-center mx-auto mb-10" style={{ animation: 'float 3.5s ease-in-out infinite' }}>
                 <Sparkles size={32} className="text-gold-400" />
-              </motion.div>
+              </div>
               <h2 className="font-display text-4xl md:text-7xl font-bold text-white mb-6 leading-[0.9]">
                 {t('home.cta_t1')}<br /><span className="text-gold-gradient italic">{t('home.cta_t2')}</span>
               </h2>
@@ -985,11 +945,11 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 <span className="pulse-gold"><Link href="/contact" className="btn-gold text-base md:text-lg px-9 md:px-12 py-4 md:py-5">
                   <MessageCircle size={18} />{t('nav.contact')}
                 </Link></span>
-                <Link href="/reservation" className="btn-outline text-base md:text-lg px-7 md:px-10 py-4 md:py-5">
+                <Link href="/reservation" prefetch={false} className="btn-outline text-base md:text-lg px-7 md:px-10 py-4 md:py-5">
                   <CalendarCheck size={17} />{t('nav.book')}
                 </Link>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
