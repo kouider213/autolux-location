@@ -32,7 +32,7 @@ export default function LegalBody({ bodyFr, bodyLang }) {
       <style jsx global>{`
         .legal-content h2 { color: #e9b949; font-size: 1.05rem; font-weight: 700; margin-top: 1.4rem; margin-bottom: .4rem; }
         .legal-content p, .legal-content li { color: rgba(255,255,255,.55); font-size: .95rem; line-height: 1.7; }
-        .legal-content ul { list-style: disc; padding-left: 1.3rem; }
+        .legal-content ul { list-style: disc; padding-inline-start: 1.3rem; }
         .legal-content li { margin-bottom: .35rem; }
       `}</style>
     </div>
