@@ -5,13 +5,15 @@ const nextConfig = {
     domains: ['res.cloudinary.com', 'images.unsplash.com'],
     unoptimized: true,
   },
+  // Polices, logo et photo lus par pages/api/share.js
+  outputFileTracingIncludes: { "/api/share": ["./assets/share/*", "./public/logo.png", "./public/hero-home.jpg"] },
   // Photos en taille d'écran : pages/api/photo.js
   async rewrites() {
     return [{ source: '/photo/:w(\\d+)/:path*', destination: '/api/photo?w=:w' }];
   },
   // Adresses tapées de tête : elles donnaient « Page introuvable »
   async redirects() {
-    return [['/location', '/cars'], ['/voitures', '/cars'], ['/flotte', '/cars'], ['/avis', '/reviews'], ['/immobilier', '/immo'], ['/vente', '/vente-voitures'], ['/reserver', '/reservation']]
+    return [['/location', '/cars'], ['/voitures', '/cars'], ['/flotte', '/cars'], ['/avis', '/reviews'], ['/immobilier', '/immo'], ['/vente', '/vente-voitures'], ['/reserver', '/reservation'], ['/ar', '/?lang=ar'], ['/en', '/?lang=en'], ['/es', '/?lang=es'], ['/fr', '/']]
       .map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   // PWA headers

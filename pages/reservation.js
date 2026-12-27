@@ -560,7 +560,7 @@ export default function ReservationPage({ cars: initialCars }) {
         <link rel="canonical" href="https://fikconciergerie.com/reservation" />
         <meta property="og:title" key="og-title" content="Réserver une voiture à Oran — Fik Conciergerie" />
         <meta property="og:description" key="og-desc" content={ruleText("Réservation simple, sans caution. Véhicule + dates, on s'occupe du reste.", rules, null, agency)} />
-        <meta property="og:url" content="https://fikconciergerie.com/reservation" />
+        <meta property="og:url" key="og-url" content="https://fikconciergerie.com/reservation" />
       </Head>
 
       <div className="grain min-h-screen bg-[#0e0e0e] relative overflow-hidden">

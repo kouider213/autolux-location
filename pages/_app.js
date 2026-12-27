@@ -1,3 +1,4 @@
+import { OG_PAGES, pageShare } from '../lib/ogPages';
 import { ruleText, siteRules } from '../lib/rules';
 import '../styles/fonts.css';
 import '../styles/globals.css';
@@ -84,6 +85,7 @@ export default function App({ Component, pageProps }) {
     return () => clearTimeout(t);
   }, [router.pathname]);
 
+  const sharePath = (router.asPath || '/').split(/[?#]/)[0], share = ag ? null : pageShare(sharePath);   // 27/12 : chaque page a son propre aperçu quand on la partage
   const rules = siteRules(pageProps.rules), G = (x) => (rules ? ruleText(x, rules, null, ag) : x);   // conditions changées ou autre ville → les résumés Google suivent
     return (
           <>
@@ -121,18 +123,16 @@ export default function App({ Component, pageProps }) {
               {/* Open Graph — partage WhatsApp/Facebook/Instagram */}
               <meta property="og:type"        content="website" />
               <meta property="og:site_name"   content="Fik Conciergerie" />
-              <meta property="og:title" key="og-title" content="Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main" />
-              <meta property="og:description" key="og-desc" content={G("Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Sans caution, 7j/7.")} />
+              <meta property="og:title" key="og-title" content={share ? `${OG_PAGES[sharePath][1]} | Fik Conciergerie` : 'Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main'} />
+              <meta property="og:description" key="og-desc" content={share ? `${OG_PAGES[sharePath][2]}.` : G("Votre conciergerie premium à Oran : location & vente de voitures, immobilier, importation de véhicules, packs séjour et services sur-mesure. Sans caution, 7j/7.")} />
               <meta property="og:url"         content={pageUrl || 'https://fikconciergerie.com'} key="og-url" />
-              <meta property="og:image"       content="https://fikconciergerie.com/api/og" key="og-image" />
+              <meta property="og:image"       content={share || 'https://fikconciergerie.com/api/og'} key="og-image" />
               <meta property="og:image:width"  content="1200" />
               <meta property="og:image:height" content="630" />
               <meta property="og:locale"      content={{ ar: 'ar_DZ', en: 'en_GB' }[pageProps.pageLang] || 'fr_FR'} />
               {/* Twitter Card */}
               <meta name="twitter:card"        content="summary_large_image" />
-              <meta name="twitter:title"       content="Fik Conciergerie Oran — Tout Oran sous une clé" />
-              <meta name="twitter:description" content={G("Conciergerie premium à Oran : voiture, immobilier, import, packs séjour & services sur-mesure. Sans caution, 7j/7.")} />
-              <meta name="twitter:image"       content="https://fikconciergerie.com/api/og" key="tw-image" />
+              <meta name="twitter:image"       content={share || 'https://fikconciergerie.com/api/og'} key="tw-image" />
               {/* JSON-LD entreprise : un SEUL bloc, dans _document.js (@id #organization) */}
               <title>Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main</title>
       </Head>

@@ -1,3 +1,4 @@
+import { carShare } from '../../lib/ogPages';
 import { es } from '../../lib/es';
 import { PUBLIC_CAR } from '../../lib/publicCar';
 import Head from 'next/head';
@@ -89,8 +90,8 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
         <title>{`Location ${car.name} ${P('à Oran')}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}${P(', sans caution')} | Fik`}</title>
         {/* 01/12 : description Google trop courte (~50 car.) → prix, caractéristiques, aéroport, sans caution (~150 car.) */}
         <meta name="description" content={`Louez le ${car.name} ${P('à Oran')} ${car.resale_price ? 'dès ' + Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : '(prix sur demande)'}${P(', sans caution')}. ${car.seats || 5} places, ${String(car.fuel || 'essence').toLowerCase()}, boîte ${String(car.transmission || 'manuelle').toLowerCase()}. Remise ${P("à l'aéroport d'Oran")}, réservation en ligne.`} />
-        {((photos && photos[0]) || car.image_url) && <meta property="og:image" key="og-image" content={(photos && photos[0]) || car.image_url} />}
-        {((photos && photos[0]) || car.image_url) && <meta name="twitter:image" key="tw-image" content={(photos && photos[0]) || car.image_url} />}
+        <meta property="og:image" key="og-image" content={carShare(car, car.image_url)} />
+        <meta name="twitter:image" key="tw-image" content={carShare(car, car.image_url)} />
         <meta property="og:title" key="og-title" content={`${car.name} — ${P('Location à Oran')}`} />
         <meta property="og:description" key="og-desc" content={`${car.resale_price ? Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : 'Prix sur demande'} · ${P('Sans caution')} · Fik Conciergerie`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
