@@ -18,6 +18,7 @@ import { agencyFor, citiesOf, cityIdOf, cityName, placeText, visibleCars } from 
 import { T } from '../lib/autoTranslate';
 import { typeHref, typeLabel, typesFor } from '../lib/carTypes';
 import CityChips from '../components/CityChips';
+import CarFinder from '../components/CarFinder';
 
 const CATEGORIES = ['Tous', 'citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
 
@@ -123,6 +124,8 @@ export default function CarsPage({ cars: initialCars }) {
           <div className="max-w-7xl mx-auto">
 
             <CityChips cities={cities} value={cityOk} onChange={setCity} lang={lang} all={lang === 'ar' ? 'كل المدن' : lang === 'en' ? 'All cities' : es(lang, 'Toutes les villes')} count={id => (id ? shownCars.filter(c => cityIdOf(rules, c.id) === id) : shownCars).length} className="mb-4 pb-1" />
+
+            <CarFinder cars={cars} lang={lang} whatsapp={WHATSAPP} />
 
             {/* Filters */}
             <div className="sticky top-[68px] md:top-[84px] z-30 bg-[#0d0d0d]/85 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-3 md:p-4 mb-6 md:mb-8 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] md:flex md:items-center md:gap-4 space-y-3 md:space-y-0">
