@@ -58,7 +58,7 @@ export default function CarFinder({ cars, lang, whatsapp }) {
     <button type="button" onClick={() => { setOpen(true); trackEvent('car_finder_open'); }} className="group w-full mb-6 min-h-[72px] flex items-center gap-4 rounded-2xl border border-gold-500/30 bg-gold-500/[0.06] hover:bg-gold-500/10 px-5 py-4 text-start transition-colors">
       <span className="w-11 h-11 flex-shrink-0 rounded-xl bg-gold-500 text-noir-950 flex items-center justify-center"><Sparkles size={19} /></span>
       <span className="flex-1 min-w-0"><span className="block text-white font-semibold text-base font-body">{x.open}</span><span className="block text-white/60 text-sm font-body mt-0.5">{x.sub}</span></span>
-      <ArrowRight size={18} className="text-gold-400 rtl:rotate-180" />
+      <ArrowRight size={18} className="text-gold-400" />
     </button>);
   const opt = 'min-h-[56px] rounded-xl border border-white/[0.12] bg-white/[0.04] hover:border-gold-500/60 hover:bg-gold-500/10 px-4 py-3 text-white text-[15px] font-semibold font-body transition-colors flex items-center gap-3 text-start';
   const H = ({ children }) => <h2 tabIndex={-1} className="text-white font-semibold text-xl font-body mb-4 outline-none">{children}</h2>;

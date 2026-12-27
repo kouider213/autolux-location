@@ -83,11 +83,14 @@ export default function SuiviImportPage() {
     ...(curIdx >= 3 ? [L('La facture ou le contrat de vente, à votre nom', 'الفاتورة أو عقد البيع باسمك', 'The invoice or sale contract, in your name'), L('La carte grise étrangère de la voiture', 'البطاقة الرمادية الأجنبية للسيارة', 'The car’s foreign registration certificate')] : []),
   ];
 
+  // Valeurs écrites en français dans la commande → langue du client
+  const VAL = { essence: ['بنزين', 'Petrol'], hybride: ['هجين', 'Hybrid'], 'électrique': ['كهربائية', 'Electric'], electrique: ['كهربائية', 'Electric'], diesel: ['ديزل', 'Diesel'], automatique: ['أوتوماتيك', 'Automatic'], manuelle: ['يدوية', 'Manual'] };
+  const val = (v) => { const x = VAL[String(v || '').trim().toLowerCase()]; return x ? L(v, x[0], x[1]) : v; };
   const specs = [
     [Car, L('Type', 'النوع', 'Type'), order.vehicle_type],
     [Calendar, L('Année', 'السنة', 'Year'), order.vehicle_year],
-    [FileText, L('Carburant', 'الوقود', 'Fuel'), order.vehicle_fuel],
-    [FileText, L('Boîte', 'علبة السرعة', 'Gearbox'), order.vehicle_gearbox],
+    [FileText, L('Carburant', 'الوقود', 'Fuel'), val(order.vehicle_fuel)],
+    [FileText, L('Boîte', 'علبة السرعة', 'Gearbox'), val(order.vehicle_gearbox)],
     [FileText, L('Couleur', 'اللون', 'Color'), order.vehicle_color],
     [Globe, L('Origine', 'المنشأ', 'Origin'), order.country_origin],
     [Wallet, L('Budget', 'الميزانية', 'Budget'), order.budget ? `${money(order.budget)} ${sym(order.currency)}` : null],

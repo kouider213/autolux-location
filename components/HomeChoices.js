@@ -26,7 +26,7 @@ export default function HomeChoices() {
           {GO.map(([I, t, to, hash = '']) => (
             <li key={to} className="border-b border-white/[0.08]">
               <Link href={(altsFor(to)?.[lang] || to) + hash} className="group flex items-center gap-3 py-4 text-white/85 hover:text-gold-300 transition-colors">
-                <I size={20} className="text-gold-400 shrink-0" /><span className="flex-1 font-semibold leading-snug">{t[i]}</span><ChevronRight size={17} className="text-white/40 group-hover:text-gold-300 shrink-0 rtl:rotate-180" />
+                <I size={20} className="text-gold-400 shrink-0" /><span className="flex-1 font-semibold leading-snug">{t[i]}</span><ChevronRight size={17} className="text-white/40 group-hover:text-gold-300 shrink-0" />
               </Link>
             </li>))}
         </ul>

@@ -81,7 +81,7 @@ export default function Proprietaires() {
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-5">{t('h1a')} <span className={`text-gold-gradient ${lang === 'ar' ? 'pb-1' : 'italic'}`}>{t('h1b')}</span></h1>
             <p className="text-white/85 max-w-2xl mx-auto text-base leading-relaxed mb-8">{t('intro')}</p>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <a href="#confier" className="btn-gold py-3.5 px-7 inline-flex items-center gap-2">{t('cta')} <ArrowRight size={15} className="rtl:rotate-180" /></a>
+              <a href="#confier" className="btn-gold py-3.5 px-7 inline-flex items-center gap-2">{t('cta')} <ArrowRight size={15} /></a>
               <a href={waLink(settings, t('wa'))} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3.5 px-7 rounded-xl"><MessageCircle size={16} /> WhatsApp</a>
             </div>
           </div>

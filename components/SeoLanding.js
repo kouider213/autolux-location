@@ -125,7 +125,7 @@ export default function SeoLanding({
             </h1>
             <p className={`${heroImg ? 'text-white/85' : 'text-white/60'} max-w-2xl mx-auto text-base leading-relaxed mb-8`}><T>{intro}</T></p>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              {ctaPrimary && <Link href={ctaPrimary.href} className="inline-flex items-center gap-2 btn-gold py-3.5 px-7"><T>{ctaPrimary.label}</T> <ArrowRight size={15} className="rtl:rotate-180" /></Link>}
+              {ctaPrimary && <Link href={ctaPrimary.href} className="inline-flex items-center gap-2 btn-gold py-3.5 px-7"><T>{ctaPrimary.label}</T> <ArrowRight size={15} /></Link>}
               {ctaSecondary && <a href={wa(ctaSecondary.wa)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3.5 px-7 rounded-xl"><MessageCircle size={16} /> WhatsApp</a>}
             </div>
           </div>

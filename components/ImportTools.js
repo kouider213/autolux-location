@@ -11,20 +11,17 @@ const X = {
   calcT: ['Calculez la douane', 'احسب الجمارك', 'Work out the customs cost', 'Calcule la aduana'],
   calcS: ['Une estimation en quelques secondes. Votre devis écrit donne le vrai chiffre.', 'تقدير في ثوانٍ قليلة. العرض المكتوب هو الذي يعطيك الرقم الدقيق.', 'An estimate in seconds. Your written quote gives the real figure.', 'Una estimación en segundos. Su presupuesto escrito da la cifra real.'],
   price: ['Prix de la voiture (€)', 'سعر السيارة (€)', 'Car price (€)', 'Precio del coche (€)'],
-  transport: ['Transport jusqu’en Algérie (€)', 'النقل إلى الجزائر (€)', 'Transport to Algeria (€)', 'Transporte hasta Argelia (€)'],
-  opt: ['si vous le connaissez', 'إن كنت تعرفه', 'if you know it', 'si lo conoce'],
   engine: ['Moteur', 'المحرك', 'Engine', 'Motor'],
   petit: ['Essence ou hybride, 1,8 L ou moins', 'بنزين أو هجين، 1.8 لتر أو أقل', 'Petrol or hybrid, 1.8 L or less', 'Gasolina o híbrido, 1,8 L o menos'],
   gros: ['Essence ou hybride, plus de 1,8 L', 'بنزين أو هجين، أكثر من 1.8 لتر', 'Petrol or hybrid, over 1.8 L', 'Gasolina o híbrido, más de 1,8 L'],
   electrique: ['100 % électrique', 'كهربائية 100 %', '100% electric', '100 % eléctrico'],
   duty: ['Douane estimée', 'الجمارك المقدّرة', 'Estimated customs', 'Aduana estimada'],
-  total: ['Total estimé, avant notre service', 'المجموع التقديري، قبل أتعاب خدمتنا', 'Estimated total, before our service', 'Total estimado, sin nuestro servicio'],
-  noT: ['Transport non compté : ajoutez-le pour un total plus juste.', 'النقل غير محسوب: أضفه لمجموع أدق.', 'Transport not included: add it for a more accurate total.', 'Transporte no incluido: añádalo para un total más exacto.'],
+  total: ['Voiture et douane, avant notre service', 'السيارة والجمارك، قبل أتعاب خدمتنا', 'Car and customs, before our service', 'Coche y aduana, sin nuestro servicio'],
+  inc: ['Notre service comprend la recherche, le transport jusqu’en Algérie et les papiers. Son prix dépend de la voiture : il est dans votre devis.', 'خدمتنا تشمل البحث والنقل إلى الجزائر والوثائق. ثمنها حسب السيارة وتجده في عرضك.', 'Our service covers the search, transport to Algeria and the paperwork. Its price depends on the car: it is in your quote.', 'Nuestro servicio incluye la búsqueda, el transporte hasta Argelia y los papeles. Su precio depende del coche: está en su presupuesto.'],
   note: ['Repère indicatif pour un résident qui importe une voiture de moins de 3 ans. La douane se paie en dinars et peut retenir sa propre valeur du véhicule.', 'تقدير إرشادي لمقيم يستورد سيارة أقل من 3 سنوات. تُدفع الجمارك بالدينار، ويمكنها اعتماد قيمتها الخاصة للسيارة.', 'A guide for a resident importing a car under 3 years old. Customs is paid in dinars, and the customs office may use its own value for the car.', 'Orientativo para un residente que importa un coche de menos de 3 años. La aduana se paga en dinares y puede aplicar su propio valor del vehículo.'],
   quote: ['Recevoir mon devis écrit', 'أريد عرضاً مكتوباً', 'Get my written quote', 'Recibir mi presupuesto escrito'],
   wa: ['Envoyer ce calcul sur WhatsApp', 'أرسل هذا الحساب عبر واتساب', 'Send this estimate on WhatsApp', 'Enviar este cálculo por WhatsApp'],
-  waMsg: ['Bonjour Fik Conciergerie, j’ai fait le calcul sur votre site. Voiture : {p}. Transport : {t}. Moteur : {e}. Total estimé : {x}. Pouvez-vous me faire un devis ?', 'السلام عليكم، قمت بالحساب على موقعكم. السيارة: {p}. النقل: {t}. المحرك: {e}. المجموع التقديري: {x}. هل يمكنكم إعداد عرض لي؟', 'Hello Fik Conciergerie, I used the calculator on your site. Car: {p}. Transport: {t}. Engine: {e}. Estimated total: {x}. Can you send me a quote?', 'Hola Fik Conciergerie, he hecho el cálculo en su web. Coche: {p}. Transporte: {t}. Motor: {e}. Total estimado: {x}. ¿Pueden hacerme un presupuesto?'],
-  noTr: ['à voir', 'يُحدد لاحقاً', 'to be confirmed', 'por confirmar'],
+  waMsg: ['Bonjour Fik Conciergerie, j’ai fait le calcul sur votre site. Voiture : {p}. Moteur : {e}. Voiture et douane : {x}. Pouvez-vous me faire un devis ?', 'السلام عليكم، قمت بالحساب على موقعكم. السيارة: {p}. المحرك: {e}. السيارة والجمارك: {x}. هل يمكنكم إعداد عرض لي؟', 'Hello Fik Conciergerie, I used the calculator on your site. Car: {p}. Engine: {e}. Car and customs: {x}. Can you send me a quote?', 'Hola Fik Conciergerie, he hecho el cálculo en su web. Coche: {p}. Motor: {e}. Coche y aduana: {x}. ¿Pueden hacerme un presupuesto?'],
   chkT: ['Puis-je importer cette voiture ?', 'هل يمكنني استيراد هذه السيارة؟', 'Can I import this car?', '¿Puedo importar este coche?'],
   chkS: ['Répondez à 4 questions avant de payer quoi que ce soit.', 'أجب عن 4 أسئلة قبل أن تدفع أي مبلغ.', 'Answer 4 questions before you pay for anything.', 'Responda a 4 preguntas antes de pagar nada.'],
   who: ['Votre situation', 'وضعيتك', 'Your situation', 'Su situación'],
@@ -65,7 +62,7 @@ const Pick = ({ t, value, onChange, options }) => (
 
 export default function ImportTools({ pageLang, first = 'check', rules = DEFAULT_RULES }) {
   const { lang } = useLang(), l = pageLang || lang, i = IDX[l] ?? 0, t = (k) => adaptText(X[k][i], rules);
-  const [c, setC] = useState({ price: '', transport: '', engine: 'petit' });
+  const [c, setC] = useState({ price: '', engine: 'petit' });
   const [q, setQ] = useState({ who: 'resident', fuel: 'essence', m: '', y: '', done3y: false }), [res, setRes] = useState(null);
   const settings = useSettings();
   const e = rules.open ? estimate(c, rules) : null, n = (v) => `${v.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}\u00a0€`;
@@ -82,9 +79,8 @@ export default function ImportTools({ pageLang, first = 'check', rules = DEFAULT
   const calcBox = (
     <section key="calc" id="calcul" className={`${box} scroll-mt-28`}>
       {Title({ I: Calculator, a: t('calcT'), b: t('calcS') })}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+      <div className="max-w-xs mb-4">
         <Lab t={t('price')}><input className={inp} inputMode="numeric" dir="ltr" value={c.price} onChange={(ev) => setC({ ...c, price: ev.target.value })} placeholder="15000" /></Lab>
-        <Lab t={t('transport')} h={t('opt')}><input className={inp} inputMode="numeric" dir="ltr" value={c.transport} onChange={(ev) => setC({ ...c, transport: ev.target.value })} placeholder="1000" /></Lab>
       </div>
       <Pick t={t('engine')} value={c.engine} onChange={(v) => setC({ ...c, engine: v })} options={['petit', 'electrique', 'gros'].map((k) => [k, t(k)])} />
       <div aria-live="polite">{e && (
@@ -93,9 +89,9 @@ export default function ImportTools({ pageLang, first = 'check', rules = DEFAULT
             <div><p className="text-white/60 text-sm">{t('duty')}</p><p className="text-white text-xl font-bold mt-0.5" dir="ltr" style={{ textAlign: l === 'ar' ? 'right' : 'left' }}>{between(e.low, e.high)}</p></div>
             <div><p className="text-white/60 text-sm">{t('total')}</p><p className="text-gold-400 text-xl font-bold mt-0.5" dir="ltr" style={{ textAlign: l === 'ar' ? 'right' : 'left' }}>{between(e.totalLow, e.totalHigh)}</p></div>
           </div>
-          {e.noTransport && <p className="text-amber-300/90 text-sm mt-3">{t('noT')}</p>}
-          <Link href={order({ ...(res ? { situation: q.who } : {}), budget: String(e.totalHigh), carburant: c.engine === 'electrique' ? 'electrique' : 'essence' })} className="btn-gold mt-4 py-3 px-5 inline-flex items-center gap-2">{t('quote')} <ArrowRight size={15} className="rtl:rotate-180" /></Link>
-          <a href={waLink(settings, t('waMsg').replace('{p}', `${c.price} €`).replace('{t}', e.noTransport ? t('noTr') : `${c.transport} €`).replace('{e}', t(c.engine)).replace('{x}', between(e.totalLow, e.totalHigh)))} onClick={() => trackEvent('import_wa_calc', { engine: c.engine })} target="_blank" rel="noopener noreferrer" className="mt-3 sm:ms-3 py-3 px-5 rounded-xl inline-flex items-center gap-2 border border-[#25D366]/50 text-[#5ee693] font-semibold"><MessageCircle size={16} />{t('wa')}</a>
+          <p className="text-white/75 text-sm leading-relaxed mt-3">{t('inc')}</p>
+          <Link href={order({ ...(res ? { situation: q.who } : {}), budget: String(e.totalHigh), carburant: c.engine === 'electrique' ? 'electrique' : 'essence' })} className="btn-gold mt-4 py-3 px-5 inline-flex items-center gap-2">{t('quote')} <ArrowRight size={15} /></Link>
+          <a href={waLink(settings, t('waMsg').replace('{p}', `${c.price} €`).replace('{e}', t(c.engine)).replace('{x}', between(e.totalLow, e.totalHigh)))} onClick={() => trackEvent('import_wa_calc', { engine: c.engine })} target="_blank" rel="noopener noreferrer" className="mt-3 sm:ms-3 py-3 px-5 rounded-xl inline-flex items-center gap-2 border border-[#25D366]/50 text-[#5ee693] font-semibold"><MessageCircle size={16} />{t('wa')}</a>
         </div>)}</div>
       <p className="text-white/50 text-xs leading-relaxed mt-4">{t('note')}</p>
     </section>
@@ -119,7 +115,7 @@ export default function ImportTools({ pageLang, first = 'check', rules = DEFAULT
           <p className="font-bold flex items-center gap-2"><Ico size={18} className="shrink-0" />{t(res.level)}</p>
           {res.codes.length > 0 && <ul className="mt-2 space-y-1.5 text-white/75 text-sm leading-relaxed">{res.codes.map((k) => <li key={k}>{t(`c_${k}`)}</li>)}</ul>}
           {res.limit && res.level !== 'no' && <p className="mt-2 text-white/75 text-sm">{t('limit')} {monthName(res.limit)}.</p>}
-          <Link href={order({ situation: q.who, ...(q.fuel !== 'diesel' ? { carburant: q.fuel } : {}) })} className="mt-4 inline-flex items-center gap-2 text-gold-400 font-semibold text-sm">{t('quote')} <ArrowRight size={14} className="rtl:rotate-180" /></Link>
+          <Link href={order({ situation: q.who, ...(q.fuel !== 'diesel' ? { carburant: q.fuel } : {}) })} className="mt-4 inline-flex items-center gap-2 text-gold-400 font-semibold text-sm">{t('quote')} <ArrowRight size={14} /></Link>
         </div>)}</div>
     </section>
   );

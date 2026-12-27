@@ -13,7 +13,7 @@ const Title = ({ a, b }) => <><h2 className="font-display text-2xl md:text-3xl f
 const S = [
   [ClipboardList, ['Votre demande', 'طلبك', 'Your request', 'Su solicitud'], ['Le modèle et le budget, ou le lien d’une annonce.', 'الموديل والميزانية، أو رابط إعلان.', 'The model and budget, or a link to an advert.', 'El modelo y el presupuesto, o el enlace de un anuncio.']],
   [SearchCheck, ['Vos droits vérifiés', 'التحقق من حقك', 'Your eligibility', 'Su derecho'], ['Votre situation, l’âge et le moteur de la voiture.', 'وضعيتك، وعمر السيارة ومحركها.', 'Your situation, the car’s age and engine.', 'Su situación, la edad y el motor del coche.']],
-  [FileText, ['Devis écrit', 'عرض مكتوب', 'Written quote', 'Presupuesto escrito'], ['Voiture, transport, douane et service, ligne par ligne.', 'السيارة والنقل والجمارك والخدمة، سطراً بسطر.', 'Car, transport, customs and service, line by line.', 'Coche, transporte, aduana y servicio, línea a línea.']],
+  [FileText, ['Devis écrit', 'عرض مكتوب', 'Written quote', 'Presupuesto escrito'], ['Voiture, douane et notre service, transport compris.', 'السيارة والجمارك وخدمتنا، والنقل مشمول.', 'Car, customs and our service, transport included.', 'Coche, aduana y nuestro servicio, transporte incluido.']],
   [ShoppingCart, ['Achat à votre nom', 'الشراء باسمك', 'Bought in your name', 'Compra a su nombre'], ['Après votre accord et le contrôle des papiers.', 'بعد موافقتك ومراجعة الوثائق.', 'Once you agree and the papers are checked.', 'Tras su acuerdo y el control de los papeles.']],
   [Ship, ['Bateau et douane', 'الباخرة والجمارك', 'Ship and customs', 'Barco y aduana'], ['Vous suivez chaque étape en ligne.', 'تتابع كل مرحلة عبر الإنترنت.', 'You follow every stage online.', 'Sigue cada etapa en línea.']],
   [KeyRound, ['Vos clés à Oran', 'مفاتيحك في وهران', 'Your keys in Oran', 'Sus llaves en Orán'], ['Le transitaire termine la douane avec vous.', 'ينهي المخلّص الجمركي الإجراءات معك.', 'The customs agent finishes clearance with you.', 'El transitario termina la aduana con usted.']],
@@ -38,13 +38,13 @@ export function ImportSteps({ pageLang }) {
 // ── Même budget, pas la même douane ──
 const C = {
   h: ['Même budget, pas la même douane', 'نفس الميزانية، وليست نفس الجمارك', 'Same budget, different customs', 'Mismo presupuesto, distinta aduana'],
-  s: ['Écrivez un prix et comparez les moteurs. Le transport s’ajoute au calcul plus bas.', 'اكتب سعراً وقارن بين المحركات. يُضاف النقل في الحساب بالأسفل.', 'Enter a price and compare the engines. Transport is added in the calculator below.', 'Escriba un precio y compare los motores. El transporte se añade en el cálculo de abajo.'],
+  s: ['Écrivez un prix et comparez les moteurs.', 'اكتب سعراً وقارن بين المحركات.', 'Enter a price and compare the engines.', 'Escriba un precio y compare los motores.'],
   p: ['Prix de la voiture, en €', 'سعر السيارة بالأورو', 'Car price, in €', 'Precio del coche, en €'],
   petit: ['Petit moteur', 'محرك صغير', 'Small engine', 'Motor pequeño'], petit2: ['essence ou hybride, 1,8 L ou moins', 'بنزين أو هجين، 1.8 لتر أو أقل', 'petrol or hybrid, 1.8 L or less', 'gasolina o híbrido, 1,8 L o menos'],
   gros: ['Gros moteur', 'محرك كبير', 'Big engine', 'Motor grande'], gros2: ['essence ou hybride, plus de 1,8 L', 'بنزين أو هجين، أكثر من 1.8 لتر', 'petrol or hybrid, over 1.8 L', 'gasolina o híbrido, más de 1,8 L'],
   electrique: ['Électrique', 'كهربائية', 'Electric', 'Eléctrico'], electrique2: ['100 % électrique', 'كهربائية 100 %', '100% electric', '100 % eléctrico'],
   d: ['de douane, environ', 'جمارك، تقريباً', 'customs, about', 'de aduana, aprox.'],
-  go: ['Calculer avec mon transport', 'احسب مع النقل', 'Work it out with transport', 'Calcular con mi transporte'],
+  go: ['Calculer mon budget', 'احسب ميزانيتي', 'Work out my budget', 'Calcular mi presupuesto'],
 };
 export function ImportCompare({ pageLang, rules = DEFAULT_RULES }) {
   const { t } = useT(C, pageLang, rules), [price, setPrice] = useState('15000');
@@ -66,7 +66,7 @@ export function ImportCompare({ pageLang, rules = DEFAULT_RULES }) {
             <div className="mt-2 h-3 rounded-full bg-white/[0.06] overflow-hidden"><div className={`h-full rounded-full transition-[width] duration-500 ${k === 'gros' ? 'bg-red-400/80' : 'bg-gold-500'}`} style={{ width: `${e ? Math.max(2, e.high / max * 100) : 0}%` }} /></div>
           </div>))}
       </div>
-      <a href="#calcul" className={`mt-6 inline-flex items-center gap-2 text-gold-400 font-semibold text-sm py-2`}>{t('go')} <ArrowRight size={15} className="rtl:rotate-180" /></a>
+      <a href="#calcul" className={`mt-6 inline-flex items-center gap-2 text-gold-400 font-semibold text-sm py-2`}>{t('go')} <ArrowRight size={15} /></a>
     </section>
   );
 }

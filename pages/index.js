@@ -245,11 +245,11 @@ function CarCarousel({ cars }) {
       </div>
 
       {/* Navigation arrows */}
-      <button onClick={prev} aria-label="Précédent"
+      <button onClick={prev} aria-label={{ ar: 'السابق', en: 'Previous', es: 'Anterior' }[lang] || 'Précédent'}
         className="absolute start-3 top-1/4 md:start-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all duration-200">
         <ChevronLeft size={18} />
       </button>
-      <button onClick={next} aria-label="Suivant"
+      <button onClick={next} aria-label={{ ar: 'التالي', en: 'Next', es: 'Siguiente' }[lang] || 'Suivant'}
         className="absolute end-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all duration-200">
         <ChevronRight size={18} />
       </button>
@@ -351,8 +351,8 @@ function ShowcaseCarousel({ items, render }) {
           </motion.div>
         </AnimatePresence>
       </div>
-      <button onClick={prev} aria-label="Précédent" className="absolute start-3 top-1/4 md:start-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronLeft size={18} /></button>
-      <button onClick={next} aria-label="Suivant" className="absolute end-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronRight size={18} /></button>
+      <button onClick={prev} aria-label={{ ar: 'السابق', en: 'Previous', es: 'Anterior' }[lang] || 'Précédent'} className="absolute start-3 top-1/4 md:start-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronLeft size={18} /></button>
+      <button onClick={next} aria-label={{ ar: 'التالي', en: 'Next', es: 'Siguiente' }[lang] || 'Suivant'} className="absolute end-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronRight size={18} /></button>
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
         {items.map((_, i) => (
           <button key={i} onClick={() => goTo(i)} className={`rounded-full transition-all duration-300 ${i === idx ? 'w-6 h-1.5 bg-gold-500' : 'w-1.5 h-1.5 bg-white/30'}`} />
@@ -434,8 +434,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     <>
       <Head>
         {!settings.hero_media_url && <link rel="preload" as="image" type="image/webp" imageSrcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" imageSizes="100vw" fetchPriority="high" />}
-        <title>{es(lang, P('Location voiture Oran sans caution | Fik Conciergerie'))}</title>
-        <meta name="description" content={P("Location de voiture à Oran sans caution, remise à l'aéroport. Vente de voitures, immobilier, importation et packs séjour : une seule équipe, 7j/7.")} />
+        <title>{{ ar: 'كراء سيارات في وهران بدون كفالة | Fik Conciergerie', en: 'Car rental in Oran, no deposit | Fik Conciergerie' }[lang] || es(lang, P('Location voiture Oran sans caution | Fik Conciergerie'))}</title>
+        <meta name="description" content={{ ar: 'كراء السيارات في وهران بدون كفالة مع التسليم في المطار. بيع السيارات والعقار والاستيراد وباقات الإقامة: فريق واحد طوال أيام الأسبوع.', en: 'Car rental in Oran with no deposit and airport pick-up. Car sales, property, car import and stay packages: one team, 7 days a week.' }[lang] || P("Location de voiture à Oran sans caution, remise à l'aéroport. Vente de voitures, immobilier, importation et packs séjour : une seule équipe, 7j/7.")} />
         {reviewStats?.count > 0 && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             '@context': 'https://schema.org',
@@ -479,7 +479,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                    Surchargée si settings.hero_media_url est défini en admin. */
                 <picture>
                   <source type="image/webp" srcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" sizes="100vw" />
-                  <img src="/hero-home.jpg" alt="Fik Conciergerie — Mercedes premium à Oran"
+                  <img src="/hero-home.jpg" alt="Fik Conciergerie, Oran"
                     className="absolute inset-0 w-full h-full object-cover object-center"
                     loading="eager" fetchPriority="high" decoding="async"
                     style={{ display: 'block' }} />

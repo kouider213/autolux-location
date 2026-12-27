@@ -31,12 +31,12 @@ export default function ImportModels({ pageLang, short = false }) {
             <div className="p-4 flex flex-col flex-1">
               <h3 className="text-white font-bold"><bdi>{brand} {model}</bdi></h3>
               <p className="text-white/60 text-sm mt-1">{kind[i]} · {t('e')} <bdi>{l === 'fr' || l === 'es' ? eng.replace('.', ',') : eng} L</bdi></p>
-              <span className="mt-3 text-gold-400 text-sm font-semibold inline-flex items-center gap-1.5">{t('b')} <ArrowRight size={14} className="rtl:rotate-180" /></span>
+              <span className="mt-3 text-gold-400 text-sm font-semibold inline-flex items-center gap-1.5">{t('b')} <ArrowRight size={14} /></span>
             </div>
           </Link>))}
       </div>
       <p className="text-white/50 text-xs leading-relaxed mt-4">{t('n')}</p>
-      <Link href={order({})} className="btn-gold mt-5 py-3 px-5 inline-flex items-center gap-2">{t('o')} <ArrowRight size={15} className="rtl:rotate-180" /></Link>
+      <Link href={order({})} className="btn-gold mt-5 py-3 px-5 inline-flex items-center gap-2">{t('o')} <ArrowRight size={15} /></Link>
     </section>
   );
 }
