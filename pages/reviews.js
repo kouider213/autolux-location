@@ -1,4 +1,5 @@
-﻿import { es } from '../lib/es';
+﻿import { T } from '../lib/autoTranslate';
+import { es } from '../lib/es';
 import Head from 'next/head';
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
@@ -137,7 +138,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                     </div>
 
                     <p dir="auto" className="text-white/55 text-sm leading-relaxed mb-5 italic relative z-10">
-                      “{review.comment}”
+                      “<T>{review.comment}</T>”
                     </p>
 
                     <div className="flex items-center gap-3 pt-4 border-t border-white/[0.06]">

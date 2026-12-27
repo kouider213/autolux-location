@@ -2,7 +2,7 @@ import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Tag, Fuel, Gauge, Calendar, MapPin, Search, X, ArrowRight, Star, MessageCircle, Heart, Camera, HeartHandshake, Megaphone } from 'lucide-react';
+import { Tag, Fuel, Gauge, Calendar, MapPin, Search, X, ArrowRight, Star, MessageCircle, Heart, Camera, HeartHandshake, Megaphone, Settings2 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/db';
@@ -10,6 +10,7 @@ import { useLang, localizeValue, plural } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
 import { thumb } from '../lib/img';
+import { PUBLIC_SALE, key, statusOf, isOpen, rankOpen, coverOf, vehName, cityLabel, money } from '../lib/listing';
 
 const STATUS_BADGE = {
   disponible:  { label: '● Disponible', cls: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/25' },
@@ -17,8 +18,6 @@ const STATUS_BADGE = {
   vendu:       { label: 'Vendu',        cls: 'bg-red-500/15 text-red-400 border-red-500/20' },
   coming_soon: { label: 'Bientôt',      cls: 'bg-gold-500/15 text-gold-300 border-gold-500/25' },
 };
-
-const cur = (c) => c === 'DZD' ? 'DA' : '€';
 
 // Aucune annonce publiée → deux parcours : « Je cherche » (recherche sur mesure → WhatsApp) et « Je vends » (3 étapes).
 // PC : côte à côte ; tablette/téléphone : empilés.
@@ -83,19 +82,17 @@ function VehicleCard({ v }) {
   const { t, lang } = useLang();
   const WHATSAPP = waNumber(useSettings());
   const { isFav, toggle } = useFavorites();
-  const photos = (v.vehicle_sale_photos || []).sort((a, b) => a.position - b.position).map(p => p.url);
-  if (v.image_url && !photos.includes(v.image_url)) photos.unshift(v.image_url);
-  const photo = photos[0];
-  const available = v.status === 'disponible';
+  const photo = coverOf(v.vehicle_sale_photos, v.image_url), name = vehName(v), status = statusOf(v);
+  const available = isOpen(v), gone = status === 'vendu';
   const STB = { disponible: '● ' + t('b.available'), reserve: t('b.reserved'), vendu: t('b.sold'), coming_soon: t('b.soon') };
-  const st = STATUS_BADGE[v.status] || STATUS_BADGE.disponible;
-  const stLabel = STB[v.status] || STB.disponible;
+  const st = STATUS_BADGE[status] || STATUS_BADGE.disponible;
+  const stLabel = STB[status] || STB.disponible;
 
   return (
     <div className="group lux-card">
       <Link href={`/vente-voitures/${v.id}`} className="block relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
         {photo ? (
-          <img src={thumb(photo, 700)} alt={`${v.brand} ${v.model}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+          <img src={thumb(photo, 700)} alt={name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
         ) : (
           <div className="w-full h-full bg-[#111] flex items-center justify-center"><Tag size={36} className="text-white/[0.06]" /></div>
         )}
@@ -111,23 +108,25 @@ function VehicleCard({ v }) {
         </button>
       </Link>
       <div className="px-4 pt-4">
-        <h3 className="text-white font-bold text-lg leading-tight mb-1.5">{v.brand} {v.model}</h3>
+        <h2 className="text-white font-bold text-lg leading-tight mb-1.5">{name}</h2>
         <div className="flex items-center gap-3 flex-wrap">
           {v.year && <span className="flex items-center gap-1 text-white/60 text-xs"><Calendar size={11} className="text-gold-500/70" /> {v.year}</span>}
           {v.mileage != null && <span className="flex items-center gap-1 text-white/60 text-xs"><Gauge size={11} className="text-gold-500/70" /> {Number(v.mileage).toLocaleString('fr-FR')} km</span>}
-          {v.fuel && <span className="flex items-center gap-1 text-white/60 text-xs"><Fuel size={11} /> {localizeValue(v.fuel, lang)}</span>}
+          {v.fuel && <span className="flex items-center gap-1 text-white/60 text-xs"><Fuel size={11} className="text-gold-500/70" /> {localizeValue(v.fuel, lang)}</span>}
+          {v.transmission && <span className="flex items-center gap-1 text-white/60 text-xs"><Settings2 size={11} className="text-gold-500/70" /> {localizeValue(v.transmission, lang)}</span>}
+          {v.city && <span className="flex items-center gap-1 text-white/60 text-xs"><MapPin size={11} className="text-gold-500/70" /> {cityLabel(v.city, lang)}</span>}
         </div>
       </div>
       <div className="p-4 pt-3 mt-auto flex flex-col gap-3">
         <div className="flex items-baseline gap-1">
-          <span className="font-body font-bold tracking-tight text-2xl text-gold-400 leading-none tabular-nums">{v.price ? Number(v.price).toLocaleString('fr-FR') : '—'}</span>
-          {v.price && <span className="text-gold-500/50 text-sm">{cur(v.currency)}</span>}
+          {v.price ? <span className="font-body font-bold tracking-tight text-2xl text-gold-400 leading-none tabular-nums" dir="ltr">{money(v.price, v.currency)}</span>
+            : <span className="text-white/60 text-sm">{t('b.price_request')}</span>}
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className={gone ? 'grid' : 'grid grid-cols-2 gap-2'}>
           <Link href={`/vente-voitures/${v.id}`} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-white/[0.06] hover:bg-white/10 text-white/85 transition-all">{{ en: "Details", ar: "التفاصيل", es: "Ver" }[lang] || "Voir"} <ArrowRight size={14} /></Link>
-          <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${t('wa.interested_vehicle')} ${v.brand} ${v.model}${v.year ? ' (' + v.year + ')' : ''}. ${t('wa.still_available')}`)}`}
+          {!gone && <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${t('wa.interested_vehicle')} ${name}${v.year ? ' (' + v.year + ')' : ''}. ${t('wa.still_available')}\nhttps://fikconciergerie.com/vente-voitures/${v.id}`)}`}
             target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>
+            className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>}
         </div>
       </div>
     </div>
@@ -145,27 +144,31 @@ export default function VenteVoituresPage({ vehicles }) {
   const hasListings = vehicles && vehicles.length > 0;
 
   const filtered = (vehicles || []).filter(v => {
-    const txt = `${v.brand} ${v.model} ${v.city || ''}`.toLowerCase();
-    const matchSearch = txt.includes(search.toLowerCase());
-    const matchFuel = fuel === 'Tous' || v.fuel === fuel;
+    const txt = key([v.brand, v.model, v.year, v.city, v.fuel, v.transmission].filter(Boolean).join(' '));
+    const matchSearch = key(search).split(/\s+/).every((w) => txt.includes(w));
+    const matchFuel = fuel === 'Tous' || key(v.fuel) === fuel;
     const pr = Number(v.price) || 0;
     const matchMin = !priceMin || pr >= Number(priceMin);
     const matchMax = !priceMax || (pr > 0 && pr <= Number(priceMax));
     return matchSearch && matchFuel && matchMin && matchMax;
   }).sort((a, b) => {
+    const g = rankOpen(a, b); if (g) return g;   // vendues : toujours à la fin
+    if (sort === 'recent' && !!a.featured !== !!b.featured) return a.featured ? -1 : 1;
     if (sort === 'price_asc')  return (Number(a.price) || Infinity) - (Number(b.price) || Infinity);
     if (sort === 'price_desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
     if (sort === 'year_desc')  return (Number(b.year) || 0) - (Number(a.year) || 0);
     return new Date(b.created_at || 0) - new Date(a.created_at || 0);
   });
 
-  const proposeMsg = encodeURIComponent("Bonjour Fik Conciergerie, je souhaite proposer mon véhicule à la vente via vous. Voici les détails : (marque, modèle, année, kilométrage, prix souhaité).");
+  // Seulement les carburants présents dans les annonces
+  const fuelName = Object.fromEntries((vehicles || []).filter((v) => v.fuel).map((v) => [key(v.fuel), v.fuel])), fuels = Object.keys(fuelName).sort();
+  const proposeMsg = encodeURIComponent({ ar: 'مرحباً Fik Conciergerie، أريد بيع سيارتي عن طريقكم. التفاصيل: (العلامة، الطراز، السنة، الكيلومترات، السعر المطلوب).', en: 'Hello Fik Conciergerie, I would like to sell my car through you. Details: (make, model, year, mileage, asking price).', es: 'Hola Fik Conciergerie, quiero vender mi coche con ustedes. Detalles: (marca, modelo, año, kilometraje, precio deseado).' }[lang] || "Bonjour Fik Conciergerie, je souhaite proposer mon véhicule à la vente via vous. Voici les détails : (marque, modèle, année, kilométrage, prix souhaité).");
 
   return (
     <>
       <Head>
         <title>{{ en: "Cars for sale — Fik Conciergerie Oran", ar: "سيارات للبيع — فيك كونسيرجري وهران", es: "Coches en venta — Fik Conciergerie Orán" }[lang] || "Véhicules à vendre — Fik Conciergerie Oran"}</title>
-        <meta name="description" content={{ en: "Used cars for sale in Oran. Checked vehicles. Buy or offer your car through Fik Conciergerie.", ar: "سيارات مستعملة للبيع في وهران. سيارات مفحوصة." }[lang] || "Véhicules d'occasion à vendre à Oran. Voitures vérifiées. Achetez ou proposez votre véhicule via Fik Conciergerie."} />
+        <meta name="description" content={{ en: "Used cars for sale in Oran. Checked vehicles. Buy or offer your car through Fik Conciergerie.", ar: "سيارات مستعملة للبيع في وهران. سيارات مفحوصة. اشترِ أو اعرض سيارتك عبر فيك كونسيرجري.", es: "Coches de ocasión en venta en Orán. Vehículos revisados. Compre u ofrezca su coche con Fik Conciergerie." }[lang] || "Véhicules d'occasion à vendre à Oran. Voitures vérifiées. Achetez ou proposez votre véhicule via Fik Conciergerie."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">
@@ -210,26 +213,26 @@ export default function VenteVoituresPage({ vehicles }) {
                 <div className="bg-[#111]/80 backdrop-blur-xl border border-white/[0.07] rounded-2xl p-5 mb-8 space-y-4">
                   <div className="relative">
                     <Search size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25" />
-                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl ps-10 pe-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
+                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl ps-10 pe-4 py-3 text-white text-base sm:text-sm placeholder-white/25 outline-none transition-colors" />
                     {search && <button onClick={() => setSearch('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {['Tous', 'essence', 'diesel', 'hybride', 'électrique'].map(f => (
-                      <button key={f} onClick={() => setFuel(f)} className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${fuel === f ? 'bg-gold-500 text-noir-950' : 'bg-white/[0.04] border border-white/[0.07] text-white/40 hover:text-white/70'}`}>{f === 'Tous' ? t('common.all') : localizeValue(f, lang)}</button>
+                    {fuels.length > 1 && ['Tous', ...fuels].map(f => (
+                      <button key={f} onClick={() => setFuel(f)} className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${fuel === f ? 'bg-gold-500 text-noir-950' : 'bg-white/[0.04] border border-white/[0.07] text-white/40 hover:text-white/70'}`}>{f === 'Tous' ? t('common.all') : localizeValue(fuelName[f], lang)}</button>
                     ))}
                   </div>
                   {/* Prix + tri */}
                   <div className="flex flex-wrap gap-2 items-center">
-                    <input aria-label={t('common.price_min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
-                    <input aria-label={t('common.price_max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
-                    <select value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none ms-auto">
+                    <input aria-label={t('common.price_min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-base sm:text-sm placeholder-white/25 outline-none" />
+                    <input aria-label={t('common.price_max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-base sm:text-sm placeholder-white/25 outline-none" />
+                    <select aria-label={{ ar: 'الترتيب', en: 'Sort', es: 'Ordenar' }[lang] || 'Trier'} value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-base sm:text-sm outline-none ms-auto">
                       <option value="recent" className="bg-[#111]">{t('common.sort_recent')}</option>
                       <option value="price_asc" className="bg-[#111]">{t('common.sort_price_asc')}</option>
                       <option value="price_desc" className="bg-[#111]">{t('common.sort_price_desc')}</option>
                       <option value="year_desc" className="bg-[#111]">{t('common.sort_year')}</option>
                     </select>
-                    {(priceMin || priceMax) && (
-                      <button onClick={() => { setPriceMin(''); setPriceMax(''); }} className="text-white/40 hover:text-white text-xs px-3 py-2.5 border border-white/[0.07] rounded-xl">{t('common.reset_short')}</button>
+                    {(search || fuel !== 'Tous' || priceMin || priceMax) && (
+                      <button onClick={() => { setSearch(''); setFuel('Tous'); setPriceMin(''); setPriceMax(''); }} className="text-white/40 hover:text-white text-xs px-3 py-2.5 border border-white/[0.07] rounded-xl">{t('common.reset_short')}</button>
                     )}
                   </div>
                 </div>
@@ -258,13 +261,16 @@ export default function VenteVoituresPage({ vehicles }) {
 export async function getStaticProps() {
   try {
     if (!supabase) return { props: { vehicles: [] }, revalidate: 30 };
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('vehicles_for_sale')
-      .select('*, vehicle_sale_photos(url, position)')
+      .select(`${PUBLIC_SALE}, vehicle_sale_photos(url, position)`)
       .order('featured', { ascending: false })
       .order('created_at', { ascending: false });
+    if (error) throw error;
     return { props: { vehicles: data || [] }, revalidate: 30 };
-  } catch {
+  } catch (e) {
+    // Base en panne : on garde la dernière bonne page au lieu d'afficher « aucune annonce »
+    if (process.env.NEXT_PHASE !== 'phase-production-build') throw e;
     return { props: { vehicles: [] }, revalidate: 30 };
   }
 }

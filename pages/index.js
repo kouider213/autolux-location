@@ -39,7 +39,7 @@ import Footer from '../components/Footer';
 import { getSettings, useSettings, waNumber, DEFAULT_SETTINGS, phoneInfo } from '../lib/settings';
 import { useLang, localizeValue } from '../lib/i18n';
 import { cText } from '../lib/content';
-import { useTranslated } from '../lib/autoTranslate';
+import { useTranslated, T } from '../lib/autoTranslate';
 
 /* ── Social icons (footer) — lit les réseaux depuis les paramètres ── */
 function SocialIcons() {
@@ -70,6 +70,7 @@ import { visibleCars } from '../lib/agencies';
 import HomeChoices from '../components/HomeChoices';
 import Cities from '../components/Cities';
 import { carHref } from '../lib/carUrl';
+import { PUBLIC_PROP, PUBLIC_SALE, isGone, coverOf, vehName, cityLabel } from '../lib/listing';
 import { thumb } from '../lib/img';
 
 const BENEFITS = [
@@ -311,7 +312,7 @@ function ShowcaseCarousel({ items, render }) {
                     {String(idx + 1).padStart(2,'0')} / {String(total).padStart(2,'0')}
                   </span>
                 </div>
-                <h3 className="font-display font-black text-white leading-[1.05] mb-3 line-clamp-3" style={{ fontSize: 'clamp(26px, 3.4vw, 46px)' }}>{c.title}</h3>
+                <h3 className="font-display font-black text-white leading-[1.05] mb-3 line-clamp-3" style={{ fontSize: 'clamp(26px, 3.4vw, 46px)' }}>{c.translate ? <T>{c.title}</T> : c.title}</h3>
                 <div className="flex items-center gap-3 mb-6 flex-wrap">{c.specs}</div>
                 <div className="flex items-end md:flex-col md:items-start justify-between gap-4 md:gap-6">
                   <div>
@@ -327,9 +328,9 @@ function ShowcaseCarousel({ items, render }) {
       </div>
       <button onClick={prev} aria-label={{ ar: 'السابق', en: 'Previous', es: 'Anterior' }[lang] || 'Précédent'} className="absolute start-3 top-1/4 md:start-[calc(38%+14px)] md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronLeft size={18} /></button>
       <button onClick={next} aria-label={{ ar: 'التالي', en: 'Next', es: 'Siguiente' }[lang] || 'Suivant'} className="absolute end-3 top-1/4 md:top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/60 backdrop-blur-sm border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-gold-500 hover:border-gold-500 hover:text-noir-950 transition-all"><ChevronRight size={18} /></button>
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+      <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-1 z-20">
         {items.map((_, i) => (
-          <button key={i} onClick={() => goTo(i)} className={`rounded-full transition-all duration-300 ${i === idx ? 'w-6 h-1.5 bg-gold-500' : 'w-1.5 h-1.5 bg-white/30'}`} />
+          <button key={i} onClick={() => goTo(i)} aria-label={`${i + 1} / ${items.length}`} aria-current={i === idx || undefined} className="py-3 px-0.5"><span className={`block rounded-full transition-all duration-300 ${i === idx ? 'w-6 h-1.5 bg-gold-500' : 'w-1.5 h-1.5 bg-white/30'}`} /></button>
         ))}
       </div>
     </div>
@@ -364,10 +365,10 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(6).then(({ data }) => {
       if (data && data.length > 0) setReviews(old => same(old, data) ? old : data);
     }).catch(() => {});
-    supabase.from('vehicles_for_sale').select('*, vehicle_sale_photos(url, position)').order('featured', { ascending: false }).order('created_at', { ascending: false }).then(({ data }) => {
+    supabase.from('vehicles_for_sale').select(`${PUBLIC_SALE}, vehicle_sale_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }).then(({ data }) => {
       if (data) setVehiclesSale(old => same(old, data) ? old : data);
     }).catch(() => {});
-    supabase.from('properties').select('*, property_photos(url, position)').order('featured', { ascending: false }).order('created_at', { ascending: false }).then(({ data }) => {
+    supabase.from('properties').select(`${PUBLIC_PROP}, property_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }).then(({ data }) => {
       if (data) setProperties(old => same(old, data) ? old : data);
     }).catch(() => {});
     supabase.from('packs').select('*, pack_photos(url, position), car:cars(available), property:properties(status)').order('featured', { ascending: false }).order('position', { ascending: true }).then(({ data }) => {
@@ -376,14 +377,11 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   }, []);
 
   // Helpers carousel vente/immo
-  const saleAvailable = (vehiclesSale || []).filter(v => v.status !== 'vendu');
-  const immoAvailable = (properties || []).filter(p => p.status !== 'vendu' && p.status !== 'loue');
+  const saleAvailable = (vehiclesSale || []).filter(v => !isGone(v));
+  const immoAvailable = (properties || []).filter(p => !isGone(p));
   const packsAvailable = (packs || []).filter(packAvailHome);
   const curSym = (c) => (c === 'EUR' ? '€' : 'DA');
-  const photoOf = (rows, fallback) => {
-    const sorted = (rows || []).slice().sort((a, b) => a.position - b.position);
-    return thumb(sorted[0]?.url || fallback || null, 1000);
-  };
+  const photoOf = (rows, fallback) => thumb(coverOf(rows, fallback), 1000);
 
   const avgRating = reviews.length > 0
     ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : '5.0';
@@ -743,12 +741,12 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 href: `/vente-voitures/${v.id}`,
                 image: photoOf(v.vehicle_sale_photos, v.image_url),
                 emptyIcon: <Tag size={100} className="text-white/[0.05]" />,
-                title: `${v.brand} ${v.model}`,
+                title: vehName(v),
                 badges: <><span className="tag-category">{v.year || t('home.sale_badge')}</span>{v.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}</>,
                 specs: <>
                   {v.mileage != null && <span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><Gauge size={12} className="text-gold-500/60" />{Number(v.mileage).toLocaleString('fr-FR')} km</span>}
                   {v.fuel && <><span className="text-white/20">·</span><span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><Fuel size={12} className="text-gold-500/60" />{localizeValue(v.fuel, lang)}</span></>}
-                  {v.city && <><span className="text-white/20">·</span><span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><MapPin size={12} className="text-gold-500/60" />{v.city}</span></>}
+                  {v.city && <><span className="text-white/20">·</span><span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><MapPin size={12} className="text-gold-500/60" />{cityLabel(v.city, lang)}</span></>}
                 </>,
                 price: v.price ? `${Number(v.price).toLocaleString('fr-FR')} ${curSym(v.currency)}` : t('b.price_request'),
                 href2: null, cta: t('home.view'), ctaIcon: <ArrowRight size={15} />,
@@ -773,17 +771,17 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 const isSale = (p.transaction || 'location') === 'vente';
                 return {
                   href: `/immo/${p.id}`,
-                  image: photoOf(p.property_photos, null),
+                  image: photoOf(p.property_photos, p.image_url),
                   emptyIcon: <Building2 size={100} className="text-white/[0.05]" />,
-                  title: p.title,
+                  title: p.title, translate: true,
                   badges: <>
                     <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
                     {p.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
                   </>,
                   specs: <>
-                    {(p.district || p.city) && <span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><MapPin size={12} className="text-gold-500/60" />{[p.district, p.city].filter(Boolean).join(', ')}</span>}
+                    {(p.district || p.city) && <span className="flex items-center gap-1.5 text-white/50 text-sm font-body"><MapPin size={12} className="text-gold-500/60" />{[p.district, cityLabel(p.city, lang)].filter(Boolean).join(', ')}</span>}
                     {p.surface && <><span className="text-white/20">·</span><span className="text-white/50 text-sm font-body">{p.surface} m²</span></>}
-                    {(p.bedrooms || p.rooms) && <><span className="text-white/20">·</span><span className="text-white/50 text-sm font-body">{p.bedrooms || p.rooms} {t('d.rooms')}</span></>}
+                    {(p.bedrooms || p.rooms) && <><span className="text-white/20">·</span><span className="text-white/50 text-sm font-body">{p.bedrooms || p.rooms} {t(p.bedrooms ? 'd.bedrooms' : 'd.rooms')}</span></>}
                   </>,
                   price: p.price ? `${Number(p.price).toLocaleString('fr-FR')} ${curSym(p.currency)}` : t('b.price_request'),
                   priceSuffix: p.price && !isSale ? t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month') : null,
@@ -819,7 +817,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   href: `/packs/${p.id}`,
                   image: photoOf(p.pack_photos, p.image_url),
                   emptyIcon: <Package size={100} className="text-white/[0.05]" />,
-                  title: p.title,
+                  title: p.title, translate: true,
                   badges: <>
                     <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${tier.cls}`}>{tier[lang] || es(lang, tier.label)}</span>
                     {p.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
@@ -900,7 +898,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                         <Star key={j} size={12} className={j < review.rating ? 'text-gold-500 fill-gold-500':'text-white/10'} />
                       ))}
                     </div>
-                    <p dir="auto" className="relative text-white/70 text-[15px] leading-relaxed mb-5 font-body">“{review.comment}”</p>
+                    <p dir="auto" className="relative text-white/70 text-[15px] leading-relaxed mb-5 font-body">“<T>{review.comment}</T>”</p>
                     <div className="flex items-center gap-3 pt-4 border-t border-white/[0.06]">
                       <div className="w-9 h-9 bg-gradient-to-br from-gold-500/25 to-gold-700/15 border border-gold-500/20 rounded-full flex items-center justify-center flex-shrink-0">
                         <span className="text-gold-400 font-bold text-sm">{review.client_name?.[0]?.toUpperCase()}</span>
@@ -973,8 +971,8 @@ export async function getStaticProps() {
       if (allR && allR.length) reviewStats = { count: allR.length, avg: Math.round((allR.reduce((s, r) => s + (r.rating || 5), 0) / allR.length) * 10) / 10 };
     } catch {}
     let vehiclesSale = [], properties = [], packs = [];
-    try { const r = await supabase.from('vehicles_for_sale').select('*, vehicle_sale_photos(url, position)').order('featured', { ascending: false }).order('created_at', { ascending: false }); vehiclesSale = r.data || []; } catch {}
-    try { const r = await supabase.from('properties').select('*, property_photos(url, position)').order('featured', { ascending: false }).order('created_at', { ascending: false }); properties = r.data || []; } catch {}
+    try { const r = await supabase.from('vehicles_for_sale').select(`${PUBLIC_SALE}, vehicle_sale_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }); vehiclesSale = r.data || []; } catch {}
+    try { const r = await supabase.from('properties').select(`${PUBLIC_PROP}, property_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }); properties = r.data || []; } catch {}
     try { const r = await supabase.from('packs').select('*, pack_photos(url, position), car:cars(available), property:properties(status)').order('featured', { ascending: false }).order('position', { ascending: true }); packs = r.data || []; } catch {}
     const rules = await getRules();
     return { props: { ...(rules.agencies ? { rules } : {}), cars: visibleCars(cars||[], rules), reviews: reviews||[], vehiclesSale, properties, packs, reviewStats }, revalidate: 10 };

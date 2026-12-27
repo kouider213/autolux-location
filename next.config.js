@@ -16,7 +16,7 @@ const nextConfig = {
     return [['/calculer', '/dedouanement-voiture-algerie'], ['/douane', '/dedouanement-voiture-algerie'], ['/importation', '/importation-voiture-algerie'], ['/location', '/cars'], ['/voitures', '/cars'], ['/flotte', '/cars'], ['/avis', '/reviews'], ['/immobilier', '/immo'], ['/vente', '/vente-voitures'], ['/reserver', '/reservation'], ['/ar', '/?lang=ar'], ['/en', '/?lang=en'], ['/es', '/?lang=es'], ['/fr', '/']]
       .map(([source, destination]) => ({ source, destination, permanent: false }))
       // 27/12 : importation depuis l'Europe seulement → l'ancienne page Chine mène à la page Europe
-      .concat([['/importation-voiture-chine-algerie', '/importation-voiture-europe-algerie'], ['/ar/istirad/sayara-min-sin', '/ar/istirad/sayara-min-urubba'], ['/en/import/car-from-china-to-algeria', '/en/import/car-from-europe-to-algeria']].map(([source, destination]) => ({ source, destination, permanent: true })));
+      .concat([['/investir', '/immo'], ['/importation-voiture-chine-algerie', '/importation-voiture-europe-algerie'], ['/ar/istirad/sayara-min-sin', '/ar/istirad/sayara-min-urubba'], ['/en/import/car-from-china-to-algeria', '/en/import/car-from-europe-to-algeria']].map(([source, destination]) => ({ source, destination, permanent: true })));
   },
   // PWA headers
   async headers() {

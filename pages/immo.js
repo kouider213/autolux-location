@@ -14,13 +14,13 @@ import { useTranslated } from '../lib/autoTranslate';
 import { useSettings, waNumber } from '../lib/settings';
 import { useFavorites } from '../lib/favorites';
 import { thumb } from '../lib/img';
-
-const cur = (c) => c === 'DZD' ? 'DA' : '€';
+import { PUBLIC_PROP, key, statusOf, isOpen, isGone, rankOpen, coverOf, typeKey, typeLabel, cityLabel, money } from '../lib/listing';
 
 const STATUS_BADGE = {
   disponible:  { label: '● Disponible', cls: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/25' },
   loue:        { label: 'Loué',         cls: 'bg-amber-500/15 text-amber-400 border-amber-500/20' },
   vendu:       { label: 'Vendu',        cls: 'bg-red-500/15 text-red-400 border-red-500/20' },
+  reserve:     { label: 'Réservé',      cls: 'bg-amber-500/15 text-amber-400 border-amber-500/20' },
   coming_soon: { label: 'Bientôt',      cls: 'bg-gold-500/15 text-gold-300 border-gold-500/25' },
 };
 
@@ -98,15 +98,14 @@ function PropertyCard({ property: p }) {
   const titleTr = useTranslated(p.title || '');
   const WHATSAPP = waNumber(useSettings());
   const { isFav, toggle } = useFavorites();
-  const photos = (p.property_photos || []).sort((a, b) => a.position - b.position).map(ph => ph.url);
-  const photo = photos[0];
-  const available = (p.status || 'disponible') === 'disponible';
-  const STB = { disponible: t('b.available'), loue: t('b.rented'), vendu: t('b.sold'), coming_soon: t('b.soon') };
-  const st = STATUS_BADGE[p.status] || STATUS_BADGE.disponible;
-  const stLabel = STB[p.status] || STB.disponible;
+  const photo = coverOf(p.property_photos, p.image_url), status = statusOf(p);
+  const available = isOpen(p), gone = isGone(p);
+  const STB = { disponible: t('b.available'), loue: t('b.rented'), vendu: t('b.sold'), reserve: t('b.reserved'), coming_soon: t('b.soon') };
+  const st = STATUS_BADGE[status] || STATUS_BADGE.disponible;
+  const stLabel = STB[status] || STB.disponible;
   const isSale = (p.transaction || 'location') === 'vente';
 
-  const waMsg = encodeURIComponent(`${t('wa.interested_property')} ${p.title}${p.price ? ' (' + Number(p.price).toLocaleString('fr-FR') + ' ' + cur(p.currency) + ')' : ''}. ${t('wa.more_info')}`);
+  const waMsg = encodeURIComponent(`${t('wa.interested_property')} ${p.title}${p.price ? ' (' + money(p.price, p.currency) + ')' : ''}. ${t('wa.more_info')}\nhttps://fikconciergerie.com/immo/${p.id}`);
 
   return (
     <div className="group relative bg-[#141414] border border-white/[0.06] rounded-2xl overflow-hidden hover:border-gold-500/25 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(0,0,0,0.7)] transition-all duration-500">
@@ -131,10 +130,10 @@ function PropertyCard({ property: p }) {
         </button>
       </Link>
       <div className="px-4 pt-4">
-        <h3 className="text-white font-bold text-base leading-tight mb-1.5 line-clamp-1">{titleTr || p.title}</h3>
-        <p className="flex items-center gap-1 text-white/60 text-xs mb-2"><MapPin size={11} className="text-gold-500/70" />{p.district ? `${p.district}, ` : ''}{p.city}</p>
+        <h2 className="text-white font-bold text-base leading-tight mb-1.5 line-clamp-1">{titleTr || p.title}</h2>
+        <p className="flex items-center gap-1 text-white/60 text-xs mb-2"><MapPin size={11} className="text-gold-500/70" />{[typeLabel(p.type, lang), p.district, cityLabel(p.city, lang)].filter(Boolean).join(' · ')}</p>
         <div className="flex items-center gap-3 flex-wrap">
-          {p.surface && <span className="flex items-center gap-1 text-white/60 text-xs"><Maximize size={11} className="text-gold-500/70" /> {p.surface}m²</span>}
+          {p.surface && <span className="flex items-center gap-1 text-white/60 text-xs"><Maximize size={11} className="text-gold-500/70" /> {p.surface} m²</span>}
           {(p.bedrooms || p.rooms) && <span className="flex items-center gap-1 text-white/60 text-xs"><BedDouble size={11} className="text-gold-500/70" /> {p.bedrooms || p.rooms}</span>}
           {p.bathrooms && <span className="flex items-center gap-1 text-white/60 text-xs"><Bath size={11} className="text-gold-500/70" /> {p.bathrooms}</span>}
         </div>
@@ -143,15 +142,14 @@ function PropertyCard({ property: p }) {
         <div>
           {p.price ? (
             <div className="flex items-baseline gap-1">
-              <span className="font-body font-bold tracking-tight text-xl text-gold-400 leading-none tabular-nums">{Number(p.price).toLocaleString('fr-FR')}</span>
-              <span className="text-gold-500/50 text-sm">{cur(p.currency)}</span>
-              {!isSale && <span className="text-white/25 text-[11px]">{t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}</span>}
+              <span className="font-body font-bold tracking-tight text-xl text-gold-400 leading-none tabular-nums" dir="ltr">{money(p.price, p.currency)}</span>
+              {!isSale && <span className="text-white/60 text-[11px]">{t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}</span>}
             </div>
-          ) : <span className="text-white/30 text-sm">{t('b.price_request')}</span>}
+          ) : <span className="text-white/60 text-sm">{t('b.price_request')}</span>}
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className={gone ? 'grid' : 'grid grid-cols-2 gap-2'}>
           <Link href={`/immo/${p.id}`} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-white/[0.06] hover:bg-white/10 text-white/85 transition-all">{{ en: "Details", ar: "التفاصيل", es: "Ver" }[lang] || "Voir"} <ArrowRight size={14} /></Link>
-          <a href={`https://wa.me/${WHATSAPP}?text=${waMsg}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>
+          {!gone && <a href={`https://wa.me/${WHATSAPP}?text=${waMsg}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-noir-950 hover:bg-gold-400 shadow-[0_4px_16px_rgba(226,182,20,0.3)] transition-all">WhatsApp</a>}
         </div>
       </div>
     </div>
@@ -177,32 +175,34 @@ export default function ImmoPage({ properties }) {
   const [sort, setSort]       = useState('recent'); // recent | price_asc | price_desc
   const hasListings = properties && properties.length > 0;
 
-  const types  = ['Tous', ...Array.from(new Set((properties || []).map(p => p.type).filter(Boolean)))];
-  const cities = ['Toutes', ...Array.from(new Set((properties || []).map(p => p.city).filter(Boolean)))];
+  const types  = ['Tous', ...Array.from(new Set((properties || []).map(p => typeKey(p.type)).filter(Boolean)))];
+  const cities = ['Toutes', ...Array.from(new Set((properties || []).map(p => key(p.city)).filter(Boolean)))];
 
   const filtered = (properties || []).filter(p => {
-    const txt = `${p.title} ${p.city || ''} ${p.district || ''}`.toLowerCase();
-    const matchSearch = txt.includes(search.toLowerCase());
+    const txt = key([p.title, p.city, p.district, p.type, p.address].filter(Boolean).join(' '));
+    const matchSearch = key(search).split(/\s+/).every((w) => txt.includes(w));
     const matchTxn = txn === 'Tous' || (p.transaction || 'location') === txn;
-    const matchType = type === 'Tous' || p.type === type;
-    const matchCity = city === 'Toutes' || p.city === city;
+    const matchType = type === 'Tous' || typeKey(p.type) === type;
+    const matchCity = city === 'Toutes' || key(p.city) === city;
     const pr = Number(p.price) || 0;
     const matchMin = !priceMin || pr >= Number(priceMin);
     const matchMax = !priceMax || (pr > 0 && pr <= Number(priceMax));
     return matchSearch && matchTxn && matchType && matchCity && matchMin && matchMax;
   }).sort((a, b) => {
+    const g = rankOpen(a, b); if (g) return g;   // loués / vendus : toujours à la fin
+    if (sort === 'recent' && !!a.featured !== !!b.featured) return a.featured ? -1 : 1;
     if (sort === 'price_asc')  return (Number(a.price) || Infinity) - (Number(b.price) || Infinity);
     if (sort === 'price_desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
     return new Date(b.created_at || 0) - new Date(a.created_at || 0);
   });
 
-  const estimateMsg = encodeURIComponent("Bonjour, je souhaite une estimation gratuite de mon bien (location ou vente). Voici les détails : (type, surface, quartier).");
+  const estimateMsg = encodeURIComponent({ ar: 'مرحباً، أريد تقديراً مجانياً لعقاري (كراء أو بيع). التفاصيل: (النوع، المساحة، الحي).', en: 'Hello, I would like a free valuation of my property (rental or sale). Details: (type, size, area).', es: 'Hola, quiero una valoración gratuita de mi inmueble (alquiler o venta). Detalles: (tipo, superficie, barrio).' }[lang] || "Bonjour, je souhaite une estimation gratuite de mon bien (location ou vente). Voici les détails : (type, surface, quartier).");
 
   return (
     <>
       <Head>
         <title>{{ en: "Real estate — Rentals & sales in Oran — Fik Conciergerie", ar: "عقارات للكراء والبيع في وهران — فيك كونسيرجري", es: "Inmuebles en alquiler y venta en Orán — Fik Conciergerie" }[lang] || "Immobilier — Location & Vente à Oran — Fik Conciergerie"}</title>
-        <meta name="description" content={{ en: "Properties to rent and buy in Oran: apartments, villas, commercial premises. Owners: entrust us with your property.", ar: "عقارات للكراء والبيع في وهران: شقق، فيلات ومحلات." }[lang] || "Biens immobiliers à louer et à vendre à Oran. Appartements, villas, locaux. Propriétaires : confiez-nous votre bien."} />
+        <meta name="description" content={{ en: "Properties to rent and buy in Oran: apartments, villas, commercial premises. Owners: entrust us with your property.", ar: "عقارات للكراء والبيع في وهران: شقق، فيلات ومحلات. أيها الملاك، سلّمونا عقاراتكم.", es: "Inmuebles en alquiler y venta en Orán: pisos, villas y locales. Propietarios: confíennos su inmueble." }[lang] || "Biens immobiliers à louer et à vendre à Oran. Appartements, villas, locaux. Propriétaires : confiez-nous votre bien."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0a0a0a]">
@@ -240,7 +240,7 @@ export default function ImmoPage({ properties }) {
                 <div className="bg-[#111]/80 backdrop-blur-xl border border-white/[0.07] rounded-2xl p-5 mb-8 space-y-4">
                   <div className="relative">
                     <Search size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25" />
-                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl ps-10 pe-4 py-3 text-white text-sm placeholder-white/25 outline-none transition-colors" />
+                    <input aria-label={t('common.search')} value={search} onChange={e => setSearch(e.target.value)} placeholder={t('common.search')} className="w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl ps-10 pe-4 py-3 text-white text-base sm:text-sm placeholder-white/25 outline-none transition-colors" />
                     {search && <button onClick={() => setSearch('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"><X size={13} /></button>}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -249,23 +249,23 @@ export default function ImmoPage({ properties }) {
                     ))}
                     <div className="w-px bg-white/[0.08] mx-1" />
                     {types.map(ty => (
-                      <button key={ty} onClick={() => setType(ty)} className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${type === ty ? 'bg-white/[0.12] text-white border border-white/15' : 'bg-white/[0.04] border border-white/[0.07] text-white/40 hover:text-white/70'}`}>{ty === 'Tous' ? t('immo.f_all') : ty}</button>
+                      <button key={ty} onClick={() => setType(ty)} className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${type === ty ? 'bg-white/[0.12] text-white border border-white/15' : 'bg-white/[0.04] border border-white/[0.07] text-white/40 hover:text-white/70'}`}>{ty === 'Tous' ? t('immo.f_all') : typeLabel(ty, lang)}</button>
                     ))}
                   </div>
                   {/* Ville + prix + tri */}
                   <div className="flex flex-wrap gap-2 items-center">
-                    <select value={city} onChange={e => setCity(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none capitalize">
-                      {cities.map(c => <option key={c} value={c} className="bg-[#111]">{c === 'Toutes' ? t('common.all_cities') : c}</option>)}
+                    <select aria-label={t('d.city')} value={city} onChange={e => setCity(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-base sm:text-sm outline-none capitalize">
+                      {cities.map(c => <option key={c} value={c} className="bg-[#111]">{c === 'Toutes' ? t('common.all_cities') : cityLabel(c, lang)}</option>)}
                     </select>
-                    <input aria-label={t('common.price_min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
-                    <input aria-label={t('common.price_max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none" />
-                    <select value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-sm outline-none ms-auto">
+                    <input aria-label={t('common.price_min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_min')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-base sm:text-sm placeholder-white/25 outline-none" />
+                    <input aria-label={t('common.price_max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} type="number" inputMode="numeric" placeholder={t('common.price_max')} className="w-28 bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-base sm:text-sm placeholder-white/25 outline-none" />
+                    <select aria-label={{ ar: 'الترتيب', en: 'Sort', es: 'Ordenar' }[lang] || 'Trier'} value={sort} onChange={e => setSort(e.target.value)} className="bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white/80 text-base sm:text-sm outline-none ms-auto">
                       <option value="recent" className="bg-[#111]">{t('common.sort_recent')}</option>
                       <option value="price_asc" className="bg-[#111]">{t('common.sort_price_asc')}</option>
                       <option value="price_desc" className="bg-[#111]">{t('common.sort_price_desc')}</option>
                     </select>
-                    {(city !== 'Toutes' || priceMin || priceMax) && (
-                      <button onClick={() => { setCity('Toutes'); setPriceMin(''); setPriceMax(''); }} className="text-white/40 hover:text-white text-xs px-3 py-2.5 border border-white/[0.07] rounded-xl">{t('common.reset_short')}</button>
+                    {(search || txn !== 'Tous' || type !== 'Tous' || city !== 'Toutes' || priceMin || priceMax) && (
+                      <button onClick={() => { setSearch(''); setTxn('Tous'); setType('Tous'); setCity('Toutes'); setPriceMin(''); setPriceMax(''); }} className="text-white/40 hover:text-white text-xs px-3 py-2.5 border border-white/[0.07] rounded-xl">{t('common.reset_short')}</button>
                     )}
                   </div>
                 </div>
@@ -328,12 +328,15 @@ export default function ImmoPage({ properties }) {
 export async function getStaticProps() {
   try {
     if (!supabase) return { props: { properties: [] }, revalidate: 30 };
-    const { data } = await supabase.from('properties')
-      .select('*, property_photos(url, position)')
+    const { data, error } = await supabase.from('properties')
+      .select(`${PUBLIC_PROP}, property_photos(url, position)`)
       .order('featured', { ascending: false })
       .order('created_at', { ascending: false });
+    if (error) throw error;
     return { props: { properties: data || [] }, revalidate: 30 };
-  } catch {
+  } catch (e) {
+    // Base en panne : on garde la dernière bonne page au lieu d'afficher « aucun bien »
+    if (process.env.NEXT_PHASE !== 'phase-production-build') throw e;
     return { props: { properties: [] }, revalidate: 30 };
   }
 }

@@ -1,3 +1,4 @@
+import { adminFetch } from '../../lib/adminFetch';
 import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -46,13 +47,15 @@ export default function AdminVehiclesSalePage() {
     setVehicles(data || []);
     setLoading(false);
   };
+  // Pages publiques refaites tout de suite
+  const refreshSite = () => adminFetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'sale' }) }).catch(() => {});
 
   const openAdd = () => { setForm(emptyForm); setEditV(null); setPhotos([]); setShowForm(true); };
 
   const openEdit = (v) => {
     setForm({
       brand: v.brand, model: v.model, year: v.year || '', mileage: v.mileage || '',
-      fuel: v.fuel || 'essence', transmission: v.transmission || 'manuelle',
+      fuel: (v.fuel || 'essence').toLowerCase(), transmission: (v.transmission || 'manuelle').toLowerCase(),
       price: v.price || '', currency: v.currency || 'EUR', city: v.city || 'Oran',
       description: v.description || '', condition: v.condition || '',
       status: v.status || 'disponible', featured: !!v.featured,
@@ -144,18 +147,18 @@ export default function AdminVehiclesSalePage() {
       }
     }
     toast.success(editV ? 'Véhicule modifié' : 'Véhicule ajouté');
-    setShowForm(false); load(); setSaving(false);
+    setShowForm(false); load(); setSaving(false); refreshSite();
   };
 
   const handleDelete = async (v) => {
     if (!confirm(`Supprimer ${v.brand} ${v.model} ?`)) return;
     await supabase.from('vehicles_for_sale').delete().eq('id', v.id);
-    toast.success('Supprimé'); load();
+    toast.success('Supprimé'); load(); refreshSite();
   };
 
   const toggleFeatured = async (v) => {
     await supabase.from('vehicles_for_sale').update({ featured: !v.featured }).eq('id', v.id);
-    load();
+    load(); refreshSite();
   };
 
   const up = (f) => (e) => setForm(s => ({ ...s, [f]: e.target.value }));

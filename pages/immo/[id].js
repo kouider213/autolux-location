@@ -1,7 +1,7 @@
 import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/db';
 import { MapPin, Maximize, BedDouble, Bath, Building2, ArrowLeft, MessageCircle, ChevronLeft, ChevronRight, Home, Layers, Wallet, KeyRound, CalendarClock } from 'lucide-react';
 import Navbar from '../../components/Navbar';
@@ -15,25 +15,29 @@ import { useLang } from '../../lib/i18n';
 import { useTranslated } from '../../lib/autoTranslate';
 import { useSettings, waNumber } from '../../lib/settings';
 import { thumb } from '../../lib/img';
+import { PUBLIC_PROP, statusOf, isOpen, isGone, photosOf, coverOf, isVideo, typeKey, typeLabel, cityLabel, floorLabel, money, similar, key } from '../../lib/listing';
+import SimilarListings from '../../components/SimilarListings';
+import { trackPageView } from '../../lib/tracker';
 
 const supabaseClient = supabase;
 
-const cur = (c) => c === 'DZD' ? 'DA' : '€';
-const isVideo = (url) => typeof url === 'string' && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
 const STATUS_BADGE = {
   disponible:  { cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20' },
   loue:        { cls: 'bg-amber-500/15 text-amber-400 border-amber-500/20' },
   vendu:       { cls: 'bg-red-500/15 text-red-400 border-red-500/20' },
+  reserve:     { cls: 'bg-amber-500/15 text-amber-400 border-amber-500/20' },
   coming_soon: { cls: 'bg-blue-500/15 text-blue-400 border-blue-500/20' },
 };
 
-export default function PropertyDetail({ property, photos }) {
+export default function PropertyDetail({ property, photos, others }) {
   const { t, lang } = useLang();
-  const descTr = useTranslated(property?.description || '');
+  const descTr = useTranslated(property?.description || ''), titleTr = useTranslated(property?.title || ''), condTr = useTranslated(property?.conditions || ''), durTr = useTranslated(property?.min_duration || '');
   const WHATSAPP = waNumber(useSettings());
   const [active, setActive] = useState(0);
   const [lb, setLb] = useState(false);
-  const STB = { disponible: t('b.available'), loue: t('b.rented'), vendu: t('b.sold'), coming_soon: t('b.soon') };
+  const STB = { disponible: t('b.available'), loue: t('b.rented'), vendu: t('b.sold'), reserve: t('b.reserved'), coming_soon: t('b.soon') };
+
+  useEffect(() => { if (property?.id) { trackPageView(`/immo/${property.id}`, null); setActive(0); } }, [property?.id]);
 
   if (!property) return (
     <>
@@ -49,55 +53,59 @@ export default function PropertyDetail({ property, photos }) {
   );
 
   const isSale = (property.transaction || 'location') === 'vente';
-  const available = (property.status || 'disponible') === 'disponible';
-  const st = STATUS_BADGE[property.status] || STATUS_BADGE.disponible;
-  const stLabel = STB[property.status] || STB.disponible;
-  const perTxt = property.price_type === 'jour' ? '/jour' : '/mois';
-  const priceTxt = property.price ? `${Number(property.price).toLocaleString('fr-FR')} ${cur(property.currency)}${isSale ? '' : perTxt}` : 'Prix sur demande';
+  const status = statusOf(property), available = isOpen(property), gone = isGone(property), title = titleTr || property.title;
+  const st = STATUS_BADGE[status] || STATUS_BADGE.disponible;
+  const stLabel = STB[status] || STB.disponible;
+  const perTxt = t(property.price_type === 'jour' ? 'b.per_day' : 'b.per_month');
+  const amount = property.price ? money(property.price, property.currency) : '';
+  const priceTxt = amount ? `${amount}${isSale ? '' : ` ${perTxt}`}` : t('b.price_request');
+  const L = (fr, ar, en, esT) => ({ ar, en, es: esT }[lang] || fr);
+  const place = [property.district, cityLabel(property.city, lang)].filter(Boolean).join(', '), pageUrl = `https://fikconciergerie.com/immo/${property.id}`;
 
   const whatsappMsg = lang === 'ar'
     ? `مرحباً Fik Conciergerie،\n\nأنا مهتم بالعقار:\n*${property.title}*\n${property.price ? `السعر: ${priceTxt}` : 'السعر عند الطلب'}\n\nيرجى التواصل معي.`
     : lang === 'en'
     ? `Hello Fik Conciergerie,\n\nI'm interested in this property:\n*${property.title}*\n${property.price ? `Price: ${priceTxt}` : 'Price on request'}\n\nPlease contact me.`
-    : es(lang, `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par le bien :\n*${property.title}*\n${property.price ? `Prix: ${priceTxt}` : 'Prix sur demande'}\n\nMerci de me contacter.`);
-  const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(whatsappMsg)}`;
+    : es(lang, `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par le bien :\n*${property.title}*\n${property.price ? `Prix : ${priceTxt}` : 'Prix sur demande'}\n\nMerci de me contacter.`);
+  const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${whatsappMsg}\n${pageUrl}`)}`;
 
   const specs = [
     property.surface && { icon: Maximize, label: t('d.surface'), value: `${property.surface} m²` },
     (property.bedrooms || property.rooms) && { icon: BedDouble, label: property.bedrooms ? t('d.bedrooms') : t('d.rooms'), value: property.bedrooms || property.rooms },
     property.bathrooms && { icon: Bath, label: t('d.bathrooms'), value: property.bathrooms },
-    property.floor != null && property.floor !== '' && { icon: Layers, label: t('d.floor'), value: property.floor === 0 ? t('d.rdc') : `${property.floor}e` },
-    property.type    && { icon: Building2, label: t('d.type'),    value: property.type },
-    property.city    && { icon: MapPin,    label: t('d.city'),   value: property.city },
-    !isSale && property.deposit && { icon: KeyRound, label: t('d.deposit'), value: `${Number(property.deposit).toLocaleString('fr-FR')} ${cur(property.currency)}` },
-    !isSale && property.min_duration && { icon: CalendarClock, label: t('d.duration'), value: property.min_duration },
-    property.charges_included != null && { icon: Wallet, label: t('d.charges'), value: property.charges_included ? t('d.charges_inc') : (property.charges_amount ? `${Number(property.charges_amount).toLocaleString('fr-FR')} ${cur(property.currency)}` : t('d.charges_no')) },
+    property.floor != null && property.floor !== '' && { icon: Layers, label: t('d.floor'), value: floorLabel(property.floor, lang) },
+    property.type    && { icon: Building2, label: t('d.type'),    value: typeLabel(property.type, lang) },
+    property.city    && { icon: MapPin,    label: t('d.city'),   value: cityLabel(property.city, lang) },
+    !isSale && property.deposit && { icon: KeyRound, label: t('d.deposit'), value: money(property.deposit, property.currency) },
+    !isSale && property.min_duration && { icon: CalendarClock, label: t('d.duration'), value: durTr || property.min_duration },
+    !isSale && (property.charges_included || property.charges_amount) && { icon: Wallet, label: t('d.charges'), value: property.charges_included ? t('d.charges_inc') : money(property.charges_amount, property.currency) },
   ].filter(Boolean);
 
-  const allPhotos = photos || [];
+  const allPhotos = photos || [], cover = allPhotos.find((u) => !isVideo(u)) || null;
+  const kindTxt = isSale ? L('À vendre', 'للبيع', 'For sale', 'En venta') : L('À louer', 'للكراء', 'For rent', 'En alquiler');
 
   return (
     <>
       <Head>
-        <title>{`${property.title} — Fik Conciergerie Immobilier`}</title>
-        <meta name="description" content={`${property.title} à ${property.city}. ${property.price ? Number(property.price).toLocaleString('fr-FR') + ' ' + cur(property.currency) : 'Prix sur demande'}. Fik Conciergerie.`} />
-        {(allPhotos[0] || property.image_url) && <meta property="og:image" key="og-image" content={allPhotos[0] || property.image_url} />}
-        {(allPhotos[0] || property.image_url) && <meta name="twitter:image" key="tw-image" content={allPhotos[0] || property.image_url} />}
-        <meta property="og:title" key="og-title" content={`${property.title} — ${isSale ? 'À vendre' : 'À louer'} à ${property.city}`} />
+        <title>{`${title} — ${kindTxt} | Fik Conciergerie`}</title>
+        <meta name="description" content={`${title} · ${kindTxt} · ${place}. ${priceTxt}${property.surface ? ` · ${property.surface} m²` : ''}. Fik Conciergerie.`} />
+        {cover && <meta property="og:image" key="og-image" content={cover} />}
+        {cover && <meta name="twitter:image" key="tw-image" content={cover} />}
+        <meta property="og:title" key="og-title" content={`${title} — ${kindTxt} · ${cityLabel(property.city, lang)}`} />
         <meta property="og:description" key="og-desc" content={`${priceTxt} · Fik Conciergerie Oran`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: property.title,
           description: property.description || `${property.type || 'Bien'} ${isSale ? 'à vendre' : 'à louer'} à ${[property.district, property.city].filter(Boolean).join(', ')}.`,
-          ...(allPhotos[0] || property.image_url ? { image: allPhotos[0] || property.image_url } : {}),
+          ...(cover ? { image: allPhotos.filter((u) => !isVideo(u)).slice(0, 6) } : {}),
           category: isSale ? 'Immobilier à vendre' : 'Immobilier à louer',
           brand: { '@type': 'Brand', name: 'Fik Conciergerie' },
           ...(property.price ? { offers: {
             '@type': 'Offer',
             price: Number(property.price),
             priceCurrency: property.currency === 'EUR' ? 'EUR' : 'DZD',
-            availability: (property.status || 'disponible') === 'disponible' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+            availability: available ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
             url: `https://fikconciergerie.com/immo/${property.id}`,
           } } : {}),
         }) }} />
@@ -106,17 +114,17 @@ export default function PropertyDetail({ property, photos }) {
         <Navbar />
 
         {/* Sticky CTA mobile */}
-        <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-4 flex items-center justify-between gap-4">
+        {!gone && <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-4 flex items-center justify-between gap-4">
           <div>
             <p className="text-white/40 text-xs">{isSale ? t('d.sale_price') : t('d.rent_price')}</p>
             <p className="font-display font-black text-gold-400 text-lg leading-none">{priceTxt}</p>
           </div>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] text-[#062a14] font-bold py-3 px-6 rounded-xl text-sm flex-1 max-w-[200px]"><MessageCircle size={16} /> {t('d.contact_short')}</a>
-        </div>
+        </div>}
 
         <div className="pt-24 pb-0 px-5 max-w-6xl mx-auto">
           <Link href="/immo" className="inline-flex items-center gap-2 text-white/40 hover:text-white text-sm mb-6 group transition-colors">
-            <ArrowLeft size={15} className="group-hover:-translate-x-1 transition-transform" />{t('d.back_immo')}
+            <ArrowLeft size={15} className="rtl:rotate-180 group-hover:-translate-x-1 transition-transform" />{t('d.back_immo')}
           </Link>
         </div>
 
@@ -131,17 +139,17 @@ export default function PropertyDetail({ property, photos }) {
                     {isVideo(allPhotos[active]) ? (
                       <video src={allPhotos[active]} controls playsInline className="w-full h-full object-cover bg-black" />
                     ) : (
-                      <img src={thumb(allPhotos[active], 1200)} alt={`${property.title} ${active+1}`} onClick={() => setLb(true)} className="w-full h-full object-cover cursor-zoom-in" />
+                      <img src={thumb(allPhotos[active], 1200)} alt={`${title} ${active+1}`} onClick={() => setLb(true)} className="w-full h-full object-cover cursor-zoom-in" />
                     )}
                     {allPhotos.length > 1 && (
                       <>
-                        <button onClick={() => setActive(i => (i - 1 + allPhotos.length) % allPhotos.length)}
+                        <button onClick={() => setActive(i => (i - 1 + allPhotos.length) % allPhotos.length)} aria-label={L('Photo précédente', 'الصورة السابقة', 'Previous photo', 'Foto anterior')}
                           className="absolute start-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center text-white transition-all backdrop-blur-sm">
-                          <ChevronLeft size={18} />
+                          <ChevronLeft size={18} className="rtl:rotate-180" />
                         </button>
-                        <button onClick={() => setActive(i => (i + 1) % allPhotos.length)}
+                        <button onClick={() => setActive(i => (i + 1) % allPhotos.length)} aria-label={L('Photo suivante', 'الصورة التالية', 'Next photo', 'Foto siguiente')}
                           className="absolute end-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center text-white transition-all backdrop-blur-sm">
-                          <ChevronRight size={18} />
+                          <ChevronRight size={18} className="rtl:rotate-180" />
                         </button>
                         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/60 text-white/70 text-xs px-3 py-1 rounded-full backdrop-blur-sm">
                           {active+1} / {allPhotos.length}
@@ -160,14 +168,14 @@ export default function PropertyDetail({ property, photos }) {
                     </div>
                   </div>
                 )}
-                <span className="absolute top-4 start-4 text-xs font-semibold px-2.5 py-1 rounded-full bg-black/60 text-white/70 capitalize backdrop-blur-sm">{property.type}</span>
+                <span className="absolute top-4 start-4 text-xs font-semibold px-2.5 py-1 rounded-full bg-black/60 text-white/70 capitalize backdrop-blur-sm">{typeLabel(property.type, lang)}</span>
               </div>
 
               {/* Miniatures */}
               {allPhotos.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto pb-1">
                   {allPhotos.map((src, i) => (
-                    <button key={i} onClick={() => setActive(i)}
+                    <button key={i} aria-label={`${title} ${i + 1}`} onClick={() => setActive(i)}
                       className={`relative flex-shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 transition-all ${i === active ? 'border-gold-500' : 'border-white/[0.06] opacity-50 hover:opacity-100'}`}>
                       {isVideo(src) ? (
                         <>
@@ -187,24 +195,24 @@ export default function PropertyDetail({ property, photos }) {
             <div className="flex flex-col gap-6">
               <div>
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? 'À VENDRE' : 'À LOUER'}</span>
+                  <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${isSale ? 'bg-purple-500/20 text-purple-300 border-purple-500/25' : 'bg-blue-500/20 text-blue-300 border-blue-500/25'}`}>{isSale ? t('b.forsale') : t('b.forrent')}</span>
                   <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${st.cls}`}>{stLabel}</span>
-                  {property.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">EN AVANT</span>}
+                  {property.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
                 </div>
-                <h1 className="font-display text-2xl md:text-3xl font-bold text-white mb-3 leading-tight">{property.title}</h1>
+                <h1 className="font-display text-2xl md:text-3xl font-bold text-white mb-3 leading-tight">{title}</h1>
                 <div className="mb-3 flex flex-wrap items-center gap-2"><FavButton id={property.id} type="immo" /><ShareButtons title={property.title} /></div>
-                {(property.district || property.city) && (
+                {place && (
                   <p className="flex items-center gap-1.5 text-white/40 text-sm mb-4">
-                    <MapPin size={14} />{[property.district, property.city].filter(Boolean).join(', ')}
+                    <MapPin size={14} />{place}
                   </p>
                 )}
                 {property.price ? (
                   <div className="flex items-baseline gap-1">
-                    <span className="font-display font-black text-gold-400 text-4xl leading-none">{Number(property.price).toLocaleString('fr-FR')} {cur(property.currency)}</span>
-                    {!isSale && <span className="text-white/30 text-sm">{perTxt}</span>}
+                    <span className="font-display font-black text-gold-400 text-4xl leading-none" dir="ltr">{amount}</span>
+                    {!isSale && <span className="text-white/60 text-sm">{perTxt}</span>}
                   </div>
                 ) : (
-                  <div className="text-white/40 text-lg">Prix sur demande</div>
+                  <div className="text-white/60 text-lg">{t('b.price_request')}</div>
                 )}
               </div>
 
@@ -235,19 +243,20 @@ export default function PropertyDetail({ property, photos }) {
               {property.conditions && (
                 <div>
                   <p className="text-white/25 text-xs uppercase tracking-widest mb-2">{t('d.conditions')}</p>
-                  <p className="text-white/55 text-sm leading-relaxed whitespace-pre-wrap">{property.conditions}</p>
+                  <p className="text-white/55 text-sm leading-relaxed whitespace-pre-wrap">{condTr || property.conditions}</p>
                 </div>
               )}
 
               {/* CTA desktop */}
-              <div className="space-y-3 mt-auto hidden md:block">
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-4 rounded-xl transition-all shadow-[0_4px_16px_rgba(37,211,102,0.3)] text-base">
+              <div className="space-y-3 mt-auto">
+                {gone && <div className="py-4 text-base bg-white/[0.04] text-white/60 rounded-xl text-center font-semibold">{stLabel}</div>}
+                {!gone && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
+                  className="hidden md:flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-bold py-4 rounded-xl transition-all shadow-[0_4px_16px_rgba(37,211,102,0.3)] text-base">
                   <MessageCircle size={18} />{t('d.contact_this')}
-                </a>
-                <LeadCapture category={isSale ? 'immo_vente' : 'immo_location'} criteria={property.title}
+                </a>}
+                {!gone && <><LeadCapture category={isSale ? 'immo_vente' : 'immo_location'} criteria={property.title}
                   budget_max={property.price} currency={property.currency} city={property.city} whatsappUrl={whatsappUrl} />
-                <StartDossier kind="immo" subject={property.title} listing_id={property.id} budget={property.price} currency={property.currency} />
+                <StartDossier kind="immo" subject={property.title} listing_id={property.id} budget={property.price} currency={property.currency} /></>}
                 <Link href="/immo" className="flex items-center justify-center gap-2 w-full btn-outline py-3.5">
                   <Home size={15} />{t('d.all_immo')}
                 </Link>
@@ -260,7 +269,7 @@ export default function PropertyDetail({ property, photos }) {
             const loc = (property.address && property.address.trim())
               || [property.district, property.city].filter(Boolean).join(', ');
             if (!loc) return null;
-            const q = encodeURIComponent(`${loc}, Algérie`);
+            const q = encodeURIComponent(/alg[ée]rie/i.test(loc) ? loc : `${loc}, Algérie`);
             return (
               <div className="mt-10">
                 <p className="flex items-center gap-1.5 text-white/25 text-xs uppercase tracking-widest mb-3">
@@ -271,8 +280,8 @@ export default function PropertyDetail({ property, photos }) {
                 )}
                 <div className="rounded-2xl overflow-hidden border border-white/[0.06] bg-[#141414]" style={{ aspectRatio: '16/9' }}>
                   <iframe
-                    title="Carte"
-                    src={`https://www.google.com/maps?q=${q}&hl=fr&z=15&output=embed`}
+                    title={t('d.location')}
+                    src={`https://www.google.com/maps?q=${q}&hl=${lang}&z=15&output=embed`}
                     width="100%" height="100%" style={{ border: 0 }}
                     loading="lazy" referrerPolicy="no-referrer-when-downgrade"
                   />
@@ -284,6 +293,8 @@ export default function PropertyDetail({ property, photos }) {
               </div>
             );
           })()}
+          <SimilarListings title={gone ? L('Ce bien est parti, mais regardez ceux-ci', 'هذا العقار لم يعد متاحاً، شاهد هذه', 'This one is gone, but have a look at these', 'Este ya no está, pero mire estos') : L('Vous aimerez aussi', 'قد يعجبك أيضاً', 'You may also like', 'También le puede gustar')}
+            items={(others || []).map((p) => ({ id: p.id, href: `/immo/${p.id}`, img: p.cover, title: p.title, translate: true, sub: [p.district, cityLabel(p.city, lang)].filter(Boolean).join(', '), price: p.price ? `${money(p.price, p.currency)}${(p.transaction || 'location') === 'vente' ? '' : ` ${t(p.price_type === 'jour' ? 'b.per_day' : 'b.per_month')}`}` : t('b.price_request') }))} />
         </div>
       </div>
       <Footer />
@@ -294,23 +305,28 @@ export default function PropertyDetail({ property, photos }) {
 
 export async function getServerSideProps({ params, res }) {
   try {
-    const { data: property, error } = await supabaseClient
-      .from('properties').select('*').eq('id', params.id).single();
-    if (!property && error && !['PGRST116', '22P02'].includes(error.code)) throw error;   // base en panne ≠ bien retiré
-    if (!property) return { notFound: true };
+    const [{ data: row, error }, all] = await Promise.all([
+      supabaseClient.from('properties').select(`${PUBLIC_PROP}, property_photos(url, position)`).eq('id', params.id).single(),
+      supabaseClient.from('properties').select('id, title, type, transaction, status, price, price_type, currency, city, district, rooms, image_url, created_at, property_photos(url, position)').order('created_at', { ascending: false }).limit(60),
+    ]);
+    const { property_photos: photoRows, ...property } = row || {};
+    if (!row && error && !['PGRST116', '22P02'].includes(error.code)) throw error;   // base en panne ≠ bien retiré
+    if (!row) return { notFound: true };
+    const near = (a, b) => (a && b ? 1 - Math.min(1, Math.abs(a - b) / Math.max(a, b)) : 0), txn = (x) => x.transaction || 'location';
+    // Un locataire ne cherche pas à acheter : seulement le même type d'annonce
+    const others = similar((all.data || []).filter((x) => txn(x) === txn(property)), property, (x) => (typeKey(x.type) === typeKey(property.type) ? 1 : 0) + (key(x.district) && key(x.district) === key(property.district) ? 2 : 0) + (key(x.city) === key(property.city) ? 1 : 0) + (x.currency === property.currency && x.price_type === property.price_type ? 2 * near(Number(x.price), Number(property.price)) : 0))
+      .map(({ property_photos: ph, image_url, ...x }) => ({ ...x, cover: coverOf(ph, image_url) }));
 
-    const { data: photoRows } = await supabaseClient
-      .from('property_photos').select('url, position').eq('property_id', params.id).order('position');
-
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, s-maxage=10');
     return {
       props: {
         property,
-        photos: (photoRows || []).map(p => p.url),
+        photos: photosOf(photoRows, property.image_url),
+        others,
       },
     };
   } catch {
     res.statusCode = 503;
-    return { props: { property: null, photos: [] } };
+    return { props: { property: null, photos: [], others: [] } };
   }
 }

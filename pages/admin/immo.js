@@ -1,3 +1,4 @@
+import { adminFetch } from '../../lib/adminFetch';
 import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -117,6 +118,9 @@ export default function AdminImmoPage() {
     [next[idx], next[to]] = [next[to], next[idx]]; return next;
   });
 
+  // Pages publiques refaites tout de suite
+  const refreshSite = () => adminFetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'property' }) }).catch(() => {});
+
   const handleSave = async () => {
     if (!form.title.trim()) { toast.error('Titre obligatoire'); return; }
     setSaving(true);
@@ -136,6 +140,7 @@ export default function AdminImmoPage() {
         deposit: num(form.deposit), min_duration: form.min_duration || null,
         status: form.status, featured: form.featured,
         description: form.description || null, conditions: form.conditions || null,
+        image_url: photos.find((ph) => !isVid(ph.url))?.url || null,
       };
 
       if (editProp) {
@@ -157,7 +162,7 @@ export default function AdminImmoPage() {
 
       toast.success(editProp ? 'Bien modifié' : 'Bien ajouté');
       setShowForm(false);
-      loadProperties();
+      loadProperties(); refreshSite();
     } catch (err) {
       toast.error('Erreur: ' + err.message);
     } finally {
@@ -169,12 +174,12 @@ export default function AdminImmoPage() {
     if (!confirm(`Supprimer "${p.title}" ?`)) return;
     await supabase.from('properties').delete().eq('id', p.id);
     toast.success('Bien supprimé');
-    loadProperties();
+    loadProperties(); refreshSite();
   };
 
   const toggleFeatured = async (p) => {
     await supabase.from('properties').update({ featured: !p.featured }).eq('id', p.id);
-    loadProperties();
+    loadProperties(); refreshSite();
   };
 
   const set = f => e => setForm(prev => ({ ...prev, [f]: e.target.value }));

@@ -1,4 +1,6 @@
 import { es } from '../lib/es';
+import { T } from '../lib/autoTranslate';
+import { PUBLIC_PROP, PUBLIC_SALE, isGone, coverOf, vehName, cityLabel } from '../lib/listing';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -35,8 +37,8 @@ export default function FavorisPage() {
       const out = { car: [], immo: [], vente: [], pack: [] };
       const q = [];
       if (groups.car?.length)   q.push(supabase.from('cars').select(PUBLIC_CAR).in('id', groups.car).then(async r => { out.car = visibleCars(r.data || [], await getRules()); }));
-      if (groups.immo?.length)  q.push(supabase.from('properties').select('*, property_photos(url, position)').in('id', groups.immo).then(r => { out.immo = r.data || []; }));
-      if (groups.vente?.length) q.push(supabase.from('vehicles_for_sale').select('*, vehicle_sale_photos(url, position)').in('id', groups.vente).then(r => { out.vente = r.data || []; }));
+      if (groups.immo?.length)  q.push(supabase.from('properties').select(`${PUBLIC_PROP}, property_photos(url, position)`).in('id', groups.immo).then(r => { out.immo = r.data || []; }));
+      if (groups.vente?.length) q.push(supabase.from('vehicles_for_sale').select(`${PUBLIC_SALE}, vehicle_sale_photos(url, position)`).in('id', groups.vente).then(r => { out.vente = r.data || []; }));
       if (groups.pack?.length)  q.push(supabase.from('packs').select('*, pack_photos(url, position), car:cars(id, available), property:properties(id, status)').in('id', groups.pack).then(r => { out.pack = r.data || []; }));
       await Promise.all(q);
       if (alive) { setData(out); setLoading(false); }
@@ -54,7 +56,7 @@ export default function FavorisPage() {
     ...data.car.map((c) => `• ${c.name} — ${link(carHref(c))}`), ...data.immo.map((p) => `• ${p.title} — ${link(`/immo/${p.id}`)}`),
     ...data.vente.map((v) => `• ${v.brand} ${v.model} — ${link(`/vente-voitures/${v.id}`)}`), ...data.pack.map((p) => `• ${p.title || p.name} — ${link(`/packs/${p.id}`)}`)].join('\n');
 
-  const FavCard = ({ img, name, sub, price, href, bookHref, onRemove, off }) => (
+  const FavCard = ({ img, name, sub, price, href, bookHref, onRemove, off, translate }) => (
     <div className="bg-[#141414] border border-white/[0.06] rounded-2xl overflow-hidden group">
       <Link href={href} className="block relative aspect-video overflow-hidden">
         {img ? <img src={img} alt={name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -67,7 +69,7 @@ export default function FavorisPage() {
         </button>
       </Link>
       <div className="p-4">
-        <h3 className="text-white font-bold text-base mb-1 line-clamp-1">{name}</h3>
+        <h3 className="text-white font-bold text-base mb-1 line-clamp-1">{translate ? <T>{name}</T> : name}</h3>
         {sub && <p className="text-white/35 text-xs mb-3 capitalize line-clamp-1">{sub}</p>}
         <div className="flex items-center justify-between gap-2">
           {price ? <span className="text-gold-400 font-bold text-sm">{price}</span> : <span className="text-white/30 text-xs">{L('Sur demande', 'حسب الطلب', 'On request')}</span>}
@@ -136,20 +138,20 @@ export default function FavorisPage() {
               {data.immo.length > 0 && (
                 <Section icon={Building2} label={L('Immobilier', 'عقارات', 'Real estate')}>
                   {data.immo.map(p => {
-                    const photo = (p.property_photos || []).sort((a, b) => a.position - b.position)[0]?.url || p.image_url;
-                    return <FavCard key={p.id} img={photo} name={p.title} sub={[p.district, p.city].filter(Boolean).join(', ')}
+                    const photo = coverOf(p.property_photos, p.image_url);
+                    return <FavCard key={p.id} img={photo} name={p.title} translate sub={[p.district, cityLabel(p.city, lang)].filter(Boolean).join(', ')}
                       price={p.price ? `${Number(p.price).toLocaleString('fr-FR')} ${cur(p.currency)}${(p.transaction || 'location') === 'vente' ? '' : p.price_type === 'jour' ? L('/jour', '/يوم', '/day') : L('/mois', '/شهر', '/month')}` : null}
-                      off={(p.status || 'disponible') !== 'disponible'} href={`/immo/${p.id}`} onRemove={() => toggle(p.id, 'immo')} />;
+                      off={isGone(p)} href={`/immo/${p.id}`} onRemove={() => toggle(p.id, 'immo')} />;
                   })}
                 </Section>
               )}
               {data.vente.length > 0 && (
                 <Section icon={Tag} label={L('Véhicules à vendre', 'سيارات للبيع', 'Cars for sale')}>
                   {data.vente.map(v => {
-                    const photo = (v.vehicle_sale_photos || []).sort((a, b) => a.position - b.position)[0]?.url || v.image_url;
-                    return <FavCard key={v.id} img={photo} name={`${v.brand} ${v.model}`} sub={[v.year, localizeValue(v.fuel, lang)].filter(Boolean).join(' · ')}
+                    const photo = coverOf(v.vehicle_sale_photos, v.image_url);
+                    return <FavCard key={v.id} img={photo} name={vehName(v)} sub={[v.year, localizeValue(v.fuel, lang)].filter(Boolean).join(' · ')}
                       price={v.price ? `${Number(v.price).toLocaleString('fr-FR')} ${cur(v.currency)}` : null}
-                      off={(v.status || 'disponible') !== 'disponible'} href={`/vente-voitures/${v.id}`} onRemove={() => toggle(v.id, 'vente')} />;
+                      off={isGone(v)} href={`/vente-voitures/${v.id}`} onRemove={() => toggle(v.id, 'vente')} />;
                   })}
                 </Section>
               )}
