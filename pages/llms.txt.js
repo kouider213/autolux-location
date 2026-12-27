@@ -35,6 +35,7 @@ const TEXT = `# Fik Conciergerie (FK Location) — Oran, Algérie
 - [Voiture avec un CCR](https://fikconciergerie.com/voiture-ccr-algerie): retour définitif, moins de 5 ans
 - Importation en arabe : [استيراد سيارة إلى الجزائر](https://fikconciergerie.com/ar/istirad/sayara-ila-aljazair) ; in English: [Import a car to Algeria](https://fikconciergerie.com/en/import/car-to-algeria)
 - [Immobilier à Oran](https://fikconciergerie.com/immobilier-oran)
+- [Propriétaires : gestion de biens à Oran](https://fikconciergerie.com/proprietaires): annonce, voyageurs, clés, ménage, relevé mensuel ; pas loué, rien à payer
 - [Conciergerie à Oran](https://fikconciergerie.com/conciergerie-oran)
 - [Packs séjour](https://fikconciergerie.com/packs)
 - [Entreprises](https://fikconciergerie.com/entreprises)

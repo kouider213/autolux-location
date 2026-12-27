@@ -110,18 +110,3 @@ export function ImportNav({ pageLang, ids }) {
   const { t } = useT(N, pageLang, null);
   return <nav className="mb-10 flex flex-wrap gap-2">{ids.map((k) => <a key={k} href={`#${k}`} className="border border-white/[0.14] hover:border-gold-500/50 text-white/80 hover:text-gold-300 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors">{t(k)}</a>)}</nav>;
 }
-
-// ── Accueil : le calcul en vue (la pub dit « Calcule la tienne ») ──
-const H = { h: ['Importer une voiture en Algérie : combien de douane ?', 'استيراد سيارة إلى الجزائر: كم تبلغ الجمارك؟', 'Importing a car to Algeria: how much is customs?', 'Importar un coche a Argelia: ¿cuánto es la aduana?'], s: ['Comparez les moteurs et calculez en quelques secondes.', 'قارن بين المحركات واحسب في ثوانٍ.', 'Compare engines and get an estimate in seconds.', 'Compare motores y calcule en segundos.'], b: ['Calculer la douane', 'احسب الجمارك', 'Work out customs', 'Calcular la aduana'] };
-export function ImportBand() {
-  const { l, t } = useT(H, null, null), to = { ar: '/ar/istirad/jamarik-sayara-aljazair', en: '/en/import/algeria-car-customs' }[l] || '/dedouanement-voiture-algerie';
-  return (
-    <section className="px-5 py-6 md:py-8 bg-[#0c0b08] border-y border-gold-500/15">
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-        <Ship size={30} className="hidden sm:block text-gold-400 shrink-0" />
-        <div className="flex-1"><h2 className="text-white font-bold text-lg md:text-xl leading-snug">{t('h')}</h2><p className="text-white/60 text-sm mt-1">{t('s')}</p></div>
-        <Link href={to} className="btn-gold py-3.5 px-6 inline-flex items-center justify-center gap-2 whitespace-nowrap">{t('b')} <ArrowRight size={15} className="rtl:rotate-180" /></Link>
-      </div>
-    </section>
-  );
-}

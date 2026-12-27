@@ -68,7 +68,7 @@ import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { getRules, streetOf } from '../lib/rules';
 import { visibleCars } from '../lib/agencies';
-import { ImportBand } from '../components/ImportPro';
+import HomeChoices from '../components/HomeChoices';
 import Cities from '../components/Cities';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
@@ -594,8 +594,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
             </div>
         </div>
 
-        {/* 27/12 : la pub importation dit « Calcule la tienne » : le calcul se voit dès l'accueil */}
-        <ImportBand />
+        {/* 27/12 : chaque promesse des pubs a son bouton dès l'accueil */}
+        <HomeChoices />
 
         {/* ══ VÉHICULES INTERACTIFS ══ — juste sous l'accueil (24/10 : sur 16 visiteurs, aucun n'ouvrait une voiture quand elles venaient en 4e) */}
         <section className="py-16 md:py-24 px-5 relative overflow-hidden bg-[#080808]">

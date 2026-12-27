@@ -4,7 +4,8 @@ import { supabaseAdmin } from '../../lib/supabase';
 import { notifyTelegram, buildNotif, waLink } from '../../lib/telegramNotify';
 
 const VALID_CAT = new Set(['immo_location', 'immo_vente', 'voiture_vente', 'voiture_location', 'pack', 'entreprise']);
-const CAT_FR = { immo_location: 'Immo location', immo_vente: 'Immo vente', voiture_vente: 'Voiture vente', voiture_location: 'Voiture location', pack: 'Pack séjour', entreprise: 'Entreprise / B2B' };
+// 27/12 : propriétaire qui confie son bien (page /proprietaires) ; rangé en « immo_location », la base ne connaît pas d'autre nom
+const CAT_FR = { immo_gestion: 'PROPRIÉTAIRE, bien à gérer', immo_location: 'Immo location', immo_vente: 'Immo vente', voiture_vente: 'Voiture vente', voiture_location: 'Voiture location', pack: 'Pack séjour', entreprise: 'Entreprise / B2B' };
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
   const { data, error } = await admin.from('client_leads').insert({
     client_name: b.client_name.trim(),
     client_phone: (b.client_phone || '').trim(),
-    category: VALID_CAT.has(b.category) ? b.category : 'immo_vente',
+    category: b.category === 'immo_gestion' ? 'immo_location' : VALID_CAT.has(b.category) ? b.category : 'immo_vente',
     criteria: b.criteria || null,
     budget_max: b.budget_max ? Number(b.budget_max) : null,
     currency: b.currency || 'DZD',

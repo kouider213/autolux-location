@@ -196,7 +196,6 @@ export default function ImmoPage({ properties }) {
     return new Date(b.created_at || 0) - new Date(a.created_at || 0);
   });
 
-  const ownerMsg = encodeURIComponent("Bonjour Fik Conciergerie, je suis propriétaire et je souhaite mettre mon bien en location ou en vente via vous. Pouvez-vous m'expliquer les offres ?");
   const estimateMsg = encodeURIComponent("Bonjour, je souhaite une estimation gratuite de mon bien (location ou vente). Voici les détails : (type, surface, quartier).");
 
   return (
@@ -313,7 +312,7 @@ export default function ImmoPage({ properties }) {
                   <p className="text-white/50 text-sm md:text-base max-w-xl mx-auto lg:mx-0">{t('immo.estimate_desc')}</p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center flex-shrink-0">
-                  <a href={`https://wa.me/${WHATSAPP}?text=${ownerMsg}`} target="_blank" rel="noopener noreferrer" className="btn-gold px-7 py-3.5 text-sm justify-center"><Briefcase size={15} /> {t('immo.propose')}</a>
+                  <a href="/proprietaires" className="btn-gold px-7 py-3.5 text-sm justify-center"><Briefcase size={15} /> {t('immo.propose')}</a>
                   <a href={`https://wa.me/${WHATSAPP}?text=${estimateMsg}`} target="_blank" rel="noopener noreferrer" className="btn-outline px-7 py-3.5 text-sm justify-center"><Calculator size={15} /> {t('immo.estimate')}</a>
                 </div>
               </div>

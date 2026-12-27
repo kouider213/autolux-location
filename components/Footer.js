@@ -149,6 +149,7 @@ export default function Footer() {
           {[
             ...(rules.agencies?.list || []).map(a => ({ h: cityHref(a), l: `Location voiture ${a.city}` })),
             { h: '/conciergerie-oran', l: 'Conciergerie Oran' },
+            { h: '/proprietaires', l: 'Propriétaires' },
             { h: '/location-voiture-oran', l: 'Location voiture Oran' },
             { h: '/location-voiture-aeroport-oran', l: 'Location aéroport Oran' },
             { h: '/location-voiture-ramadan-aid-oran', l: 'Ramadan et Aïd à Oran' },

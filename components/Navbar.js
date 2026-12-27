@@ -61,6 +61,7 @@ export default function Navbar({ scrollContainerRef }) {
     { href: '/immo',              label: t('nav.immo') },
     { href: '/packs',             label: lang === 'ar' ? 'الباقات' : 'Packs' },
     { href: '/entreprises',       label: lang === 'ar' ? 'الشركات' : lang === 'en' ? 'Business' : es(lang, 'Entreprises') },
+    { href: '/proprietaires',     label: lang === 'ar' ? 'الملّاك' : lang === 'en' ? 'Owners' : es(lang, 'Propriétaires') },
     { href: '/investir',          label: lang === 'ar' ? 'استثمر في وهران' : lang === 'en' ? 'Invest' : es(lang, 'Investir') },
     { href: '/mes-reservations',  label: lang === 'ar' ? 'تتبّع طلبي' : lang === 'en' ? 'Track' : es(lang, 'Suivi') },
     { href: '/reviews',           label: t('nav.reviews') },

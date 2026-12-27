@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
-import { Calculator, ShieldCheck, ArrowRight, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
+import { MessageCircle, Calculator, ShieldCheck, ArrowRight, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 import { useLang } from '../lib/i18n';
 import { estimate, check, adaptText, DEFAULT_RULES } from '../lib/importRules';
 import { trackEvent } from '../lib/tracker';
+import { useSettings, waLink } from '../lib/settings';
 
 // [français, arabe, anglais, espagnol]
 const X = {
@@ -21,6 +22,9 @@ const X = {
   noT: ['Transport non compté : ajoutez-le pour un total plus juste.', 'النقل غير محسوب: أضفه لمجموع أدق.', 'Transport not included: add it for a more accurate total.', 'Transporte no incluido: añádalo para un total más exacto.'],
   note: ['Repère indicatif pour un résident qui importe une voiture de moins de 3 ans. La douane se paie en dinars et peut retenir sa propre valeur du véhicule.', 'تقدير إرشادي لمقيم يستورد سيارة أقل من 3 سنوات. تُدفع الجمارك بالدينار، ويمكنها اعتماد قيمتها الخاصة للسيارة.', 'A guide for a resident importing a car under 3 years old. Customs is paid in dinars, and the customs office may use its own value for the car.', 'Orientativo para un residente que importa un coche de menos de 3 años. La aduana se paga en dinares y puede aplicar su propio valor del vehículo.'],
   quote: ['Recevoir mon devis écrit', 'أريد عرضاً مكتوباً', 'Get my written quote', 'Recibir mi presupuesto escrito'],
+  wa: ['Envoyer ce calcul sur WhatsApp', 'أرسل هذا الحساب عبر واتساب', 'Send this estimate on WhatsApp', 'Enviar este cálculo por WhatsApp'],
+  waMsg: ['Bonjour Fik Conciergerie, j’ai fait le calcul sur votre site. Voiture : {p}. Transport : {t}. Moteur : {e}. Total estimé : {x}. Pouvez-vous me faire un devis ?', 'السلام عليكم، قمت بالحساب على موقعكم. السيارة: {p}. النقل: {t}. المحرك: {e}. المجموع التقديري: {x}. هل يمكنكم إعداد عرض لي؟', 'Hello Fik Conciergerie, I used the calculator on your site. Car: {p}. Transport: {t}. Engine: {e}. Estimated total: {x}. Can you send me a quote?', 'Hola Fik Conciergerie, he hecho el cálculo en su web. Coche: {p}. Transporte: {t}. Motor: {e}. Total estimado: {x}. ¿Pueden hacerme un presupuesto?'],
+  noTr: ['à voir', 'يُحدد لاحقاً', 'to be confirmed', 'por confirmar'],
   chkT: ['Puis-je importer cette voiture ?', 'هل يمكنني استيراد هذه السيارة؟', 'Can I import this car?', '¿Puedo importar este coche?'],
   chkS: ['Répondez à 4 questions avant de payer quoi que ce soit.', 'أجب عن 4 أسئلة قبل أن تدفع أي مبلغ.', 'Answer 4 questions before you pay for anything.', 'Responda a 4 preguntas antes de pagar nada.'],
   who: ['Votre situation', 'وضعيتك', 'Your situation', 'Su situación'],
@@ -63,6 +67,7 @@ export default function ImportTools({ pageLang, first = 'check', rules = DEFAULT
   const { lang } = useLang(), l = pageLang || lang, i = IDX[l] ?? 0, t = (k) => adaptText(X[k][i], rules);
   const [c, setC] = useState({ price: '', transport: '', engine: 'petit' });
   const [q, setQ] = useState({ who: 'resident', fuel: 'essence', m: '', y: '', done3y: false }), [res, setRes] = useState(null);
+  const settings = useSettings();
   const e = rules.open ? estimate(c, rules) : null, n = (v) => `${v.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}\u00a0€`;
   const between = (a, b) => (a === b ? n(a) : `${n(a)} – ${n(b)}`);
   const upd = (p) => { setQ((s) => ({ ...s, ...p })); setRes(null); };
@@ -75,7 +80,7 @@ export default function ImportTools({ pageLang, first = 'check', rules = DEFAULT
   const Title = ({ I, a, b }) => <div className="flex items-start gap-3 mb-5"><span className="w-10 h-10 shrink-0 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center"><I size={18} className="text-gold-400" /></span><div><h2 className="font-display text-xl md:text-2xl font-bold text-white">{a}</h2><p className="text-white/60 text-sm mt-1">{b}</p></div></div>;
 
   const calcBox = (
-    <section key="calc" id="calcul" className={box}>
+    <section key="calc" id="calcul" className={`${box} scroll-mt-28`}>
       {Title({ I: Calculator, a: t('calcT'), b: t('calcS') })}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <Lab t={t('price')}><input className={inp} inputMode="numeric" dir="ltr" value={c.price} onChange={(ev) => setC({ ...c, price: ev.target.value })} placeholder="15000" /></Lab>
@@ -90,12 +95,13 @@ export default function ImportTools({ pageLang, first = 'check', rules = DEFAULT
           </div>
           {e.noTransport && <p className="text-amber-300/90 text-sm mt-3">{t('noT')}</p>}
           <Link href={order({ ...(res ? { situation: q.who } : {}), budget: String(e.totalHigh), carburant: c.engine === 'electrique' ? 'electrique' : 'essence' })} className="btn-gold mt-4 py-3 px-5 inline-flex items-center gap-2">{t('quote')} <ArrowRight size={15} className="rtl:rotate-180" /></Link>
+          <a href={waLink(settings, t('waMsg').replace('{p}', `${c.price} €`).replace('{t}', e.noTransport ? t('noTr') : `${c.transport} €`).replace('{e}', t(c.engine)).replace('{x}', between(e.totalLow, e.totalHigh)))} onClick={() => trackEvent('import_wa_calc', { engine: c.engine })} target="_blank" rel="noopener noreferrer" className="mt-3 sm:ms-3 py-3 px-5 rounded-xl inline-flex items-center gap-2 border border-[#25D366]/50 text-[#5ee693] font-semibold"><MessageCircle size={16} />{t('wa')}</a>
         </div>)}</div>
       <p className="text-white/50 text-xs leading-relaxed mt-4">{t('note')}</p>
     </section>
   );
   const checkBox = (
-    <section key="check" id="verifier" className={box}>
+    <section key="check" id="verifier" className={`${box} scroll-mt-28`}>
       {Title({ I: ShieldCheck, a: t('chkT'), b: t('chkS') })}
       <div className="space-y-4">
         <Pick t={t('who')} value={q.who} onChange={(v) => upd({ who: v })} options={['resident', 'retour', 'etranger'].map((k) => [k, t(k)])} />

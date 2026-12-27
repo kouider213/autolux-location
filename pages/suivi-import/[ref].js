@@ -60,7 +60,7 @@ export default function SuiviImportPage() {
     <div className="grain min-h-screen bg-[#0e0e0e] flex flex-col items-center justify-center px-5 text-center">
       <p className="text-6xl font-black text-white/10 mb-4">404</p>
       <p className="text-white font-semibold mb-2">{L('Commande introuvable', 'الطلب غير موجود', 'Order not found')}</p>
-      <p className="text-white/30 text-sm mb-8">{L('Vérifiez votre numéro de commande.', 'تحقّق من رقم طلبك.', 'Check your order number.')}</p>
+      <p className="text-white/60 text-sm mb-8">{L('Vérifiez votre numéro de commande.', 'تحقّق من رقم طلبك.', 'Check your order number.')}</p>
       <Link href="/commande-vehicule" className="btn-gold px-6 py-3"><Home size={15} />{L('Nouvelle commande', 'طلب جديد', 'New order')}</Link>
     </div>
   );
@@ -74,6 +74,14 @@ export default function SuiviImportPage() {
     `مرحبا Fik Conciergerie، أخبار عن طلب استيرادي ${order.ref}؟`,
     `Hello Fik Conciergerie, any news on my import order ${order.ref}?`,
   );
+
+  const pct = Math.round((Math.max(0, curIdx) + 1) / IMPORT_STATUSES.length * 100);
+  // Les papiers que le client peut préparer (les mêmes que dans le dossier de Dzaryx)
+  const papers = [
+    L("Votre pièce d'identité", 'وثيقة هويتك', 'Your ID'),
+    L('Votre certificat de résidence en Algérie, ou votre CCR si vous rentrez définitivement', 'شهادة إقامتك في الجزائر، أو شهادة تغيير الإقامة (CCR) إذا كنت عائداً نهائياً', 'Your certificate of residence in Algeria, or your CCR if you are moving back for good'),
+    ...(curIdx >= 3 ? [L('La facture ou le contrat de vente, à votre nom', 'الفاتورة أو عقد البيع باسمك', 'The invoice or sale contract, in your name'), L('La carte grise étrangère de la voiture', 'البطاقة الرمادية الأجنبية للسيارة', 'The car’s foreign registration certificate')] : []),
+  ];
 
   const specs = [
     [Car, L('Type', 'النوع', 'Type'), order.vehicle_type],
@@ -97,7 +105,7 @@ export default function SuiviImportPage() {
           <div className="text-center mb-8">
             <span className="section-badge mb-4 inline-block">{L('Suivi importation', 'تتبّع الاستيراد', 'Import tracking')}</span>
             <h1 className="font-display text-3xl font-bold text-white mb-1">{vehTitle}</h1>
-            <p className="text-white/30 text-sm font-mono">{order.ref}</p>
+            <p className="text-white/60 text-sm font-mono">{order.ref}</p>
           </div>
 
           {/* Statut actuel */}
@@ -105,7 +113,8 @@ export default function SuiviImportPage() {
             <div className={`text-lg font-bold mb-1 ${cancelled ? 'text-red-400' : 'text-gold-400'}`}>
               {(cancelled ? CANCELLED : IMPORT_STATUSES[curIdx] || IMPORT_STATUSES[0])[lang]}
             </div>
-            <p className="text-white/40 text-sm">{hint}</p>
+            <p className="text-white/75 text-sm leading-relaxed">{hint}</p>
+            {!cancelled && <div className="mt-4 h-2 rounded-full bg-white/10 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Avancement', 'التقدّم', 'Progress')}><div className="h-full rounded-full bg-gold-500" style={{ width: `${pct}%` }} /></div>}
           </div>
 
           {/* Timeline verticale */}
@@ -126,16 +135,24 @@ export default function SuiviImportPage() {
                       <div className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center border-2 flex-shrink-0 transition-all ${
                         reached ? 'bg-gold-500 border-gold-500' : 'bg-transparent border-white/15'
                       } ${current ? 'ring-2 ring-gold-500/30 ring-offset-2 ring-offset-[#141414]' : ''}`}>
-                        {done ? <Check size={14} className="text-noir-950" /> : <Icon size={14} className={reached ? 'text-noir-950' : 'text-white/25'} />}
+                        {done ? <Check size={14} className="text-noir-950" /> : <Icon size={14} className={reached ? 'text-noir-950' : 'text-white/60'} />}
                       </div>
                       <div className="pt-1">
-                        <p className={`text-sm font-semibold ${reached ? 'text-white' : 'text-white/30'}`}>{s[lang]}</p>
-                        {current && hint && <p className="text-white/35 text-xs mt-0.5">{hint}</p>}
+                        <p className={`text-sm font-semibold ${reached ? 'text-white' : 'text-white/60'}`}>{s[lang]}</p>
+                        {current && hint && <p className="text-white/60 text-xs mt-0.5">{hint}</p>}
                       </div>
                     </div>
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {!cancelled && curIdx < 6 && (
+            <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-5 mb-5">
+              <p className="text-white font-semibold mb-3 flex items-center gap-2"><FileText size={16} className="text-gold-400" />{L('À préparer de votre côté', 'ما عليك تحضيره', 'What to prepare on your side')}</p>
+              <ul className="space-y-2.5">{papers.map((t) => <li key={t} className="flex gap-2.5 text-white/75 text-sm leading-relaxed"><Check size={15} className="text-gold-400 shrink-0 mt-1" />{t}</li>)}</ul>
+              <p className="text-white/60 text-xs leading-relaxed mt-3">{L('Envoyez une photo bien lisible sur WhatsApp. On vous dit s’il manque autre chose.', 'أرسل صورة واضحة عبر واتساب. نخبرك إن كان ينقص شيء آخر.', 'Send a clear photo on WhatsApp. We will tell you if anything else is missing.')}</p>
             </div>
           )}
 
@@ -159,16 +176,16 @@ export default function SuiviImportPage() {
           {/* Infos véhicule */}
           {specs.length > 0 && (
             <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-5 mb-5 space-y-3">
-              <p className="text-white/25 text-xs uppercase tracking-widest font-medium">{L('Détails de la commande', 'تفاصيل الطلب', 'Order details')}</p>
+              <p className="text-white/70 text-sm font-semibold">{L('Détails de la commande', 'تفاصيل الطلب', 'Order details')}</p>
               {specs.map(([Icon, label, value], i) => (
                 <div key={i} className="flex justify-between text-sm">
-                  <span className="text-white/35 flex items-center gap-1.5"><Icon size={12} className="text-gold-500/60" />{label}</span>
+                  <span className="text-white/60 flex items-center gap-1.5"><Icon size={12} className="text-gold-500/60" />{label}</span>
                   <span className="text-white font-medium capitalize">{value}</span>
                 </div>
               ))}
               {order.vehicle_specs && (
                 <div className="pt-2 border-t border-white/[0.06]">
-                  <p className="text-white/35 text-xs mb-1">{L('Options / précisions', 'خيارات / تفاصيل', 'Options / details')}</p>
+                  <p className="text-white/60 text-xs mb-1">{L('Options / précisions', 'خيارات / تفاصيل', 'Options / details')}</p>
                   <p className="text-white/70 text-sm leading-relaxed">{order.vehicle_specs}</p>
                 </div>
               )}
@@ -178,7 +195,7 @@ export default function SuiviImportPage() {
           {/* Message de l'équipe */}
           {order.notes_client && (
             <div className="bg-gold-500/[0.06] border border-gold-500/15 rounded-2xl p-5 mb-5">
-              <p className="text-gold-400/80 text-xs uppercase tracking-widest font-bold mb-2">{L('Message de notre équipe', 'رسالة من فريقنا', 'Message from our team')}</p>
+              <p className="text-gold-400 text-sm font-bold mb-2">{L('Message de notre équipe', 'رسالة من فريقنا', 'Message from our team')}</p>
               <p className="text-white/70 text-sm leading-relaxed whitespace-pre-line">{order.notes_client}</p>
             </div>
           )}
@@ -196,7 +213,7 @@ export default function SuiviImportPage() {
             className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#062a14] font-semibold py-3.5 rounded-xl transition-colors shadow-[0_4px_16px_rgba(37,211,102,0.25)]">
             <MessageCircle size={17} />{L('Contacter Fik Conciergerie', 'تواصل مع Fik Conciergerie', 'Contact Fik Conciergerie')}
           </a>
-          <p className="text-center text-white/20 text-xs mt-4">
+          <p className="text-center text-white/60 text-xs mt-4">
             {L('Cette page se met à jour automatiquement.', 'تتحدّث هذه الصفحة تلقائياً.', 'This page updates automatically.')}
           </p>
         </div>
