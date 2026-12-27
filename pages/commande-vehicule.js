@@ -43,6 +43,8 @@ export default function CommandeVehiculePage() {
   const [form, setForm]       = useState(emptyForm);
   const [accept, setAccept]   = useState(false);
   const [error, setError]     = useState('');
+  const [mode, setMode]       = useState('find');   // 27/12 : 'find' = cherchez pour moi · 'ad' = j'ai trouvé une annonce
+  const [more, setMore]       = useState(false);    // précisions facultatives repliées
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult]   = useState(null); // { ref }
 
@@ -54,6 +56,8 @@ export default function CommandeVehiculePage() {
     if (['resident', 'retour', 'etranger'].includes(q.situation)) p.situation = q.situation;
     const c = { essence: 'essence', hybride: 'hybride', electrique: 'électrique' }[one(q.carburant)]; if (c) p.carburant = c;
     if (/^\d{3,7}$/.test(one(q.budget))) p.budget = q.budget;
+    for (const k of ['marque', 'modele']) if (one(q[k])) p[k] = one(q[k]).slice(0, 40);
+    if (q.annonce !== undefined) setMode('ad');
     if (Object.keys(p).length) setForm((s) => ({ ...s, ...p }));
   }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
   const SITU = {
@@ -61,6 +65,7 @@ export default function CommandeVehiculePage() {
     retour: L('Je rentre définitivement (CCR)', 'أعود نهائياً (CCR)', 'I am moving back for good (CCR)'),
     etranger: L('Je vis à l’étranger', 'أعيش في الخارج', 'I live abroad'),
   };
+  const M = (fr, arT, enT, esT) => ({ ar: arT, en: enT, es: esT }[lang] || fr);
   const exYear = String(new Date().getFullYear() - 1);
 
   const set = (f) => (e) => setForm(s => ({ ...s, [f]: e.target.value }));
@@ -173,7 +178,8 @@ export default function CommandeVehiculePage() {
         : { name: es(lang, 'Nom et prénom obligatoires.'), wa: es(lang, 'Numéro WhatsApp obligatoire.'), veh: es(lang, 'Indiquez au moins le type ou la marque du véhicule.'), acc: es(lang, 'Vous devez accepter les conditions pour envoyer la demande.') };
     if (!form.nom.trim() || !form.prenom.trim()) { setError(E.name); return; }
     if (!form.whatsapp.trim()) { setError(E.wa); return; }
-    if (!form.marque.trim() && !form.type.trim()) { setError(E.veh); return; }
+    if (mode === 'ad' && !form.liens.trim()) { setError(M('Collez le lien de l’annonce.', 'الصق رابط الإعلان.', 'Paste the link to the listing.', 'Pegue el enlace del anuncio.')); return; }
+    if (mode === 'find' && !form.marque.trim() && !form.modele.trim() && !form.type.trim()) { setError(E.veh); return; }
     if (!accept) { setError(E.acc); return; }
     setError('');
     setSubmitting(true);
@@ -187,9 +193,9 @@ export default function CommandeVehiculePage() {
           client_name: `${form.nom} ${form.prenom}`.trim(), client_phone: form.whatsapp, client_city: form.ville, lang,
           vehicle_brand: form.marque, vehicle_model: form.modele, vehicle_year: form.annee_min, vehicle_type: form.type,
           vehicle_fuel: form.carburant, vehicle_gearbox: form.boite, vehicle_color: form.couleur,
-          vehicle_specs: [form.situation ? `Client : ${{ resident: 'réside en Algérie', retour: 'retour définitif (CCR)', etranger: 'vit à l’étranger' }[form.situation]}` : '', form.options, form.km_max ? `Km max: ${form.km_max}` : '', form.etat ? `État: ${form.etat}` : '', form.liens, form.message].filter(Boolean).join(' · '),
+          vehicle_specs: [form.situation ? `Client : ${{ resident: 'réside en Algérie', retour: 'retour définitif (CCR)', etranger: 'vit à l’étranger' }[form.situation]}` : '', mode === 'ad' ? 'Annonce à vérifier' : '', form.options, form.km_max ? `Km max: ${form.km_max}` : '', form.etat ? `État: ${form.etat}` : '', form.liens, form.message].filter(Boolean).join(' · '),
           budget: form.budget || null, currency: form.devise, country_origin: form.origine, deadline: form.delai,
-          referral_code: form.referral || null,
+          referral_code: form.referral || null, ad_link: mode === 'ad' ? form.liens.trim().slice(0, 500) : null,
         }),
       });
       const d = await r.json();
@@ -287,6 +293,22 @@ export default function CommandeVehiculePage() {
 
             <div className="bg-[#111]/80 backdrop-blur-xl border border-white/[0.07] rounded-3xl p-6 sm:p-8 space-y-7">
 
+              {/* 27/12 : deux chemins, et seulement l'essentiel à remplir */}
+              <div role="group" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[['find', Search, M('Cherchez pour moi', 'ابحثوا لي', 'Search for me', 'Búsquenlo por mí'), M('Je connais le modèle ou le budget', 'أعرف الموديل أو الميزانية', 'I know the model or the budget', 'Conozco el modelo o el presupuesto')],
+                  ['ad', ShieldCheck, M('J’ai trouvé une annonce', 'وجدت إعلاناً', 'I found a listing', 'He encontrado un anuncio'), M('Vous la vérifiez avant que je paie', 'تتحققون منه قبل أن أدفع', 'You check it before I pay', 'Lo comprueban antes de que pague')]].map(([k, I, a, b]) => (
+                  <button key={k} type="button" aria-pressed={mode === k} onClick={() => { setMode(k); setError(''); }}
+                    className={`flex items-center gap-3 text-start p-4 rounded-2xl border transition-colors ${mode === k ? 'bg-gold-500/10 border-gold-500/50' : 'bg-white/[0.03] border-white/[0.08] hover:border-gold-500/30'}`}>
+                    <I size={20} className={`flex-shrink-0 ${mode === k ? 'text-gold-400' : 'text-white/45'}`} />
+                    <span><span className="block text-white font-bold text-sm">{a}</span><span className="block text-white/60 text-xs mt-0.5">{b}</span></span>
+                  </button>))}
+              </div>
+
+              {mode === 'ad' && (
+                <Field label={M('Lien de l’annonce', 'رابط الإعلان', 'Link to the listing', 'Enlace del anuncio')}>
+                  <input value={form.liens} onChange={set('liens')} inputMode="url" autoCapitalize="none" placeholder="https://..." className={inputCls} dir="ltr" />
+                </Field>)}
+
               {/* Identité */}
               <div>
                 <p className="text-gold-400/80 text-[11px] font-black uppercase tracking-widest mb-4">{t('os.coords')}</p>
@@ -294,7 +316,7 @@ export default function CommandeVehiculePage() {
                   <Field label={t('f.nom')}><input aria-label="Benali" value={form.nom} onChange={set('nom')} placeholder="Benali" className={inputCls} /></Field>
                   <Field label={t('f.prenom')}><input aria-label="Karim" value={form.prenom} onChange={set('prenom')} placeholder="Karim" className={inputCls} /></Field>
                   <Field label={t('f.wa')} icon={MessageCircle}><input aria-label="+33 6… ou +213 6…" value={form.whatsapp} onChange={set('whatsapp')} type="tel" placeholder="+33 6… / +213 6…" className={inputCls} inputMode="tel" /></Field>
-                  <Field label={t('f.ville')} icon={MapPin}><input aria-label="Oran, Algérie" value={form.ville} onChange={set('ville')} placeholder="Oran, Algérie" className={inputCls} /></Field>
+                  {more && <Field label={t('f.ville')} icon={MapPin}><input aria-label="Oran, Algérie" value={form.ville} onChange={set('ville')} placeholder="Oran, Algérie" className={inputCls} /></Field>}
                 </div>
               </div>
 
@@ -304,12 +326,14 @@ export default function CommandeVehiculePage() {
               </Field>
 
               {/* Véhicule */}
+              {mode === 'find' && (<>
               <div>
                 <p className="text-gold-400/80 text-[11px] font-black uppercase tracking-widest mb-4">{t('os.vehicle')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label={t('f.type')} icon={Car}><input aria-label={lang === 'ar' ? 'SUV، سيدان، مدينية...' : lang === 'en' ? 'SUV, sedan, city car...' : es(lang, 'SUV, berline, citadine...')} value={form.type} onChange={set('type')} placeholder={lang === 'ar' ? 'SUV، سيدان، مدينية...' : lang === 'en' ? 'SUV, sedan, city car...' : es(lang, 'SUV, berline, citadine...')} className={inputCls} /></Field>
                   <Field label={t('f.marque')}><input aria-label="Volkswagen" value={form.marque} onChange={set('marque')} placeholder="Volkswagen" className={inputCls} /></Field>
                   <Field label={t('f.modele')}><input aria-label="Golf 8" value={form.modele} onChange={set('modele')} placeholder="Golf 8" className={inputCls} /></Field>
+                  {more && <>
                   <Field label={t('f.etat')}><select value={form.etat} onChange={set('etat')} className={inputCls}><option value="occasion">{t('f.etat_occ')}</option><option value="neuf">{t('f.etat_neuf')}</option><option value="indifferent">{t('f.etat_ind')}</option></select></Field>
                   <Field label={t('f.annee')} icon={Calendar}><input aria-label={exYear} type="number" value={form.annee_min} onChange={set('annee_min')} placeholder={exYear} className={inputCls} /></Field>
                   <Field label={t('f.km')} icon={Gauge}><input aria-label="30000" type="number" value={form.km_max} onChange={set('km_max')} placeholder="30000" className={inputCls} /></Field>
@@ -317,10 +341,13 @@ export default function CommandeVehiculePage() {
                   <Field label={t('f.boite')} icon={Settings}><select value={form.boite} onChange={set('boite')} className={inputCls}><option value="">{t('f.indifferent')}</option><option value="automatique">{lang === 'ar' ? 'أوتوماتيك' : lang === 'en' ? 'Automatic' : es(lang, 'Automatique')}</option><option value="manuelle">{lang === 'ar' ? 'يدوي' : lang === 'en' ? 'Manual' : es(lang, 'Manuelle')}</option></select></Field>
                   <Field label={t('f.couleur')} icon={Palette}><input aria-label={lang === 'ar' ? 'أسود، أبيض...' : lang === 'en' ? 'Black, white...' : es(lang, 'Noir, blanc...')} value={form.couleur} onChange={set('couleur')} placeholder={lang === 'ar' ? 'أسود، أبيض...' : lang === 'en' ? 'Black, white...' : es(lang, 'Noir, blanc...')} className={inputCls} /></Field>
                   <Field label={t('f.options')}><input aria-label={lang === 'ar' ? 'GPS، فتحة سقف، جلد...' : lang === 'en' ? 'GPS, sunroof, leather...' : es(lang, 'GPS, toit ouvrant, cuir...')} value={form.options} onChange={set('options')} placeholder={lang === 'ar' ? 'GPS، فتحة سقف، جلد...' : lang === 'en' ? 'GPS, sunroof, leather...' : es(lang, 'GPS, toit ouvrant, cuir...')} className={inputCls} /></Field>
+                  </>}
                 </div>
               </div>
+              </>)}
 
               {/* Budget */}
+              {mode === 'find' && (<>
               <div>
                 <p className="text-gold-400/80 text-[11px] font-black uppercase tracking-widest mb-4">{t('os.budget')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -328,11 +355,18 @@ export default function CommandeVehiculePage() {
                     <div className="col-span-2"><Field label={t('f.budget')}><input aria-label="15000" type="number" value={form.budget} onChange={set('budget')} placeholder="15000" className={inputCls} /></Field></div>
                     <Field label={t('f.devise')}><select value={form.devise} onChange={set('devise')} className={inputCls}><option value="EUR">EUR</option><option value="DZD">DZD</option></select></Field>
                   </div>
+                  {more && <>
                   <Field label={t('f.origine')} icon={Globe}><input aria-label={lang === 'ar' ? 'ألمانيا، فرنسا...' : lang === 'en' ? 'Germany, France...' : es(lang, 'Allemagne, France...')} value={form.origine} onChange={set('origine')} placeholder={lang === 'ar' ? 'ألمانيا، فرنسا...' : lang === 'en' ? 'Germany, France...' : es(lang, 'Allemagne, France...')} className={inputCls} /></Field>
                   <Field label={t('f.delai')}><input aria-label={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} value={form.delai} onChange={set('delai')} placeholder={lang === 'ar' ? '2-3 أشهر...' : lang === 'en' ? '2-3 months...' : es(lang, '2-3 mois...')} className={inputCls} /></Field>
                   <Field label={t('f.liens')}><input aria-label="https://..." value={form.liens} onChange={set('liens')} type="url" inputMode="url" placeholder="https://..." className={inputCls} /></Field>
+                  </>}
                 </div>
               </div>
+              </>)}
+
+              <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="text-gold-400 text-sm font-semibold underline underline-offset-4 py-1">
+                {more ? M('Masquer les précisions', 'إخفاء التفاصيل', 'Hide the details', 'Ocultar los detalles') : M('Ajouter des précisions (facultatif)', 'إضافة تفاصيل (اختياري)', 'Add details (optional)', 'Añadir detalles (opcional)')}
+              </button>
 
               {/* Message */}
               <Field label={t('f.message')}>
@@ -340,9 +374,11 @@ export default function CommandeVehiculePage() {
               </Field>
 
               {/* Code parrainage (optionnel) */}
+              {more && (<>
               <Field label={lang === 'ar' ? 'رمز الإحالة (اختياري)' : lang === 'en' ? 'Referral code (optional)' : es(lang, 'Code parrainage (optionnel)')}>
                 <input aria-label={lang === 'ar' ? 'إن كان لديك رمز' : lang === 'en' ? 'If you have a code' : es(lang, 'Si vous avez un code')} value={form.referral} onChange={set('referral')} placeholder={lang === 'ar' ? 'إن كان لديك رمز' : lang === 'en' ? 'If you have a code' : es(lang, 'Si vous avez un code')} className={inputCls} />
               </Field>
+              </>)}
 
               {/* Case obligatoire */}
               <button type="button" onClick={() => setAccept(a => !a)}
