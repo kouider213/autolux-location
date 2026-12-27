@@ -1,19 +1,13 @@
 import SeoLanding from '../components/SeoLanding';
 import { CAR_TYPES, typeHref } from '../lib/carTypes';
 import { seoCarsProps } from '../lib/seoCars';
+import { prochainesFetes } from '../lib/fetes';
 
-// Dates astronomiques, à un jour près (la lune décide). Une fête passée disparaît toute seule de la page.
-const FETES = [
-  { end: '2027-02-10', t: 'Début du Ramadan 2027 : vers le 8 février' },
-  { end: '2027-03-13', t: 'Aïd el-Fitr 2027 : vers le 10 mars' },
-  { end: '2027-05-20', t: 'Aïd el-Adha 2027 : vers le 16 mai' },
-];
-
-export default function LocationRamadanAid({ cars = [], types = [], fromPrice = '', fetes = [] }) {
+export default function LocationRamadanAid({ cars = [], types = [], fromPrice = '', fetes = [], annee = '' }) {
   return (
     <SeoLanding
       slug="location-voiture-ramadan-aid-oran"
-      metaTitle="Location voiture Oran Ramadan et Aïd 2027 | Fik Conciergerie"
+      metaTitle={`Location voiture Oran Ramadan et Aïd ${annee} | Fik Conciergerie`}
       metaDesc="Vous rentrez à Oran pour le Ramadan ou l'Aïd ? Réservez votre voiture avant de partir : remise à l'aéroport, sans caution, kilométrage illimité."
       breadcrumbName="Location voiture Ramadan et Aïd"
       h1a="Louer une voiture à Oran" h1b="pour le Ramadan et l'Aïd"
@@ -46,6 +40,6 @@ export default function LocationRamadanAid({ cars = [], types = [], fromPrice = 
 }
 
 export async function getStaticProps() {
-  const today = new Date().toISOString().slice(0, 10);
-  return { props: { ...(await seoCarsProps(12)), fetes: FETES.filter((f) => f.end >= today).map((f) => f.t) }, revalidate: 300 };
+  const f = prochainesFetes();
+  return { props: { ...(await seoCarsProps(12)), fetes: f.map((x) => x.texte), annee: f[0]?.annee || '' }, revalidate: 300 };
 }
