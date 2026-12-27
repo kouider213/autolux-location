@@ -1,3 +1,4 @@
+import TripPrice, { useTrip } from '../../components/TripPrice';
 import { carShare } from '../../lib/ogPages';
 import { es } from '../../lib/es';
 import { PUBLIC_CAR } from '../../lib/publicCar';
@@ -11,7 +12,7 @@ import Footer from '../../components/Footer';
 import Lightbox from '../../components/Lightbox';
 import ShareButtons from '../../components/ShareButtons';
 import FavButton from '../../components/FavButton';
-import { getRules, minAgeFor, passportFor } from '../../lib/rules';
+import { condFor, getRules, minAgeFor, passportFor } from '../../lib/rules';
 import { trackPageView } from '../../lib/tracker';
 import { addSeen } from '../../lib/compare';
 import { useLang, localizeValue } from '../../lib/i18n';
@@ -19,7 +20,8 @@ import { useTranslated } from '../../lib/autoTranslate';
 import { useSettings, waNumber } from '../../lib/settings';
 import { carHref, carIdFromParam } from '../../lib/carUrl';
 import { thumb } from '../../lib/img';
-import { ORAN, cityHref, cityIdOf, visibleCars } from '../../lib/agencies';
+import { niceDate } from '../../lib/date';
+import { ORAN, cityHref, cityIdOf, daysTxt, visibleCars } from '../../lib/agencies';
 
 export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
   const { t, lang, rules, agency, P } = useLang();
@@ -40,6 +42,8 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
         .then(({ data }) => { if (data?.length) setPhotos(data.map(p => p.url)); });
     }
   }, [car?.id]);
+
+  const minDays = car && rules ? condFor(rules, car.id).min_days || 1 : 1, trip = useTrip(minDays, car?.id);
 
   if (!car) {
     return (
@@ -66,7 +70,9 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
       ? `Hello Fik Conciergerie,\n\nI'm interested in renting this vehicle:\n*${car.name}* - ${priceDay ? priceDay + '/day' : 'Price on request'}\n\nPlease confirm availability.`
       : es(lang, `Bonjour Fik Conciergerie,\n\nJe suis intéressé(e) par la location du véhicule :\n*${car.name}* - ${priceDay ? priceDay + '/jour' : 'Prix sur demande'}\n\nMerci de me confirmer les disponibilités.`)
   );
-  const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${whatsappMsg}`;
+  // Dates choisies sur la fiche → déjà écrites dans le message du client
+  const tripLine = trip.query && car.resale_price ? `${niceDate(trip.from, lang)} → ${niceDate(trip.to, lang)}\n${daysTxt(trip.days, lang)} : ${(car.resale_price * trip.days).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}` : '';
+  const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${tripLine ? encodeURIComponent(decodeURIComponent(whatsappMsg).replace(/\n\*[^\n]+/, (m) => `${m}\n${tripLine}`)) : whatsappMsg}`;
 
   // Ville avec un nombre de km par jour (page AGENCES) : P() remplace « illimité » par la vraie limite
   const kmFr = 'Kilométrage illimité';
@@ -128,9 +134,9 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
         {car.available !== false && (
           <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-white/40 text-xs font-body">{t("b.from")}</p>
+              <p className="text-white/40 text-xs font-body">{trip.query ? daysTxt(trip.days, lang) : t("b.from")}</p>
               <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums">
-                {Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-sm font-body text-white/25 ms-1">{t('d.perday')}</span>
+                {(Number(car.resale_price) * (trip.query ? trip.days : 1)).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}{!trip.query && <span className="text-sm font-body text-white/25 ms-1">{t('d.perday')}</span>}
               </p>
             </div>
             <div className="flex gap-2 flex-1 justify-end">
@@ -138,7 +144,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
                 className="w-11 h-11 flex items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] hover:bg-white/10 text-white/50 hover:text-white transition-all flex-shrink-0">
                 <MessageCircle size={18} />
               </a>
-              <Link href={`/reservation?car=${car.id}`}
+              <Link href={`/reservation?car=${car.id}${trip.query}`}
                 className="btn-gold py-3 px-5 text-sm flex-1 justify-center max-w-[200px]">
                 <CalendarCheck size={15} />{availMode ? t('b.check') : t("common.book")}
               </Link>
@@ -230,6 +236,8 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
                 </div>
               </div>
 
+              {Number(car.resale_price) > 0 && (availMode || car.available !== false) && <TripPrice trip={trip} minDays={minDays} price={Number(car.resale_price)} cur={car.currency === 'EUR' ? '€' : 'DA'} lang={lang} />}
+
               {/* Specs grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3">
                 {specs.map(({ icon: Icon, label, value }) => (
@@ -263,13 +271,13 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
               <div className="flex flex-col sm:flex-row gap-3 mt-auto pt-2">
                 {availMode ? (
                   <Link
-                    href={`/reservation?car=${car.id}`}
+                    href={`/reservation?car=${car.id}${trip.query}`}
                     className="btn-gold flex-1 py-4 text-base justify-center">
                     <CalendarCheck size={18} />{t('b.check')}
                   </Link>
                 ) : car.available !== false ? (
                   <Link
-                    href={`/reservation?car=${car.id}`}
+                    href={`/reservation?car=${car.id}${trip.query}`}
                     className="btn-gold flex-1 py-4 text-base justify-center">
                     <CalendarCheck size={18} />{t("d.book_this")}
                   </Link>

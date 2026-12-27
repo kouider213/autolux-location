@@ -15,7 +15,7 @@ import { PUBLIC_CAR } from '../lib/publicCar';
 import { localizeValue, plural, useLang } from '../lib/i18n';
 import { useSettings, waNumber } from '../lib/settings';
 import { trackEvent } from '../lib/tracker';
-import { niceDate, rentalDays } from '../lib/date';
+import { niceDate, rentalDays, toYMD } from '../lib/date';
 import { spaceLink } from '../lib/clientSpace';
 import { getExtras, extrasCost, extrasLines, CHILD_AGES, childAgeLabel, seatForAge, seatKind, seatsWanted, PLACES, placeLabel } from '../lib/extras';
 import { format, isWithinInterval, parseISO, isAfter, isBefore, isSameDay } from 'date-fns';
@@ -177,7 +177,11 @@ export default function ReservationPage({ cars: initialCars }) {
   // Pré-remplit les infos client depuis l'URL (re-réservation : pas besoin de tout retaper)
   useEffect(() => {
     if (!router.isReady) return;
-    const { name, phone, email, age, passport, birth } = router.query;
+    const { name, phone, email, age, passport, birth, from, to } = router.query;
+    // 27/12 : dates choisies sur la fiche voiture (components/TripPrice.js)
+    if ([from, to].every((x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''))) && from >= toYMD(new Date()) && to > from) {
+      setForm(f => ({ ...f, startDate: from, endDate: to })); setDateRange([new Date(`${from}T00:00:00`), new Date(`${to}T00:00:00`)]);
+    }
     if (name || phone || email || age || passport || birth) {
       setForm(f => ({
         ...f,
