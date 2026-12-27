@@ -29,7 +29,7 @@ export async function getServerSideProps({ res }) {
     }
   } catch { /* non-blocking */ }
 
-  const staticPages = ['', '/cars', '/vente-voitures', '/immo', '/packs', '/entreprises', '/investir', '/commande-vehicule', '/reservation', '/mes-reservations', '/reviews', '/conditions', '/faq', '/blog', '/contact', '/a-propos', '/cgv', '/mentions-legales', '/confidentialite', '/conciergerie-oran', '/location-voiture-oran', '/vente-voiture-oran', '/immobilier-oran', '/location-voiture-aeroport-oran', '/location-voiture-ramadan-aid-oran', '/importation-voiture-algerie', '/voiture-moins-de-3-ans-algerie', '/dedouanement-voiture-algerie', '/importation-voiture-chine-algerie', '/voiture-ccr-algerie', '/vente-voiture-occasion-oran'];
+  const staticPages = ['', '/cars', '/vente-voitures', '/immo', '/packs', '/entreprises', '/investir', '/commande-vehicule', '/reservation', '/mes-reservations', '/reviews', '/conditions', '/faq', '/blog', '/contact', '/a-propos', '/cgv', '/mentions-legales', '/confidentialite', '/conciergerie-oran', '/location-voiture-oran', '/vente-voiture-oran', '/immobilier-oran', '/location-voiture-aeroport-oran', '/location-voiture-ramadan-aid-oran', '/importation-voiture-algerie', '/voiture-moins-de-3-ans-algerie', '/dedouanement-voiture-algerie', '/importation-voiture-europe-algerie', '/voiture-ccr-algerie', '/vente-voiture-occasion-oran'];
   const carPages    = carIds.map(c => carHref(c));
   const salePages   = saleIds.map(id => `/vente-voitures/${id}`);
   const immoPages   = immoIds.map(id => `/immo/${id}`);

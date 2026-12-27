@@ -159,7 +159,7 @@ export default function Footer() {
             { h: '/importation-voiture-algerie', l: 'Importation voiture Algérie' },
             { h: '/voiture-moins-de-3-ans-algerie', l: 'Voiture de moins de 3 ans' },
             { h: '/dedouanement-voiture-algerie', l: 'Calculer la douane' },
-            { h: '/importation-voiture-chine-algerie', l: 'Importer depuis la Chine' },
+            { h: '/importation-voiture-europe-algerie', l: 'Importer depuis l’Europe' },
             { h: '/voiture-ccr-algerie', l: 'Retour définitif (CCR)' },
             { h: '/immobilier-oran', l: 'Immobilier Oran' },
           ].map(x => (
