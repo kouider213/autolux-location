@@ -11,6 +11,8 @@ User-agent: Claude-SearchBot
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin/
+Allow: /api/share
+Allow: /api/og
 Disallow: /api/
 Disallow: /login
 Disallow: /suivi/
@@ -20,6 +22,8 @@ Disallow: /sign/
 User-agent: *
 Allow: /
 Disallow: /admin/
+Allow: /api/share
+Allow: /api/og
 Disallow: /api/
 Disallow: /login
 Disallow: /suivi/
