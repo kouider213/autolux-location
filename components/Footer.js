@@ -151,6 +151,7 @@ export default function Footer() {
             { h: '/conciergerie-oran', l: 'Conciergerie Oran' },
             { h: '/location-voiture-oran', l: 'Location voiture Oran' },
             { h: '/location-voiture-aeroport-oran', l: 'Location aéroport Oran' },
+            { h: '/location-voiture-ramadan-aid-oran', l: 'Ramadan et Aïd à Oran' },
             ...CAR_TYPES.map((t) => ({ h: typeHref(t), l: t.label })),
             ...(lang === 'fr' ? [{ h: '/ar/kira-sayarat-wahran', l: 'كراء السيارات في وهران' }, { h: '/en/car-rental-oran', l: 'Car rental Oran' }] : []),
             { h: '/vente-voiture-oran', l: 'Vente voiture Oran' },
