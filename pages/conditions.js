@@ -132,7 +132,7 @@ export default function ConditionsPage() {
               <Link href="/reservation" className="btn-gold px-10 py-4 text-base">
                 {t('nav.book_now')}<ArrowRight size={16} />
               </Link>
-              <p className="text-white/20 text-xs mt-4">{P('Sans caution')} • WhatsApp • {new Date().getFullYear()}</p>
+              <p className="text-white/20 text-xs mt-4">{P({ ar: 'بدون كفالة', en: 'No deposit', es: 'Sin fianza' }[lang] || 'Sans caution')} • WhatsApp • {new Date().getFullYear()}</p>
             </div>
           </div>
         </div>

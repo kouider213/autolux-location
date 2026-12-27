@@ -9,7 +9,8 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { trackPageView, trackEvent } from '../lib/tracker';
 import { altsFor } from '../lib/langPages';
-import { LangProvider } from '../lib/i18n';
+import { LangProvider, useLang } from '../lib/i18n';
+import { es } from '../lib/es';
 import AnnouncementBanner from '../components/AnnouncementBanner';
 import CookieBanner from '../components/CookieBanner';
 import FloatingWhatsApp from '../components/FloatingWhatsApp';
@@ -28,6 +29,12 @@ const noPersonal = (url) => {
 };
 
 const Toaster = dynamic(() => import('react-hot-toast').then(mod => mod.Toaster), { ssr: false });
+
+// Lien d'accès rapide au clavier, dans la langue du visiteur
+function SkipText() {
+  const { lang } = useLang();
+  return lang === 'ar' ? 'انتقل إلى المحتوى' : lang === 'en' ? 'Skip to content' : es(lang, 'Aller au contenu');
+}
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
@@ -140,7 +147,7 @@ export default function App({ Component, pageProps }) {
         <LangProvider pageLang={pageProps.pageLang} initialRules={rules} agencyId={pageProps.agencyId}>
           {!router.pathname.startsWith('/admin') && <AnnouncementBanner />}
           {router.pathname.startsWith('/admin') ? <Component {...pageProps} /> : <>
-            <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[999] focus:bg-gold-500 focus:text-black focus:font-bold focus:rounded-xl focus:px-5 focus:py-3">Aller au contenu</a>
+            <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[999] focus:bg-gold-500 focus:text-black focus:font-bold focus:rounded-xl focus:px-5 focus:py-3"><SkipText /></a>
             <main id="contenu"><Component {...pageProps} /></main>
           </>}
           {!router.pathname.startsWith('/admin') && <CookieBanner />}

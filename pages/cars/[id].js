@@ -93,7 +93,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
     <>
       <Head>
         {/* 13/11 : titre en UN seul texte (avant « {car.name} — … » = 2 morceaux → React ne rendait AUCUN titre) + mots que les gens tapent */}
-        <title>{`Location ${car.name} ${P('à Oran')}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}${P(', sans caution')} | Fik`}</title>
+        <title>{lang === 'es' ? `Alquiler ${car.name}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/día` : ''} | Fik` : `Location ${car.name} ${P('à Oran')}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}${P(', sans caution')} | Fik`}</title>
         {/* 01/12 : description Google trop courte (~50 car.) → prix, caractéristiques, aéroport, sans caution (~150 car.) */}
         <meta name="description" content={`Louez le ${car.name} ${P('à Oran')} ${car.resale_price ? 'dès ' + Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : '(prix sur demande)'}${P(', sans caution')}. ${car.seats || 5} places, ${String(car.fuel || 'essence').toLowerCase()}, boîte ${String(car.transmission || 'manuelle').toLowerCase()}. Remise ${P("à l'aéroport d'Oran")}, réservation en ligne.`} />
         <meta property="og:image" key="og-image" content={carShare(car, car.image_url)} />

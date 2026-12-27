@@ -138,7 +138,7 @@ export default function PackDetail({ pack, photos: initialPhotos }) {
                     ? <video src={src} controls playsInline className="w-full h-full object-cover bg-black" />
                     : <img src={thumb(src, 1200)} alt={pack.title} onClick={() => setLb(true)} className="w-full h-full object-cover cursor-zoom-in" loading="eager" />
                 ) : <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1a1a1a] to-[#0e0e0e]"><Package size={56} className="text-white/[0.07]" /></div>}
-                <span className={`absolute top-4 start-4 text-xs font-bold px-3 py-1.5 rounded-lg border ${tier.cls}`}>{tier[lang] || tier.label}</span>
+                <span className={`absolute top-4 start-4 text-xs font-bold px-3 py-1.5 rounded-lg border ${tier.cls}`}>{tier[lang] || es(lang, tier.label)}</span>
                 {pack.featured && <span className="absolute top-4 end-4 text-xs font-bold px-3 py-1.5 rounded-lg bg-gold-500 text-noir-950">{lang === 'ar' ? 'مميز' : lang === 'en' ? 'Popular' : es(lang, 'Populaire')}</span>}
               </div>
               {allPhotos.length > 1 && (

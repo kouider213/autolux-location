@@ -6,7 +6,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import { useLang } from '../lib/i18n';
 import { altsFor } from '../lib/langPages';
-import { T as AutoT } from '../lib/autoTranslate';
+import { T as AutoT, useTranslated } from '../lib/autoTranslate';
 import { localizeValue } from '../lib/i18n';
 import { useSettings, waLink } from '../lib/settings';
 import { ruleText } from '../lib/rules';
@@ -38,6 +38,7 @@ export default function SeoLanding({
   h1b = R(h1b); ctaText = R(ctaText); metaTitle = R(metaTitle); metaDesc = R(metaDesc);
   if (agency) { h1a = P(h1a); metaTitle = P(metaTitle); metaDesc = P(metaDesc); breadcrumbName = P(breadcrumbName); carsTitle = P(carsTitle); related = related.map((r) => (r.keep ? r : R(r))); ctaPrimary = R(ctaPrimary); ctaSecondary = R(ctaSecondary); }
   if (metaTitle.length > 62) metaTitle = metaTitle.replace(/\s*\|\s*Fik Conciergerie$/, ' | Fik');   // Google coupe après ~60 caractères
+  const esTitle = useTranslated(breadcrumbName || h1a);   // titre de l'onglet dans la langue du visiteur
   const settings = useSettings();
   const wa = (msg) => waLink(settings, msg);
   const [open, setOpen] = useState(0);
@@ -97,7 +98,7 @@ export default function SeoLanding({
   return (
     <>
       <Head>
-        <title>{metaTitle}</title>
+        <title>{lang !== 'fr' && !pageLang && esTitle ? `${esTitle} | Fik Conciergerie` : metaTitle}</title>
         <meta name="description" content={metaDesc} />
         <link rel="canonical" href={`${BASE}/${slug}`} key="canonical" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />

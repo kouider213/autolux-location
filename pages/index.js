@@ -433,7 +433,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     <>
       <Head>
         {!settings.hero_media_url && <link rel="preload" as="image" type="image/webp" imageSrcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" imageSizes="100vw" fetchPriority="high" />}
-        <title>{P('Location voiture Oran sans caution | Fik Conciergerie')}</title>
+        <title>{es(lang, P('Location voiture Oran sans caution | Fik Conciergerie'))}</title>
         <meta name="description" content={P("Location de voiture à Oran sans caution, remise à l'aéroport. Vente de voitures, immobilier, importation et packs séjour : une seule équipe, 7j/7.")} />
         {reviewStats?.count > 0 && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -849,7 +849,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   emptyIcon: <Package size={100} className="text-white/[0.05]" />,
                   title: p.title,
                   badges: <>
-                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${tier.cls}`}>{tier[lang] || tier.label}</span>
+                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${tier.cls}`}>{tier[lang] || es(lang, tier.label)}</span>
                     {p.featured && <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500 text-noir-950">{t('b.featured')}</span>}
                   </>,
                   specs: incs.map(({ key, icon: Icon, label, ar, en }) => (
