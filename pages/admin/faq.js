@@ -56,7 +56,7 @@ export default function AdminFaqPage() {
           <div className="max-w-3xl space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <p className="text-white/40 text-sm flex items-center gap-2"><HelpCircle size={15} className="text-gold-400" /> Questions/réponses affichées sur la page FAQ (FR + arabe).</p>
-              <button onClick={loadDefaults} className="text-white/40 hover:text-white text-xs flex items-center gap-1.5"><RotateCcw size={12} /> Valeurs par défaut</button>
+              <button onClick={loadDefaults} className="py-2.5 text-white/40 hover:text-white text-xs flex items-center gap-1.5"><RotateCcw size={12} /> Valeurs par défaut</button>
             </div>
 
             {rows.map((r, i) => (
@@ -64,9 +64,9 @@ export default function AdminFaqPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-gold-400/70 text-xs font-bold">#{i + 1}</span>
                   <div className="flex items-center gap-1">
-                    <button onClick={() => move(i, -1)} className="w-7 h-7 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/40 hover:text-white flex items-center justify-center"><ChevronUp size={14} /></button>
-                    <button onClick={() => move(i, 1)} className="w-7 h-7 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/40 hover:text-white flex items-center justify-center"><ChevronDown size={14} /></button>
-                    <button onClick={() => remove(i)} className="w-7 h-7 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400/70 hover:text-red-400 flex items-center justify-center"><Trash2 size={13} /></button>
+                    <button onClick={() => move(i, -1)} aria-label="Monter la question" className="w-9 h-9 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/40 hover:text-white flex items-center justify-center"><ChevronUp size={14} /></button>
+                    <button onClick={() => move(i, 1)} aria-label="Descendre la question" className="w-9 h-9 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/40 hover:text-white flex items-center justify-center"><ChevronDown size={14} /></button>
+                    <button onClick={() => remove(i)} aria-label="Supprimer la question" className="w-9 h-9 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400/70 hover:text-red-400 flex items-center justify-center"><Trash2 size={13} /></button>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

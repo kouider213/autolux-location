@@ -2,12 +2,17 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
+import { askText } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import InspectionTool from '../../components/InspectionTool';
 import TranslateToFr from '../../components/TranslateToFr';
 import { supabase } from '../../lib/supabase';
 import { generateContract } from '../../lib/pdf';
-import { spaceLink } from '../../lib/clientSpace';
+import { waDigits } from '../../lib/format';
+import { stageMsg } from '../../lib/bookingMsg';
+import { confirmFor } from '../../lib/confirmMsg';
+import { getRules } from '../../lib/rules';
+import { niceRange } from '../../lib/date';
 import { rentalDays } from '../../lib/date';
 import { Search, MessageCircle, FileText, Check, X, ChevronRight, User, Car, Calendar, Phone, CreditCard, Tag, CalendarCheck, Wallet, FileSignature, Save, Plus, Minus, Copy, Loader2, Camera, Star } from 'lucide-react';
 import { adminFetch } from '../../lib/adminFetch';
@@ -143,26 +148,14 @@ export default function BookingsPage() {
     toast.success(`Géré par ${rentedBy}`);
   };
 
-  const handleWhatsApp = (b) => {
-    const phone = b.client_phone?.replace(/\D/g, '');
-    const lg = b.client_lang === 'ar' ? 'ar' : b.client_lang === 'en' ? 'en' : 'fr';
-    const rejected = b.status === 'REJECTED';
-    let msg;
-    if (lg === 'ar') {
-      msg = rejected
-        ? `مرحباً ${b.client_name}،\n\nنشكرك على طلبك. نأسف بصدق، لسنا متاحين للأسف في هذه التواريخ. يسعد فريقنا أن يقترح عليك تواريخ أخرى — لا تتردد في مراسلتنا.\n\nمع تحياتنا، فريق Fik Conciergerie.`
-        : `✅ *تأكيد — Fik Conciergerie*\n\nمرحباً ${b.client_name}،\n\nيسعدنا تأكيد حجزك.\n\n🚗 ${b.cars?.name}\n📅 ${b.start_date} → ${b.end_date}\n💰 ${b.final_price}€\n\nيتشرف فريقنا باستقبالك. شكراً لثقتك 🙏`;
-    } else if (lg === 'en') {
-      msg = rejected
-        ? `Hello ${b.client_name},\n\nThank you for your request. We are sincerely sorry, we are unfortunately not available on these dates. Our team would be glad to suggest other options — feel free to write to us.\n\nBest regards, the Fik Conciergerie team.`
-        : `✅ *Confirmation — Fik Conciergerie*\n\nHello ${b.client_name},\n\nWe are pleased to confirm your booking.\n\n🚗 ${b.cars?.name}\n📅 ${b.start_date} → ${b.end_date}\n💰 ${b.final_price}€\n\nThe whole team looks forward to welcoming you. Thank you for your trust 🙏`;
-    } else {
-      msg = rejected
-        ? `Bonjour ${b.client_name},\n\nNous vous remercions pour votre demande. Nous sommes sincèrement navrés, nous ne sommes malheureusement pas disponibles sur ces dates. Notre équipe serait toutefois ravie de vous proposer d'autres options — n'hésitez pas à nous écrire.\n\nBien à vous, l'équipe Fik Conciergerie.`
-        : `✅ *Confirmation — Fik Conciergerie*\n\nBonjour ${b.client_name},\n\nNous avons le plaisir de vous confirmer votre réservation.\n\n🚗 ${b.cars?.name}\n📅 ${b.start_date} → ${b.end_date}\n💰 ${b.final_price}€\n\nToute l'équipe se réjouit de vous accueillir. Merci de votre confiance 🙏`;
-    }
-    if (!rejected && ['CONFIRMED', 'ACCEPTED', 'ACTIVE'].includes(b.status)) msg += `\n\n📅 ${lg === 'ar' ? 'أضف التواريخ إلى تقويمك وتابع حجزك' : lg === 'en' ? 'Add the dates to your calendar and track your booking' : 'Ajoutez les dates à votre agenda et suivez votre réservation'} : ${spaceLink(b.id, lg)}`;
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  const handleWhatsApp = async (b) => {
+    const phone = waDigits(b.client_phone);
+    if (!phone) { toast.error('Pas de numéro de téléphone pour ce client'); return; }
+    const w = window.open('', '_blank');   // ouvert tout de suite : sinon le téléphone bloque la fenêtre
+    let msg = stageMsg(b);
+    if (!msg) { try { msg = confirmFor(b, Math.round(Number(b.final_price || 0)), await getRules(supabase)); } catch { w?.close(); toast.error('Message pas prêt, réessaie'); return; } }
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+    if (w) w.location.href = url; else window.location.href = url;
   };
 
   const handlePDF = async (b) => {
@@ -235,7 +228,7 @@ export default function BookingsPage() {
     const suggested = kind === 'acompte'
       ? (selected.nb_days ? Math.round(total / selected.nb_days) * 3 : Math.round(total * 0.3))
       : Math.max(0, total - paid);
-    const input = window.prompt(`Montant à ${delta > 0 ? 'ajouter' : 'retirer'} (${kind}) :`, String(delta > 0 ? (suggested || '') : ''));
+    const input = await askText(`Montant à ${delta > 0 ? 'ajouter' : 'retirer'} (${kind}) :`, String(delta > 0 ? (suggested || '') : ''));
     if (input === null) return;
     const amount = Number(input);
     if (!amount || amount <= 0) { toast.error('Montant invalide'); return; }
@@ -423,7 +416,7 @@ export default function BookingsPage() {
                       </div>
                       <div className="bg-white/[0.03] rounded-xl p-2.5">
                         <p className="text-white/25 text-[10px] uppercase tracking-wider mb-0.5">Dates</p>
-                        <p className="text-white text-xs">{b.start_date} → {b.end_date}</p>
+                        <p className="text-white text-xs">{niceRange(b.start_date, b.end_date)}</p>
                         <p className="text-white/40 text-[10px]">{days} jour{days > 1 ? 's' : ''}</p>
                       </div>
                     </div>
@@ -462,7 +455,7 @@ export default function BookingsPage() {
                           className="flex-1 flex items-center justify-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-semibold py-2 rounded-xl transition-all disabled:opacity-50 border border-red-500/20">
                           <X size={14} />Refuser
                         </button>
-                        <button onClick={() => handleWhatsApp(b)}
+                        <button onClick={() => handleWhatsApp(b)} aria-label="Écrire au client sur WhatsApp" title="Écrire au client sur WhatsApp"
                           className="flex items-center justify-center gap-1.5 bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] text-sm font-semibold px-3 py-2 rounded-xl transition-all border border-[#25D366]/20">
                           <MessageCircle size={14} />
                         </button>

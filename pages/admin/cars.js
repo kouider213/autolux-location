@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Car, Plus, Edit2, Trash2, Eye, EyeOff, Camera, ImageIcon, Loader2, X, ChevronLeft, ChevronRight, GripVertical, Star } from 'lucide-react';
+import { askDelete, askOk } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 import { uploadImageFile } from '../../lib/photoUpload';
@@ -180,10 +181,10 @@ export default function AdminCarsPage() {
       const [nb, nc] = [await count('bookings'), await count('cash_entries')];
       if (nb || nc) {
         if (car.available === false) { toast.error(`${car.name} a un historique (${nb} location${nb > 1 ? 's' : ''}) : elle reste dans l'admin, mais elle est déjà retirée du site.`); return; }
-        if (confirm(`${car.name} a un historique : l'effacer fausserait les comptes.\n\nLa retirer du site à la place ?`)) await handleToggle(car);
+        if ((await askOk(`${car.name} a un historique : l'effacer fausserait les comptes.\n\nLa retirer du site à la place ?`))) await handleToggle(car);
         return;
       }
-      if (!confirm(`Supprimer ${car.name} ?`)) return;
+      if (!(await askDelete(`Supprimer ${car.name} ?`))) return;
       await must(supabase.from('car_photos').delete().eq('car_id', car.id));
       await must(supabase.from('cars').delete().eq('id', car.id));
       toast.success('Supprimée du site');
@@ -332,7 +333,7 @@ export default function AdminCarsPage() {
                           className="flex-1 flex items-center justify-center gap-1.5 bg-white/[0.05] hover:bg-white/10 text-white/55 hover:text-white text-xs py-2.5 rounded-xl transition-all">
                           <Edit2 size={12} /> Modifier
                         </button>
-                        <button onClick={() => handleToggle(car)}
+                        <button onClick={() => handleToggle(car)} aria-label={car.available ? `Masquer ${car.name}` : `Afficher ${car.name}`} title={car.available ? 'Masquer du site' : 'Afficher sur le site'}
                           className={`flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                             car.available
                               ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-400'
@@ -340,7 +341,7 @@ export default function AdminCarsPage() {
                           }`}>
                           {car.available ? <EyeOff size={12} /> : <Eye size={12} />}
                         </button>
-                        <button onClick={() => handleDelete(car)}
+                        <button onClick={() => handleDelete(car)} aria-label={`Supprimer ${car.name}`} title="Supprimer"
                           className="flex items-center justify-center px-2.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-all">
                           <Trash2 size={12} />
                         </button>

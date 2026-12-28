@@ -130,7 +130,7 @@ export default function AdminTextes() {
           <div className="flex flex-wrap gap-2 mb-6">
             {GROUPS.map(g => (
               <button key={g.id} onClick={() => setGroup(g.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${group === g.id ? 'bg-gold-500/15 border-gold-500/40 text-gold-400' : 'border-white/10 text-white/50 hover:text-white'}`}>
+                className={`px-3 py-2.5 rounded-full text-xs font-semibold border transition-colors ${group === g.id ? 'bg-gold-500/15 border-gold-500/40 text-gold-400' : 'border-white/10 text-white/50 hover:text-white'}`}>
                 {g.label}{counts[g.id] ? ` · ${counts[g.id]} modifié${counts[g.id] > 1 ? 's' : ''}` : ''}
               </button>
             ))}

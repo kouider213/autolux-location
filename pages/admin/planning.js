@@ -5,6 +5,7 @@ import {
   CalendarRange, AlertTriangle, ArrowRightCircle, ArrowLeftCircle, Wallet,
   Phone, ChevronLeft, ChevronRight,
 } from 'lucide-react';
+import { niceRange } from '../../lib/date';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 
@@ -118,7 +119,7 @@ export default function PlanningPage() {
           <p className="text-red-400 text-sm font-bold mb-2 flex items-center gap-2"><AlertTriangle size={15} />Double-booking détecté</p>
           {reminders.conflits.map(([a, c], i) => (
             <p key={i} className="text-white/60 text-xs mb-1">
-              <span className="text-white font-medium">{carName(a.car_id)}</span> — {a.client_name} ({a.start_date}→{a.end_date}) chevauche {c.client_name} ({c.start_date}→{c.end_date})
+              <span className="text-white font-medium">{carName(a.car_id)}</span> — {a.client_name} ({niceRange(a.start_date, a.end_date)}) chevauche {c.client_name} ({niceRange(c.start_date, c.end_date)})
             </p>
           ))}
         </div>
@@ -169,9 +170,9 @@ export default function PlanningPage() {
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06]">
           <p className="text-white font-semibold text-sm flex items-center gap-2"><CalendarRange size={15} className="text-gold-400" />Calendrier flotte — {DAYS} jours</p>
           <div className="flex items-center gap-1">
-            <button onClick={() => setOffset(o => o - 1)} className="w-7 h-7 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-white/60"><ChevronLeft size={15} /></button>
-            <button onClick={() => setOffset(0)} className="px-2.5 h-7 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-white/60 text-xs">Auj.</button>
-            <button onClick={() => setOffset(o => o + 1)} className="w-7 h-7 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-white/60"><ChevronRight size={15} /></button>
+            <button aria-label="Mois précédent" onClick={() => setOffset(o => o - 1)} className="w-9 h-9 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-white/60"><ChevronLeft size={15} /></button>
+            <button onClick={() => setOffset(0)} className="px-3 h-9 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-white/60 text-xs">Auj.</button>
+            <button aria-label="Mois suivant" onClick={() => setOffset(o => o + 1)} className="w-9 h-9 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-white/60"><ChevronRight size={15} /></button>
           </div>
         </div>
 
@@ -220,7 +221,7 @@ export default function PlanningPage() {
                       const width = ((e - s + 1) / DAYS) * 100;
                       return (
                         <Link key={b.id} href="/admin/bookings"
-                          title={`${b.client_name} · ${b.start_date}→${b.end_date} · ${b.status}`}
+                          title={`${b.client_name} · ${niceRange(b.start_date, b.end_date)} · ${b.status}`}
                           className={`absolute top-1.5 h-8 rounded-md border-l-2 ${STATUS_BAR[b.status] || 'bg-white/30 border-white/40'} flex items-center px-1.5 overflow-hidden`}
                           style={{ left: `${left}%`, width: `${width}%` }}>
                           <span className="text-[10px] text-white font-medium truncate drop-shadow">{b.client_name}</span>

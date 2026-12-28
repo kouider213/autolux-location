@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Mail, Send, Users, Loader2, TestTube2, Trash2, Image as ImageIcon, Video, MousePointerClick, Eye, X } from 'lucide-react';
+import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 import { adminFetch } from '../../lib/adminFetch';
@@ -166,7 +167,7 @@ export default function AdminNewsletterPage() {
   };
 
   const removeSub = async (id) => {
-    if (!confirm('Supprimer cet abonné ?')) return;
+    if (!(await askDelete('Supprimer cet abonné ?'))) return;
     await supabase.from('newsletter_subscribers').delete().eq('id', id);
     setSubs(s => s.filter(x => x.id !== id));
   };
@@ -181,12 +182,12 @@ export default function AdminNewsletterPage() {
 
   return (
     <AdminLayout>
-      <Head><title>Newsletter — Admin</title></Head>
+      <Head><title>Lettre aux abonnés — Admin</title></Head>
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gold-500/10 flex items-center justify-center"><Mail size={18} className="text-gold-500" /></div>
           <div>
-            <h1 className="font-display text-xl font-bold text-white">Newsletter</h1>
+            <h1 className="font-display text-xl font-bold text-white">Lettre aux abonnés</h1>
             <p className="text-white/30 text-sm">{active.length} abonné(s) actif(s) · {subs.length} au total</p>
           </div>
           <button onClick={exportCsv} className="ml-auto text-xs font-semibold text-white/50 hover:text-gold-400 border border-white/10 rounded-lg px-3 py-2">Exporter CSV</button>
@@ -233,7 +234,7 @@ export default function AdminNewsletterPage() {
                     <input type="file" accept="image/*" className="hidden" onChange={onPickVidThumb} />
                   </label>
                   <button type="button" onClick={insertVideo} className="text-xs font-bold bg-gold-500 text-noir-950 rounded-lg px-4 py-2">Insérer la vidéo</button>
-                  <button type="button" onClick={() => setPanel(null)} className="text-white/40 hover:text-white p-1"><X size={15} /></button>
+                  <button type="button" onClick={() => setPanel(null)} aria-label="Fermer" className="text-white/40 hover:text-white p-2.5"><X size={15} /></button>
                 </div>
               </div>
             )}
@@ -247,7 +248,7 @@ export default function AdminNewsletterPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button type="button" onClick={insertButton} className="text-xs font-bold bg-gold-500 text-noir-950 rounded-lg px-4 py-2">Insérer le bouton</button>
-                  <button type="button" onClick={() => setPanel(null)} className="text-white/40 hover:text-white p-1"><X size={15} /></button>
+                  <button type="button" onClick={() => setPanel(null)} aria-label="Fermer" className="text-white/40 hover:text-white p-2.5"><X size={15} /></button>
                 </div>
               </div>
             )}
@@ -321,7 +322,7 @@ export default function AdminNewsletterPage() {
                     <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${s.status === 'active' ? 'bg-green-500/10 text-green-400' : 'bg-white/5 text-white/30'}`}>
                       {s.status === 'active' ? 'Actif' : 'Désabonné'}
                     </span>
-                    <button onClick={() => removeSub(s.id)} className="text-white/20 hover:text-red-400"><Trash2 size={14} /></button>
+                    <button onClick={() => removeSub(s.id)} aria-label="Supprimer cet abonné" className="text-white/40 hover:text-red-400 p-2.5"><Trash2 size={14} /></button>
                   </div>
                 </div>
               ))}

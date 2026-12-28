@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Head from 'next/head';
+import AdminDialog from './AdminDialog';
 import { supabase } from '../lib/supabase';
 import { useSettings } from '../lib/settings';
 import {
@@ -11,13 +12,13 @@ import {
 
 const NAV_GROUPS = [
   { title: 'Activité', items: [
-    { href: '/admin',              label: 'Dashboard',           icon: LayoutDashboard },
+    { href: '/admin',              label: 'Tableau de bord',           icon: LayoutDashboard },
     { href: '/admin/bookings',     label: 'Réservations',        icon: CalendarCheck, badge: 'pending' },
     { href: '/admin/planning',     label: 'Planning flotte',     icon: CalendarRange },
-    { href: '/admin/leads',        label: 'Leads / Demandes',    icon: UserPlus, badge: 'leads' },
+    { href: '/admin/leads',        label: 'Demandes clients',    icon: UserPlus, badge: 'leads' },
     { href: '/admin/clients',      label: 'Clients',             icon: Users },
     { href: '/admin/comptabilite', label: 'Comptabilité',        icon: Wallet },
-    { href: '/admin/analytics',    label: 'Analytics',           icon: BarChart3 },
+    { href: '/admin/analytics',    label: 'Statistiques',           icon: BarChart3 },
   ] },
   { title: 'Offres', items: [
     { href: '/admin/cars',          label: 'Location voiture',    icon: Car },
@@ -34,7 +35,7 @@ const NAV_GROUPS = [
     { href: '/admin/reviews',    label: 'Avis',               icon: Star },
     { href: '/admin/faq',        label: 'FAQ',                icon: HelpCircle },
     { href: '/admin/blog',       label: 'Blog',               icon: Newspaper },
-    { href: '/admin/newsletter', label: 'Newsletter',         icon: Mail },
+    { href: '/admin/newsletter', label: 'Lettre aux abonnés',         icon: Mail },
     { href: '/admin/conditions', label: 'Conditions',         icon: Scale },
   ] },
   { title: 'Réglages', items: [
@@ -109,7 +110,7 @@ export default function AdminLayout({ children, title }) {
   const [pendingCount, setPending] = useState(0);
   const [leadsCount, setLeads]     = useState(0);
   const [jump, setJump]            = useState(false);
-  const pageTitle = title || NAV.find(i => isActive(router.pathname, i.href))?.label || 'Dashboard';
+  const pageTitle = title || NAV.find(i => isActive(router.pathname, i.href))?.label || 'Tableau de bord';
 
   useEffect(() => {
     const onKey = (e) => {
@@ -276,7 +277,7 @@ export default function AdminLayout({ children, title }) {
     { href: '/admin',          label: 'Accueil',      icon: LayoutDashboard },
     { href: '/admin/bookings', label: 'Réservations', icon: CalendarCheck, n: pendingCount },
     { href: '/admin/planning', label: 'Planning',     icon: CalendarRange },
-    { href: '/admin/leads',    label: 'Leads',        icon: UserPlus, n: leadsCount },
+    { href: '/admin/leads',    label: 'Demandes',        icon: UserPlus, n: leadsCount },
   ];
 
   return (
@@ -371,6 +372,7 @@ export default function AdminLayout({ children, title }) {
           </button>
         </div>
       </nav>
+      <AdminDialog />
     </div>
   );
 }

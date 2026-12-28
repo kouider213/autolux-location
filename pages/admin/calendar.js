@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import { useEffect, useState, useCallback } from 'react';
+import { niceRange } from '../../lib/date';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 
@@ -85,7 +86,7 @@ export default function CalendarPage() {
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="flex items-center gap-1.5 text-white/50"><span className="w-3 h-3 rounded-full bg-emerald-500"/>Acceptée</span>
               <span className="flex items-center gap-1.5 text-white/50"><span className="w-3 h-3 rounded-full bg-amber-400"/>En attente</span>
-              <button onClick={goToday} className="px-3 py-1.5 rounded-lg border border-white/10 text-white/50 hover:text-white hover:border-gold-500/40 transition-colors">Aujourd'hui</button>
+              <button onClick={goToday} className="px-3.5 py-2.5 rounded-lg border border-white/10 text-white/50 hover:text-white hover:border-gold-500/40 transition-colors">Aujourd'hui</button>
             </div>
           </div>
 
@@ -169,7 +170,7 @@ export default function CalendarPage() {
                         <div>
                           <p className="text-white font-semibold text-sm">{b.client_name}</p>
                           <p className="text-white/40 text-xs">{b.cars?.name || '—'} · {b.client_phone}</p>
-                          <p className="text-white/25 text-xs mt-0.5">{b.start_date} → {b.end_date}{b.nb_days ? ' · ' + b.nb_days + 'j' : ''}</p>
+                          <p className="text-white/25 text-xs mt-0.5">{niceRange(b.start_date, b.end_date)}{b.nb_days ? ' · ' + b.nb_days + 'j' : ''}</p>
                         </div>
                       </div>
                       <div className="flex sm:flex-col items-center sm:items-end gap-2">

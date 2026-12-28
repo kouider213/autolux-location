@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FolderKanban, Loader2, Upload, Trash2, X, Copy, ExternalLink, Save, Search, MessageCircle, Plus, Car, Building2, Package } from 'lucide-react';
+import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import TranslateToFr from '../../components/TranslateToFr';
 import { supabase } from '../../lib/supabase';
@@ -170,7 +171,7 @@ function DossierCard({ dossier, open, onToggle, onSaved, onDeleted }) {
   };
 
   const del = async () => {
-    if (!confirm(`Supprimer le dossier ${dossier.ref} ?`)) return;
+    if (!(await askDelete(`Supprimer le dossier ${dossier.ref} ?`))) return;
     const { error } = await supabase.from('dossiers').delete().eq('id', dossier.id);
     if (error) { toast.error(error.message); return; }
     toast.success('Supprimé'); onDeleted?.(dossier.id);

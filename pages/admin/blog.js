@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Newspaper, Plus, Trash2, Save, X, Eye, EyeOff, ImageIcon, Loader2, Edit3, Sparkles } from 'lucide-react';
+import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 import { must } from '../../lib/adminSave';
@@ -104,7 +105,7 @@ export default function AdminBlogPage() {
   };
 
   const del = async (p) => {
-    if (!confirm('Supprimer cet article ?')) return;
+    if (!(await askDelete('Supprimer cet article ?'))) return;
     try { await must(supabase.from('blog_posts').delete().eq('id', p.id)); toast.success('Supprimé'); } catch (e) { toast.error('Pas supprimé : ' + e.message); }
     load();
   };
@@ -125,7 +126,7 @@ export default function AdminBlogPage() {
           <div className="max-w-3xl space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-white font-bold flex items-center gap-2"><Edit3 size={16} className="text-gold-400" /> {editing.id ? 'Modifier l\'article' : 'Nouvel article'}</h2>
-              <button onClick={() => setEdit(null)} className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/50 flex items-center justify-center"><X size={16} /></button>
+              <button onClick={() => setEdit(null)} aria-label="Fermer" className="w-9 h-9 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/50 flex items-center justify-center"><X size={16} /></button>
             </div>
 
             {/* Cover */}
@@ -224,8 +225,8 @@ export default function AdminBlogPage() {
                       className={`w-8 h-8 rounded-lg flex items-center justify-center ${p.published ? 'bg-emerald-500/15 text-emerald-400' : 'bg-white/[0.05] text-white/40'}`}>
                       {p.published ? <Eye size={14} /> : <EyeOff size={14} />}
                     </button>
-                    <button onClick={() => setEdit(p)} className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/50 flex items-center justify-center"><Edit3 size={14} /></button>
-                    <button onClick={() => del(p)} className="w-8 h-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400/70 flex items-center justify-center"><Trash2 size={13} /></button>
+                    <button onClick={() => setEdit(p)} aria-label={`Modifier ${p.title_fr || p.title || ''}`} className="w-9 h-9 rounded-lg bg-white/[0.05] hover:bg-white/10 text-white/50 flex items-center justify-center"><Edit3 size={14} /></button>
+                    <button onClick={() => del(p)} aria-label={`Supprimer ${p.title_fr || p.title || ''}`} className="w-9 h-9 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400/70 flex items-center justify-center"><Trash2 size={13} /></button>
                   </div>
                 ))}
               </div>

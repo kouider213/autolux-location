@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useState, useMemo } from 'react';
 import toast from 'react-hot-toast';
 import { Wallet, Plus, TrendingUp, TrendingDown, Download, Trash2, Loader2, FileSpreadsheet } from 'lucide-react';
+import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 
@@ -50,7 +51,7 @@ export default function AdminComptaPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm('Supprimer ce mouvement ?')) return;
+    if (!(await askDelete('Supprimer ce mouvement ?'))) return;
     await supabase.from('cash_entries').delete().eq('id', id);
     setEntries(e => e.filter(x => x.id !== id));
   };

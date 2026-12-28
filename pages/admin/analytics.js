@@ -1,5 +1,7 @@
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { allRows, dayOf, humanViews, pageName } from '../../lib/humanViews';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 import { Globe, Smartphone, Monitor, Tablet, TrendingUp, Eye, Car, Users } from 'lucide-react';
@@ -65,13 +67,16 @@ export default function AnalyticsPage() {
     setLoading(true);
     const since = new Date(Date.now() - period * 24 * 60 * 60 * 1000).toISOString();
 
-    const [pvRes, cvRes] = await Promise.all([
-      supabase.from('page_views').select('*').gte('created_at', since),
-      supabase.from('car_views').select('*, cars(name)').gte('created_at', since),
-    ]);
-
-    const pv = pvRes.data || [];
-    const cv = cvRes.data || [];
+    let rows = [], names = {};
+    try {
+      const [r, c] = await Promise.all([
+        allRows(() => supabase.from('page_views').select('page, session_id, visitor, ip_hash, device, country, created_at').gte('created_at', since).order('created_at')),
+        supabase.from('cars').select('id, name'),
+      ]);
+      rows = r; names = Object.fromEntries((c.data || []).map((x) => [x.id, x.name]));
+    } catch (e) { toast.error('Statistiques pas lues : ' + e.message); }
+    const pv = humanViews(rows);
+    const cv = pv.filter(v => /^\/cars\/[^/?#]+/.test(v.page || ''));
 
     // Total views
     const totalViews = pv.length;
@@ -85,7 +90,7 @@ export default function AnalyticsPage() {
 
     // Top pages
     const pageCount = {};
-    pv.forEach(v => { pageCount[v.page] = (pageCount[v.page] || 0) + 1; });
+    pv.forEach(v => { const p = pageName(v.page, names); pageCount[p] = (pageCount[p] || 0) + 1; });
     const topPages = Object.entries(pageCount)
       .sort((a, b) => b[1] - a[1])
       .map(([label, value]) => ({ label: label || '/', value }));
@@ -102,7 +107,7 @@ export default function AnalyticsPage() {
     // Top cars by views
     const carCount = {};
     cv.forEach(v => {
-      const name = v.cars?.name || v.car_id;
+      const name = pageName(v.page, names).replace('Voiture : ', '');
       carCount[name] = (carCount[name] || 0) + 1;
     });
     const topCars = Object.entries(carCount)
@@ -114,8 +119,8 @@ export default function AnalyticsPage() {
     for (let i = Math.min(period, 14) - 1; i >= 0; i--) {
       const d = new Date(Date.now() - i * 86400000);
       const label = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-      const dayStr = d.toISOString().split('T')[0];
-      const value = pv.filter(v => v.created_at?.startsWith(dayStr)).length;
+      const dayStr = dayOf(d);
+      const value = pv.filter(v => dayOf(v.created_at) === dayStr).length;
       byDay.push({ label, value });
     }
 
@@ -130,20 +135,20 @@ export default function AnalyticsPage() {
 
   const deviceData = [
     { label: 'Mobile',  value: Math.round(stats.mobileRatio) },
-    { label: 'Desktop', value: 100 - stats.mobileRatio },
+    { label: 'Ordinateur', value: 100 - stats.mobileRatio },
   ];
 
   return (
     <>
-      <Head><title>Analytics — Fik Admin</title></Head>
-      <AdminLayout title="Analytics">
+      <Head><title>Statistiques — FIK Admin</title></Head>
+      <AdminLayout title="Statistiques">
         {/* Period selector */}
         <div className="flex items-center justify-between mb-6">
           <p className="text-white/35 text-xs font-semibold uppercase tracking-widest">{period} derniers jours</p>
           <div className="flex gap-1.5 bg-white/[0.04] border border-white/[0.08] rounded-xl p-1">
             {[7, 30, 90].map(d => (
               <button key={d} onClick={() => setPeriod(d)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-3.5 py-2.5 rounded-lg text-xs font-bold transition-all ${
                   period === d ? 'bg-gold-500 text-noir-950' : 'text-white/40 hover:text-white'
                 }`}>
                 {d}j
@@ -161,7 +166,7 @@ export default function AnalyticsPage() {
             {/* KPI cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard icon={Eye}        label="Pages vues"      value={stats.totalViews}    sub={`${period} derniers jours`} color="gold" />
-              <StatCard icon={Users}      label="Sessions uniques" value={stats.uniqueSessions} sub="visiteurs distincts"        color="blue" />
+              <StatCard icon={Users}      label="Visiteurs" value={stats.uniqueSessions} sub="vraies personnes, sans les robots"        color="blue" />
               <StatCard icon={Smartphone} label="Mobile"           value={`${stats.mobileRatio}%`} sub="des visites"            color="emerald" />
               <StatCard icon={Car}        label="Fiches vues"      value={stats.carViews}      sub="visites véhicules"           color="purple" />
             </div>

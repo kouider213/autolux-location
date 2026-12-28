@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Star, CheckCircle2, Trash2, Clock, MessageSquare } from 'lucide-react';
+import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 
@@ -35,7 +36,7 @@ export default function AdminReviewsPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Supprimer cet avis définitivement ?')) return;
+    if (!(await askDelete('Supprimer cet avis définitivement ?'))) return;
     const { error } = await supabase.from('reviews').delete().eq('id', id);
     if (error) { toast.error('Pas supprimé : ' + error.message); return; }
     toast.success('Avis supprimé'); loadReviews();
@@ -153,12 +154,12 @@ export default function AdminReviewsPage() {
                     <div className="flex gap-2">
                       {!review.approved && (
                         <button onClick={() => handleApprove(review.id)}
-                          className="inline-flex items-center gap-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                          className="inline-flex items-center gap-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-semibold px-3.5 py-2.5 rounded-lg transition-colors">
                           <CheckCircle2 size={12} /> Publier
                         </button>
                       )}
                       <button onClick={() => handleDelete(review.id)}
-                        className="inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                        className="inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold px-3.5 py-2.5 rounded-lg transition-colors">
                         <Trash2 size={12} /> Supprimer
                       </button>
                     </div>

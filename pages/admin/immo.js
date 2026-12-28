@@ -2,6 +2,7 @@ import { adminFetch } from '../../lib/adminFetch';
 import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 import { uploadImageFile } from '../../lib/photoUpload';
@@ -171,7 +172,7 @@ export default function AdminImmoPage() {
   };
 
   const handleDelete = async (p) => {
-    if (!confirm(`Supprimer "${p.title}" ?`)) return;
+    if (!(await askDelete(`Supprimer "${p.title}" ?`))) return;
     await supabase.from('properties').delete().eq('id', p.id);
     toast.success('Bien supprimé');
     loadProperties(); refreshSite();
@@ -218,15 +219,15 @@ export default function AdminImmoPage() {
                       {photo ? <img src={photo} alt={p.title} className="w-full h-full object-cover" /> : <Building2 size={32} className="text-white/10" />}
                       {all.length > 1 && (
                         <>
-                          <button onClick={() => setPhotoIdx(s => ({ ...s, [p.id]: Math.max(0, (s[p.id] || 0) - 1) }))} className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-black/60 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100"><ChevronLeft size={14} /></button>
-                          <button onClick={() => setPhotoIdx(s => ({ ...s, [p.id]: Math.min(all.length - 1, (s[p.id] || 0) + 1) }))} className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-black/60 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100"><ChevronRight size={14} /></button>
+                          <button onClick={() => setPhotoIdx(s => ({ ...s, [p.id]: Math.max(0, (s[p.id] || 0) - 1) }))} aria-label="Photo précédente" className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/60 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100"><ChevronLeft size={14} /></button>
+                          <button onClick={() => setPhotoIdx(s => ({ ...s, [p.id]: Math.min(all.length - 1, (s[p.id] || 0) + 1) }))} aria-label="Photo suivante" className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/60 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100"><ChevronRight size={14} /></button>
                         </>
                       )}
                       <div className="absolute top-2.5 left-2.5 flex gap-1.5">
                         <span className={`text-[10px] font-bold px-2 py-1 rounded-lg border ${st.cls}`}>{st.label}</span>
                         {txn && <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-black/60 text-white/70 backdrop-blur-sm">{txn.label}</span>}
                       </div>
-                      <button onClick={() => toggleFeatured(p)} className={`absolute top-2.5 right-2.5 w-7 h-7 rounded-lg flex items-center justify-center ${p.featured ? 'bg-gold-500 text-noir-950' : 'bg-black/50 text-white/50'}`}><Star size={13} className={p.featured ? 'fill-current' : ''} /></button>
+                      <button onClick={() => toggleFeatured(p)} aria-label={p.featured ? 'Ne plus mettre en avant' : 'Mettre en avant'} className={`absolute top-2 right-2 w-9 h-9 rounded-lg flex items-center justify-center ${p.featured ? 'bg-gold-500 text-noir-950' : 'bg-black/50 text-white/50'}`}><Star size={13} className={p.featured ? 'fill-current' : ''} /></button>
                       {all.length > 0 && <div className="absolute bottom-2 right-2 text-[10px] bg-black/60 text-white/50 px-2 py-0.5 rounded-full flex items-center gap-1"><ImageIcon size={9} />{all.length}</div>}
                     </div>
                     <div className="p-4">
@@ -237,8 +238,8 @@ export default function AdminImmoPage() {
                         <div className="flex items-center gap-1 text-white/30 text-xs">{p.surface && <span>{p.surface}m²</span>}{p.rooms && <span>· {p.rooms}p</span>}</div>
                       </div>
                       <div className="flex gap-2">
-                        <button onClick={() => openEdit(p)} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-white/50 hover:text-white text-xs transition-all"><Edit2 size={12} /> Modifier</button>
-                        <button onClick={() => handleDelete(p)} className="flex items-center justify-center py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs transition-all"><Trash2 size={12} /></button>
+                        <button onClick={() => openEdit(p)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-white/50 hover:text-white text-xs transition-all"><Edit2 size={12} /> Modifier</button>
+                        <button onClick={() => handleDelete(p)} aria-label={`Supprimer ${p.title || ''}`} title="Supprimer" className="flex items-center justify-center py-2.5 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs transition-all"><Trash2 size={12} /></button>
                       </div>
                     </div>
                   </div>
@@ -254,7 +255,7 @@ export default function AdminImmoPage() {
             <div className="bg-[#141414] border border-white/[0.09] rounded-t-3xl sm:rounded-2xl w-full sm:max-w-2xl max-h-[94vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
               <div className="sticky top-0 bg-[#141414] border-b border-white/[0.06] px-5 py-4 flex items-center justify-between z-10">
                 <h2 className="text-white font-bold">{editProp ? 'Modifier le bien' : 'Ajouter un bien'}</h2>
-                <button onClick={() => setShowForm(false)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/[0.06] hover:bg-white/10 text-white/50"><X size={16} /></button>
+                <button onClick={() => setShowForm(false)} aria-label="Fermer" className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/[0.06] hover:bg-white/10 text-white/50"><X size={16} /></button>
               </div>
 
               <div className="p-5 space-y-5">
@@ -348,9 +349,9 @@ export default function AdminImmoPage() {
                           )}
                           {i === 0 && <div className="absolute top-1 left-1 bg-gold-500 text-noir-950 text-[7px] font-black px-1.5 py-0.5 rounded">{isVid(ph.url) ? 'VIDÉO' : 'PRINCIPALE'}</div>}
                           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                            {i > 0 && <button onClick={() => movePhoto(i, -1)} className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center"><ChevronLeft size={11} className="text-white" /></button>}
-                            <button onClick={() => removePhoto(i)} className="w-6 h-6 bg-red-500/80 rounded-full flex items-center justify-center"><X size={10} className="text-white" /></button>
-                            {i < photos.length - 1 && <button onClick={() => movePhoto(i, 1)} className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center"><ChevronRight size={11} className="text-white" /></button>}
+                            {i > 0 && <button onClick={() => movePhoto(i, -1)} aria-label="Avancer la photo" className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center"><ChevronLeft size={11} className="text-white" /></button>}
+                            <button onClick={() => removePhoto(i)} aria-label="Enlever la photo" className="w-6 h-6 bg-red-500/80 rounded-full flex items-center justify-center"><X size={10} className="text-white" /></button>
+                            {i < photos.length - 1 && <button onClick={() => movePhoto(i, 1)} aria-label="Reculer la photo" className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center"><ChevronRight size={11} className="text-white" /></button>}
                           </div>
                         </div>
                       ))}

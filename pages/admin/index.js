@@ -2,10 +2,12 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CalendarCheck, Clock, TrendingUp, Banknote, AlertCircle, ArrowRight, ChevronUp, ChevronDown, ArrowRightCircle, ArrowLeftCircle, Car, Phone, AlertTriangle } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { askOk, askText } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { adminFetch } from '../../lib/adminFetch';
 import { supabase } from '../../lib/supabase';
-import { toYMD, rentalDays } from '../../lib/date';
+import { toYMD, rentalDays, niceRange } from '../../lib/date';
 
 const STATUS = {
   PENDING:   { label: 'En attente',  bg: 'bg-amber-500/15',   text: 'text-amber-400',   dot: 'bg-amber-400' },
@@ -238,16 +240,16 @@ export default function AdminDashboard() {
   const collectedSum  = kouiderProfit - toCollectSum;
 
   const saveProfit = async (patch) => {
-    if (!profitOk) { alert('Les bénéfices n\'ont pas pu être lus. Recharge la page avant de modifier.'); return; }
+    if (!profitOk) { toast.error('Les bénéfices n\'ont pas pu être lus. Recharge la page avant de modifier.'); return; }
     const next = { ...pcfg, ...patch, items: { ...pcfg.items, ...(patch.items || {}) } };
     setPcfg(next);
     const r = await adminFetch('/api/admin-profit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ profit: next }) }).catch(() => null);
-    if (!r?.ok) alert('Erreur : pas enregistré, réessaie.');
+    if (!r?.ok) toast.error('Erreur : pas enregistré, réessaie.');
   };
-  const editProfit = (b) => {
+  const editProfit = async (b) => {
     const o = pcfg.items[b.id] || {};
     const cur = o.da ? `${o.da} DA` : `${Math.round(profitOf(b))} €`;
-    const v = window.prompt(`Bénéfice réel — ${b.client_name} (${b.cars?.name || ''})\nEn dinars : 15000 DA (ou 1500000 en centimes)\nEn euros : 54 €\nVide = calcul automatique`, cur);
+    const v = await askText(`Bénéfice réel — ${b.client_name} (${b.cars?.name || ''})\nEn dinars : 15000 DA (ou 1500000 en centimes)\nEn euros : 54 €\nVide = calcul automatique`, cur);
     if (v === null) return;
     const t = v.trim().toLowerCase().replace(/\s/g, '');
     if (!t) { saveProfit({ items: { [b.id]: { collected: o.collected } } }); return; }
@@ -257,7 +259,7 @@ export default function AdminDashboard() {
     const da = /cts|centime/.test(t) || (!isEur && n >= 200000) ? n / 100 : n;   // « 1 500 000 » = centimes → 15 000 DA
     saveProfit({ items: { [b.id]: isEur ? { ...o, eur: n, da: undefined } : { ...o, da, eur: undefined } } });
   };
-  const editRate = () => { const v = window.prompt('Taux du marché (DA pour 1 €) :', String(pcfg.rate)); const n = Number(String(v || '').replace(',', '.')); if (n > 50) saveProfit({ rate: n }); };
+  const editRate = async () => { const v = await askText('Taux du marché (DA pour 1 €) :', String(pcfg.rate)); const n = Number(String(v || '').replace(',', '.')); if (n > 50) saveProfit({ rate: n }); };
   const fmtDA = (n) => `${Math.round(n).toLocaleString('fr-FR')} DA`;
 
   const now            = new Date();
@@ -277,7 +279,7 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <Head><title>Dashboard — Fik Conciergerie Admin</title></Head>
+      <Head><title>Tableau de bord — FIK Admin</title></Head>
       <AdminLayout>
         {loading ? (
           <div className="flex items-center justify-center h-64">
@@ -293,7 +295,7 @@ export default function AdminDashboard() {
             <div className="flex items-start justify-between">
               <div>
                 <h1 className="font-display text-2xl font-bold text-white">
-                  Bonjour,{' '}
+                  Bonjour{profile?.name ? ',' : ''}{' '}
                   <span className="bg-gradient-to-r from-gold-300 to-gold-500 bg-clip-text text-transparent">
                     {profile?.name}
                   </span>
@@ -383,12 +385,12 @@ export default function AdminDashboard() {
                   <p className="text-gold-400/60 text-[11px] tabular-nums">{fmtDA(toCollectSum * pcfg.rate)} · {toCollect.length} loc.</p>
                 </div>
               </div>
-              {toCollect.length > 0 && <button onClick={() => { if (window.confirm(`Tu as récupéré ${fmt(toCollectSum)} (${fmtDA(toCollectSum * pcfg.rate)}) ?\nLa case « À récupérer » repart à zéro.`)) saveProfit({ items: Object.fromEntries(toCollect.map(b => [b.id, { ...(pcfg.items[b.id] || {}), collected: true }])) }); }} className="mb-3 w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-sm font-bold">💰 J'ai récupéré cet argent → remettre à zéro</button>}
+              {toCollect.length > 0 && <button onClick={async () => { if ((await askOk(`Tu as récupéré ${fmt(toCollectSum)} (${fmtDA(toCollectSum * pcfg.rate)}) ?\nLa case « À récupérer » repart à zéro.`))) saveProfit({ items: Object.fromEntries(toCollect.map(b => [b.id, { ...(pcfg.items[b.id] || {}), collected: true }])) }); }} className="mb-3 w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-sm font-bold">💰 J'ai récupéré cet argent → remettre à zéro</button>}
               {toCollect.length === 0 ? <p className="text-white/40 text-sm text-center">Tout est récupéré ✅ — la case repart de zéro avec la prochaine location.</p> : toCollect.map(b => { const o = pcfg.items[b.id] || {}; const manual = (o.da != null && o.da !== '') || (o.eur != null && o.eur !== ''); return (
                 <div key={b.id} className="flex items-center gap-2 py-2.5 border-b border-white/[0.06] last:border-0">
                   <div className="flex-1 min-w-0">
                     <p className="text-white text-sm font-semibold truncate">{b.client_name} · {b.cars?.name || '—'}</p>
-                    <p className="text-white/35 text-[11px]">{b.start_date} → {b.end_date} · {manual ? 'noté à la main' : 'calculé'}</p>
+                    <p className="text-white/35 text-[11px]">{niceRange(b.start_date, b.end_date)} · {manual ? 'noté à la main' : 'calculé'}</p>
                   </div>
                   <button onClick={() => editProfit(b)} className="text-right">
                     <p className="text-gold-300 text-sm font-bold tabular-nums">{fmt(profitOf(b))}</p>
@@ -397,7 +399,7 @@ export default function AdminDashboard() {
                   <button onClick={() => saveProfit({ items: { [b.id]: { ...o, collected: true } } })} className="ml-1 px-2.5 py-2 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">✓ Récupéré</button>
                 </div>); })}
               {accepted.some(isCollected) && <details className="mt-3"><summary className="text-white/35 text-[11px] cursor-pointer">Déjà récupéré ({accepted.filter(isCollected).length}) — toucher pour annuler</summary>
-                {accepted.filter(isCollected).map(b => <div key={b.id} className="flex items-center justify-between py-1.5 text-xs text-white/50"><span className="truncate">{b.client_name} · {b.start_date}</span><span className="flex items-center gap-2"><span className="tabular-nums">{fmt(profitOf(b))}</span><button onClick={() => saveProfit({ items: { [b.id]: { ...(pcfg.items[b.id] || {}), collected: false } } })} className="text-amber-400">↺</button></span></div>)}
+                {accepted.filter(isCollected).map(b => <div key={b.id} className="flex items-center justify-between py-1.5 text-xs text-white/50"><span className="truncate">{b.client_name} · {niceRange(b.start_date, b.end_date)}</span><span className="flex items-center gap-2"><span className="tabular-nums">{fmt(profitOf(b))}</span><button onClick={() => saveProfit({ items: { [b.id]: { ...(pcfg.items[b.id] || {}), collected: false } } })} aria-label="Remettre à encaisser" title="Remettre à encaisser" className="text-amber-400 px-2 py-1.5">↺</button></span></div>)}
               </details>}
             </div>
 
@@ -446,7 +448,7 @@ export default function AdminDashboard() {
                                 <span className="text-white/45 text-sm">{b.cars?.name || '—'}</span>
                               </td>
                               <td className="px-5 py-3.5 hidden lg:table-cell">
-                                <span className="text-white/25 text-xs tabular-nums">{b.start_date} → {b.end_date}</span>
+                                <span className="text-white/25 text-xs tabular-nums">{niceRange(b.start_date, b.end_date)}</span>
                               </td>
                               <td className="px-5 py-3.5 text-right">
                                 <span className="bg-gradient-to-r from-gold-300 to-gold-500 bg-clip-text text-transparent font-black text-sm tabular-nums">

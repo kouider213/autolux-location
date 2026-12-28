@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Ship, Loader2, Upload, Trash2, X, Copy, ExternalLink, Save, Search, MessageCircle } from 'lucide-react';
+import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import TranslateToFr from '../../components/TranslateToFr';
 import { supabase } from '../../lib/supabase';
@@ -158,7 +159,7 @@ function OrderCard({ order, open, onToggle, onSaved, onDeleted }) {
   };
 
   const del = async () => {
-    if (!confirm(`Supprimer définitivement la commande ${order.order_ref} ?`)) return;
+    if (!(await askDelete(`Supprimer définitivement la commande ${order.order_ref} ?`))) return;
     const { error } = await supabase.from('import_orders').delete().eq('id', order.id);
     if (error) { toast.error(error.message); return; }
     toast.success('Commande supprimée');

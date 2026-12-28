@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FileText, Plus, Trash2, ChevronUp, ChevronDown, Save, RotateCcw } from 'lucide-react';
+import { askOk } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 import { replaceRows } from '../../lib/adminSave';
@@ -29,8 +30,8 @@ export default function AdminConditionsPage() {
     setLoad(false);
   };
 
-  const loadDefaults = () => {
-    if (!confirm('Remplacer le contenu actuel par les conditions par défaut ?')) return;
+  const loadDefaults = async () => {
+    if (!(await askOk('Remplacer le contenu actuel par les conditions par défaut ?'))) return;
     setData(structuredClone(DEFAULT_CONDITIONS));
     toast.success('Valeurs par défaut chargées — pensez à Enregistrer');
   };
@@ -89,7 +90,7 @@ export default function AdminConditionsPage() {
               <section key={s.key} className="bg-[#141414] border border-white/[0.07] rounded-2xl p-5">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-white font-bold text-sm flex items-center gap-2"><span className="w-1 h-4 bg-gold-500 rounded-full" />{s.fr} <span className="text-white/30 text-xs">· {s.ar}</span></h2>
-                  <button onClick={() => addItem(s.key)} className="flex items-center gap-1.5 text-gold-400 text-xs hover:text-gold-300"><Plus size={13} /> Ajouter</button>
+                  <button onClick={() => addItem(s.key)} className="py-2.5 flex items-center gap-1.5 text-gold-400 text-xs hover:text-gold-300"><Plus size={13} /> Ajouter</button>
                 </div>
 
                 <div className="space-y-3">
@@ -99,9 +100,9 @@ export default function AdminConditionsPage() {
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-white/30 text-[10px] font-bold uppercase tracking-widest">Ligne {i + 1}</span>
                         <div className="flex items-center gap-1">
-                          <button onClick={() => moveItem(s.key, i, -1)} disabled={i === 0} className="w-6 h-6 flex items-center justify-center rounded-md bg-white/[0.05] text-white/40 hover:text-white disabled:opacity-30"><ChevronUp size={12} /></button>
-                          <button onClick={() => moveItem(s.key, i, 1)} disabled={i === (data[s.key].length - 1)} className="w-6 h-6 flex items-center justify-center rounded-md bg-white/[0.05] text-white/40 hover:text-white disabled:opacity-30"><ChevronDown size={12} /></button>
-                          <button onClick={() => removeItem(s.key, i)} className="w-6 h-6 flex items-center justify-center rounded-md bg-red-500/10 text-red-400 hover:bg-red-500/20"><Trash2 size={11} /></button>
+                          <button onClick={() => moveItem(s.key, i, -1)} aria-label="Monter" disabled={i === 0} className="w-9 h-9 flex items-center justify-center rounded-md bg-white/[0.05] text-white/40 hover:text-white disabled:opacity-30"><ChevronUp size={12} /></button>
+                          <button onClick={() => moveItem(s.key, i, 1)} aria-label="Descendre" disabled={i === (data[s.key].length - 1)} className="w-9 h-9 flex items-center justify-center rounded-md bg-white/[0.05] text-white/40 hover:text-white disabled:opacity-30"><ChevronDown size={12} /></button>
+                          <button onClick={() => removeItem(s.key, i)} aria-label="Supprimer" className="w-9 h-9 flex items-center justify-center rounded-md bg-red-500/10 text-red-400 hover:bg-red-500/20"><Trash2 size={11} /></button>
                         </div>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

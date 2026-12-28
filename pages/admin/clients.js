@@ -1,6 +1,8 @@
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
-import { Search, Users, Repeat2, TrendingUp, Phone, X, CheckCircle2 } from 'lucide-react';
+import { Search, Users, Repeat2, TrendingUp, Phone, X, CheckCircle2, MessageCircle } from 'lucide-react';
+import { niceRange } from '../../lib/date';
+import { waDigits } from '../../lib/format';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 
@@ -12,6 +14,13 @@ const DEAL_LABEL = {
   vente_immo:        { txt: '🏠 Achat bien',    cls: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
   commande_vehicule: { txt: '📦 Commande',      cls: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
 };
+
+const STATUS_FR = { PENDING: 'En attente', ACCEPTED: 'Confirmée', CONFIRMED: 'Confirmée', ACTIVE: 'En cours', COMPLETED: 'Terminée', REJECTED: 'Refusée', CANCELLED: 'Annulée' };
+// Comptent dans l'argent et la fidélité : les locations acceptées seulement
+const COUNTS = (b) => ['ACCEPTED', 'CONFIRMED', 'ACTIVE', 'COMPLETED'].includes(b.status);
+// « +33 6 12… », « 0612… » et « 0033 6 12… » = la même personne
+const phoneKey = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(-9) : ''; };
+const money = (c) => [c.eur || !c.da ? `${Math.round(c.eur).toLocaleString('fr-FR')} €` : '', c.da ? `${Math.round(c.da).toLocaleString('fr-FR')} DA` : ''].filter(Boolean).join(' + ');
 
 export default function ClientsPage() {
   const [allBookings, setAllBookings] = useState([]);
@@ -35,14 +44,14 @@ export default function ClientsPage() {
   // Build clients from bookings + client_deals (location/vente, voiture/immo)
   const acc = {};
   const ensure = (name, phone) => {
-    const key = phone || name || '—';
-    if (!acc[key]) acc[key] = { name, phone, email: null, age: null, passport: null, bookings: [], deals: [], total: 0, types: new Set() };
+    const key = phoneKey(phone) || String(name || '—').trim().toLowerCase();
+    if (!acc[key]) acc[key] = { key, name, phone, email: null, age: null, passport: null, bookings: [], deals: [], eur: 0, da: 0, rentals: 0, types: new Set() };
     return acc[key];
   };
   allBookings.forEach(b => {
     const c = ensure(b.client_name, b.client_phone);
     c.bookings.push(b);
-    c.total += Number(b.final_price || 0);
+    if (COUNTS(b)) { c[b.currency === 'DZD' ? 'da' : 'eur'] += Number(b.final_price || 0); c.rentals++; }
     c.types.add('location_voiture');
     if (b.client_email) c.email = b.client_email;
     if (b.client_age) c.age = b.client_age;
@@ -51,7 +60,7 @@ export default function ClientsPage() {
   allDeals.forEach(d => {
     const c = ensure(d.client_name, d.client_phone);
     c.deals.push(d);
-    c.total += Number(d.amount || 0);
+    if (!/annul|perdu|refus/i.test(d.status || '')) c[d.currency === 'EUR' ? 'eur' : 'da'] += Number(d.amount || 0);
     if (d.deal_type) c.types.add(d.deal_type);
   });
   const clients = Object.values(acc)
@@ -62,15 +71,16 @@ export default function ClientsPage() {
     const q = search.toLowerCase();
     return (
       c.name?.toLowerCase().includes(q) ||
-      c.phone?.includes(q) ||
+      c.phone?.includes(q) || (phoneKey(q) && phoneKey(c.phone) === phoneKey(q)) ||
       c.email?.toLowerCase().includes(q)
     );
   });
 
   const totalClients    = clients.length;
-  const repeatClients   = clients.filter(c => c.bookings.length > 1).length;
-  const totalRevenue    = clients.reduce((s, c) => s + c.total, 0);
-  const avgValue        = totalClients > 0 ? totalRevenue / totalClients : 0;
+  const repeatClients   = clients.filter(c => c.rentals > 1).length;
+  const totalRevenue    = clients.reduce((s, c) => ({ eur: s.eur + c.eur, da: s.da + c.da }), { eur: 0, da: 0 });
+  const renters         = clients.filter(c => c.rentals > 0);
+  const avgValue        = renters.length ? clients.reduce((s, c) => s + c.bookings.filter(b => COUNTS(b) && b.currency !== 'DZD').reduce((x, b) => x + Number(b.final_price || 0), 0), 0) / renters.length : 0;
 
   const statusColor = (s) => ({
     PENDING:   'text-amber-400 bg-amber-500/10 border-amber-500/20',
@@ -82,7 +92,7 @@ export default function ClientsPage() {
 
   return (
     <>
-      <Head><title>Clients — Fik Admin</title></Head>
+      <Head><title>Clients — FIK Admin</title></Head>
       <AdminLayout title="Clients">
         <div className="space-y-6">
 
@@ -91,8 +101,8 @@ export default function ClientsPage() {
             {[
               { Icon: Users,     color: 'blue',    val: totalClients,                                label: 'Total clients',   glow: 'bg-blue-500/8',    icon: 'bg-blue-500/15 text-blue-400',    line: 'from-blue-500/0 via-blue-500 to-blue-500/0',    grad: 'from-blue-300 to-blue-400' },
               { Icon: Repeat2,   color: 'emerald', val: repeatClients,                               label: 'Clients fidèles', glow: 'bg-emerald-500/8', icon: 'bg-emerald-500/15 text-emerald-400', line: 'from-emerald-500/0 via-emerald-500 to-emerald-500/0', grad: 'from-emerald-300 to-emerald-400' },
-              { Icon: TrendingUp,color: 'gold',    val: `${Math.round(totalRevenue).toLocaleString('fr-FR')} €`, label: 'CA total',        glow: 'bg-gold-500/8',    icon: 'bg-gold-500/15 text-gold-400',    line: 'from-gold-500/0 via-gold-500 to-gold-500/0',    grad: 'from-gold-300 to-gold-500' },
-              { Icon: Users,     color: 'gold',    val: `${Math.round(avgValue).toLocaleString('fr-FR')} €`,    label: 'Valeur moy.',     glow: 'bg-gold-500/8',    icon: 'bg-gold-500/15 text-gold-400',    line: 'from-gold-500/0 via-gold-500 to-gold-500/0',    grad: 'from-gold-300 to-gold-500' },
+              { Icon: TrendingUp,color: 'gold',    val: money(totalRevenue), label: 'Encaissé et à venir',        glow: 'bg-gold-500/8',    icon: 'bg-gold-500/15 text-gold-400',    line: 'from-gold-500/0 via-gold-500 to-gold-500/0',    grad: 'from-gold-300 to-gold-500' },
+              { Icon: Users,     color: 'gold',    val: `${Math.round(avgValue).toLocaleString('fr-FR')} €`,    label: 'Moyenne par locataire',     glow: 'bg-gold-500/8',    icon: 'bg-gold-500/15 text-gold-400',    line: 'from-gold-500/0 via-gold-500 to-gold-500/0',    grad: 'from-gold-300 to-gold-500' },
             ].map(({ Icon, val, label, glow, icon, line, grad }) => (
               <div key={label} className="relative bg-[#141414] border border-white/[0.07] rounded-2xl p-4 overflow-hidden">
                 <div className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r ${line}`} />
@@ -140,10 +150,10 @@ export default function ClientsPage() {
                 ) : (
                   <div className="space-y-2 max-h-[600px] overflow-y-auto">
                     {filtered.map((client) => (
-                      <button key={client.phone || client.name}
-                        onClick={() => setSelected(selected?.phone === client.phone ? null : client)}
+                      <button key={client.key}
+                        onClick={() => setSelected(selected?.key === client.key ? null : client)}
                         className={`w-full text-left bg-[#141414] border rounded-2xl p-4 transition-all ${
-                          selected?.phone === client.phone
+                          selected?.key === client.key
                             ? 'border-gold-500/30 bg-gold-500/[0.04]'
                             : 'border-white/[0.06] hover:border-white/15'
                         }`}>
@@ -157,7 +167,7 @@ export default function ClientsPage() {
                             {client.types.length > 0 && (
                               <div className="flex flex-wrap gap-1 mt-1">
                                 {client.types.map(t => (
-                                  <span key={t} className={`text-[8px] font-bold px-1.5 py-0.5 rounded border ${DEAL_LABEL[t]?.cls || 'text-white/40 bg-white/5 border-white/10'}`}>
+                                  <span key={t} className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${DEAL_LABEL[t]?.cls || 'text-white/40 bg-white/5 border-white/10'}`}>
                                     {DEAL_LABEL[t]?.txt || t}
                                   </span>
                                 ))}
@@ -166,11 +176,11 @@ export default function ClientsPage() {
                           </div>
                           <div className="flex-shrink-0 text-right">
                             <p className="text-gold-400 font-bold text-xs tabular-nums">
-                              {Math.round(client.total).toLocaleString('fr-FR')} €
+                              {money(client)}
                             </p>
-                            {client.bookings.length > 1 && (
-                              <span className="inline-block text-emerald-400/70 text-[9px] font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded mt-0.5">
-                                FIDÈLE
+                            {client.rentals > 1 && (
+                              <span className="inline-block text-emerald-400/70 text-[10px] font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded mt-0.5">
+                                Fidèle
                               </span>
                             )}
                           </div>
@@ -196,7 +206,7 @@ export default function ClientsPage() {
                           <p className="text-white/35 text-sm">{selected.phone}</p>
                         </div>
                       </div>
-                      <button onClick={() => setSelected(null)} className="text-white/30 hover:text-white/60">
+                      <button onClick={() => setSelected(null)} aria-label="Fermer la fiche" className="text-white/30 hover:text-white/60">
                         <X size={18} />
                       </button>
                     </div>
@@ -207,18 +217,24 @@ export default function ClientsPage() {
                         { label: 'Âge',         value: selected.age ? `${selected.age} ans` : '—' },
                         { label: 'Email',       value: selected.email ? <a href={`mailto:${selected.email}`} className="text-gold-400 hover:underline">{selected.email}</a> : '—' },
                         { label: 'Passeport',   value: selected.passport || '—' },
-                        { label: 'Réservations', value: selected.bookings.length, highlight: true },
-                        { label: 'Total dépensé', value: `${Math.round(selected.total).toLocaleString('fr-FR')} €`, highlight: true },
+                        { label: 'Locations', value: selected.rentals, highlight: true },
+                        { label: 'Total dépensé', value: money(selected), highlight: true },
                       ].map(({ label, value, highlight }) => (
                         <div key={label} className={`rounded-xl p-3 ${highlight ? 'bg-gold-500/10 border border-gold-500/20' : 'bg-white/[0.04] border border-white/[0.08]'}`}>
                           <p className="text-white/40 text-xs mb-1">{label}</p>
                           <p className={`text-sm font-semibold ${highlight ? 'text-gold-300' : 'text-white'}`}>{value}</p>
                         </div>
                       ))}
-                      <a href={`tel:${selected.phone}`}
-                        className="col-span-2 flex items-center justify-center gap-2 bg-gold-500/10 border border-gold-500/20 rounded-xl p-3 text-gold-400 text-sm font-semibold hover:bg-gold-500/15 transition-all">
-                        <Phone size={14} /> Appeler
-                      </a>
+                      {phoneKey(selected.phone) && <div className="col-span-2 grid grid-cols-2 gap-3">
+                        <a href={`tel:${selected.phone}`}
+                          className="flex items-center justify-center gap-2 bg-gold-500/10 border border-gold-500/20 rounded-xl p-3 text-gold-400 text-sm font-semibold hover:bg-gold-500/15 transition-all">
+                          <Phone size={14} /> Appeler
+                        </a>
+                        <a href={`https://wa.me/${waDigits(selected.phone)}`} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-2 bg-[#25D366]/10 border border-[#25D366]/25 rounded-xl p-3 text-[#25D366] text-sm font-semibold hover:bg-[#25D366]/20 transition-all">
+                          <MessageCircle size={14} /> WhatsApp
+                        </a>
+                      </div>}
                     </div>
 
                     {/* Bookings history */}
@@ -230,17 +246,17 @@ export default function ClientsPage() {
                             <div className="flex items-start justify-between gap-2 mb-2">
                               <div>
                                 <p className="text-white font-semibold text-sm">{b.cars?.name || 'Véhicule'}</p>
-                                <p className="text-white/25 text-xs mt-0.5">{b.start_date} → {b.end_date}</p>
+                                <p className="text-white/25 text-xs mt-0.5">{niceRange(b.start_date, b.end_date)}</p>
                               </div>
                               <div className="text-right flex-shrink-0">
                                 <p className="text-gold-400 font-bold text-sm tabular-nums">
-                                  {Math.round(b.final_price).toLocaleString('fr-FR')} €
+                                  {Math.round(Number(b.final_price || 0)).toLocaleString('fr-FR')} {b.currency === 'DZD' ? 'DA' : '€'}
                                 </p>
                               </div>
                             </div>
                             <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-lg border font-semibold ${statusColor(b.status)}`}>
                               {b.status === 'COMPLETED' ? <CheckCircle2 size={10} /> : null}
-                              {b.status}
+                              {STATUS_FR[b.status] || b.status}
                             </span>
                           </div>
                         ))}
@@ -278,7 +294,7 @@ export default function ClientsPage() {
                 ) : (
                   <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-12 text-center">
                     <Users size={32} className="text-white/15 mx-auto mb-3" />
-                    <p className="text-white/30 text-sm">Clique sur un client pour voir détails</p>
+                    <p className="text-white/30 text-sm">Choisis un client pour voir sa fiche</p>
                   </div>
                 )}
               </div>
