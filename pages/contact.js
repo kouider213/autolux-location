@@ -56,10 +56,10 @@ function PlusFix({ value }) {
 }
 
 const STATS = [
-  // Mêmes chiffres que l'accueil (réglages admin) — plus de 150+/4.9 ici contre 500+/98 % sur l'accueil.
-  { vk: 'ct.s1v', lk: 'ct.s1', v: (st) => `${Number(st.stat_clients) || 500}+` },
+  // Mêmes chiffres que l'accueil : un vrai chiffre saisi dans l'admin, sinon nos engagements (28/12 : plus de chiffre inventé par défaut)
+  { vk: 'ct.s1v', lk: 'ct.s1', v: (st) => Number(st.stat_clients) > 0 ? `${Number(st.stat_clients)}+` : '7/7', alt: (st) => Number(st.stat_clients) > 0 ? null : ['Service', 'Service', 'خدمة'] },
   { vk: 'ct.s2v', lk: 'ct.s2' },
-  { vk: 'ct.s3v', lk: 'st.sat', v: (st) => `${Number(st.stat_satisfaction) || 98}%` },
+  { vk: 'ct.s3v', lk: 'st.sat', v: (st) => Number(st.stat_satisfaction) > 0 ? `${Number(st.stat_satisfaction)}%` : '1 h', alt: (st) => Number(st.stat_satisfaction) > 0 ? null : ['Confirmation', 'Confirmation', 'التأكيد'] },
   { vk: 'ct.s4v', lk: 'ct.s4' },
 ];
 
@@ -102,8 +102,8 @@ export default function ContactPage() {
             {STATS.map(s => (
               <div key={s.lk} className="lux-card p-5 md:p-7 text-center">
                 <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/60 to-transparent" />
-                <div className="font-display font-black text-3xl md:text-4xl text-gold-gradient mb-1"><PlusFix value={s.v ? s.v(settings) : t(s.vk)} /></div>
-                <div className="text-white/35 text-xs">{t(s.lk)}</div>
+                <div dir={s.alt?.(settings) ? 'ltr' : undefined} className="font-display font-black text-3xl md:text-4xl text-gold-gradient mb-1"><PlusFix value={s.v ? s.v(settings) : t(s.vk)} /></div>
+                <div className="text-white/35 text-xs">{s.alt?.(settings)?.[lang === 'ar' ? 2 : lang === 'en' ? 1 : 0] || t(s.lk)}</div>
               </div>
             ))}
           </div>

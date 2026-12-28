@@ -110,6 +110,12 @@ function BenefitsGrid({ benefits }) {
   );
 }
 
+/** Avis dans la langue du visiteur d'abord (les autres suivent, du plus récent au plus ancien). */
+const langOf = (s = '') => /[\u0600-\u06FF]/.test(s) ? 'ar'
+  : /\b(the|and|was|very|great|with|we|our)\b/i.test(s) ? 'en'
+  : /[éèêàç]|\b(très|avec|pour|une|le|la|les|des|et|nous|service|voiture)\b/i.test(s) ? 'fr' : 'dz';
+const byLang = (l, lang) => [...(l || [])].sort((a, b) => (langOf(b.comment) === lang) - (langOf(a.comment) === lang));
+
 /** Même contenu : on ne redessine pas la page (elle l'était 5 fois à chaque ouverture, pour rien). */
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -137,7 +143,7 @@ function AnimCounter({ to, suffix }) {
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [to]);
   // « + » rogné dans la police décorative (« 500| ») → police du texte
-  return <span ref={ref}>{v}{suffix === '+' ? <span className="font-body font-bold ms-0.5">+</span> : suffix}</span>;
+  return <span dir="ltr" ref={ref}>{v}{suffix === '+' ? <span className="font-body font-bold ms-0.5">+</span> : suffix}</span>;
 }
 
 /* ── Interactive car carousel ── */
@@ -365,7 +371,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     supabase.from('cars').select(PUBLIC_CAR).order('resale_price').then(({ data }) => {
       if (data && data.length > 0) setCars(old => same(visibleCars(old, rules), visibleCars(data, rules)) ? old : data);
     }).catch(() => {});
-    supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(6).then(({ data }) => {
+    supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(24).then(({ data }) => {
       if (data && data.length > 0) setReviews(old => same(old, data) ? old : data);
     }).catch(() => {});
     supabase.from('vehicles_for_sale').select(`${PUBLIC_SALE}, vehicle_sale_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }).then(({ data }) => {
@@ -851,9 +857,14 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
               {[
                 { val:cars?.length||14,                        suffix:'',  label:t('st.veh'), desc:t('st.veh_d') },
-                { val:Number(settings.stat_clients)||500,      suffix:'+', label:t('st.cli'), desc:t('st.cli_d') },
+                // 28/12 : plus de « 500+ clients » ni « 98 % » inventés par défaut. Un vrai chiffre saisi dans l'admin s'affiche ; sinon, nos engagements.
+                Number(settings.stat_clients) > 0
+                  ? { val:Number(settings.stat_clients), suffix:'+', label:t('st.cli'), desc:t('st.cli_d') }
+                  : { val:7, suffix:'/7', label:L('Service', 'Service', 'خدمة'), desc:L('jours fériés inclus', 'public holidays included', 'حتى أيام العطل') },
                 { val:0,                                       suffix:'€', label:t('st.cau'), desc:t('st.cau_d') },
-                { val:Number(settings.stat_satisfaction)||98,  suffix:'%', label:t('st.sat'), desc:t('st.sat_d') },
+                Number(settings.stat_satisfaction) > 0
+                  ? { val:Number(settings.stat_satisfaction), suffix:'%', label:t('st.sat'), desc:t('st.sat_d') }
+                  : { val:1, suffix:' h', label:L('Confirmation', 'Confirmation', 'التأكيد'), desc:L('sur WhatsApp', 'on WhatsApp', 'على واتساب') },
               ].map((s, i) => (
                 <div key={i} onMouseMove={glow} className="lux-card text-center px-3 py-7 md:py-10">
                   <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/60 to-transparent" />
@@ -892,7 +903,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 
               {/* Téléphone : défilement au doigt (6 avis) · tablette : 2×2 · PC : 3 colonnes */}
               <div className="snap-row md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible">
-                {reviews.slice(0,6).map((review,i) => (
+                {byLang(reviews, lang).slice(0,6).map((review,i) => (
                   <div key={review.id} onMouseMove={glow}
                     className={`lux-card w-[85%] sm:w-[60%] md:w-auto p-6 md:p-7 ${i >= 4 ? 'md:hidden' : i === 3 ? 'lg:hidden' : ''}`}>
                     <Quote size={34} className="absolute top-5 end-5 text-gold-500/15 fill-gold-500/10" />
@@ -966,7 +977,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 export async function getStaticProps() {
   try {
     const { data: cars }    = await supabase.from('cars').select(PUBLIC_CAR).order('resale_price');
-    const { data: reviews } = await supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(6);
+    const { data: reviews } = await supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(24);
     // Stats avis réelles (toutes les notes approuvées) pour le schema AggregateRating
     let reviewStats = { count: 0, avg: 5 };
     try {

@@ -291,10 +291,10 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
   );
 
   return (
-    <div className="group relative flex sm:flex-col rounded-2xl sm:rounded-3xl overflow-hidden border border-white/[0.07] bg-gradient-to-b from-[#141414] to-[#0d0d0d] hover:border-gold-500/40 sm:hover:-translate-y-2 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(226,182,20,0.1)] transition-all duration-500">
+    <div className="group relative flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden border border-white/[0.07] bg-gradient-to-b from-[#141414] to-[#0d0d0d] hover:border-gold-500/40 sm:hover:-translate-y-2 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(226,182,20,0.1)] transition-all duration-500">
 
-      {/* Photo — carré à gauche sur téléphone, 4/3 en haut sur tablette/PC */}
-      <Link href={carHref(car)} className="relative block w-[40%] min-h-[150px] sm:min-h-0 sm:w-auto flex-shrink-0 overflow-hidden sm:aspect-[4/3]">
+      {/* Photo entière en haut partout (28/12 : à gauche sur téléphone, la voiture était coupée) */}
+      <Link href={carHref(car)} className="relative block flex-shrink-0 overflow-hidden aspect-[16/10] sm:aspect-[4/3]">
         {car.image_url ? (
           <img src={thumb(car.image_url, 700)} alt={car.name}
             className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700"
@@ -323,7 +323,7 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
         {specs}
       </div>
 
-      {/* Infos — à droite sur téléphone */}
+      {/* Infos — sous la photo sur téléphone */}
       <div className="sm:hidden flex-1 min-w-0 p-3.5 flex flex-col">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
