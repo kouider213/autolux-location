@@ -37,7 +37,7 @@ const packAvailHome = (p) => {
 };
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { getSettings, useSettings, waNumber, DEFAULT_SETTINGS, phoneInfo } from '../lib/settings';
+import { showAddress, getSettings, useSettings, waNumber, DEFAULT_SETTINGS, phoneInfo } from '../lib/settings';
 import { useLang, localizeValue } from '../lib/i18n';
 import { cText } from '../lib/content';
 import { useTranslated, T } from '../lib/autoTranslate';
@@ -372,7 +372,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   useEffect(() => {
     if (!supabase) return;
     supabase.from('cars').select(PUBLIC_CAR).order('resale_price').then(({ data }) => {
-      if (data && data.length > 0) setCars(old => same(visibleCars(old, rules), visibleCars(data, rules)) ? old : data);
+      if (data) setCars(old => same(visibleCars(old, rules), visibleCars(data, rules)) ? old : data);
     }).catch(() => {});
     supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(24).then(({ data }) => {
       if (data && data.length > 0) setReviews(old => same(old, data) ? old : data);
@@ -726,7 +726,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   <div className="min-w-0 flex-1 flex flex-col md:items-center">
                     <span className="num-outline font-display font-black text-4xl md:text-6xl leading-none mb-1 md:mb-3">{step.num}</span>
                     <h3 className="font-display font-bold text-white text-xl md:text-2xl mb-2">{t(step.tk)}</h3>
-                    <p className="text-white/50 text-sm leading-relaxed font-body mb-3 md:max-w-[260px]">{t(step.dk).replace('{adresse}', settings.address || DEFAULT_SETTINGS.address)}</p>
+                    <p className="text-white/50 text-sm leading-relaxed font-body mb-3 md:max-w-[260px]">{t(step.dk).replace('{adresse}', showAddress(settings.address || DEFAULT_SETTINGS.address, lang))}</p>
                     {step.link && step.ck && (
                       <Link prefetch={false} href={step.link} className="text-gold-400 text-sm font-semibold hover:text-gold-300 transition-colors inline-flex items-center gap-1.5 group/link">
                         {t(step.ck)} <ArrowRight size={13} className="group-hover/link:translate-x-1 transition-transform" />
@@ -861,7 +861,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
               {[
-                { val:cars?.length||14,                        suffix:'',  label:t('st.veh'), desc:t('st.veh_d') },
+                // 28/12 : exactement les voitures visibles plus haut (une voiture masquée n'est pas comptée) ; base muette = pas de chiffre inventé
+                fleet.length > 0 && { val:fleet.length, suffix:'', label:t('st.veh'), desc:t('st.veh_d') },
                 // 28/12 : plus de « 500+ clients » ni « 98 % » inventés par défaut. Un vrai chiffre saisi dans l'admin s'affiche ; sinon, nos engagements.
                 Number(settings.stat_clients) > 0
                   ? { val:Number(settings.stat_clients), suffix:'+', label:t('st.cli'), desc:t('st.cli_d') }
@@ -870,7 +871,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 Number(settings.stat_satisfaction) > 0
                   ? { val:Number(settings.stat_satisfaction), suffix:'%', label:t('st.sat'), desc:t('st.sat_d') }
                   : { val:1, suffix:' h', label:L('Confirmation', 'Confirmation', 'التأكيد'), desc:L('sur WhatsApp', 'on WhatsApp', 'على واتساب') },
-              ].map((s, i) => (
+              ].filter(Boolean).map((s, i) => (
                 <div key={i} onMouseMove={glow} className="lux-card text-center px-3 py-7 md:py-10">
                   <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/60 to-transparent" />
                   <div className="relative font-display font-black text-gold-gradient leading-none mb-3"

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ChevronDown, MapPin, MessageCircle, Star, Instagram, Music2, Facebook, Mail, Phone } from 'lucide-react';
 import { useLang } from '../lib/i18n';
-import { useSettings, waNumber, siteEmails, phoneInfo, phoneLabel, legalIds, companyName } from '../lib/settings';
+import { showAddress, useSettings, waNumber, siteEmails, phoneInfo, phoneLabel, legalIds, companyName } from '../lib/settings';
 import NewsletterSignup from './NewsletterSignup';
 import { GOOGLE_MAPS_URL } from '../lib/google';
 import { formatIntl } from '../lib/format';
@@ -113,7 +113,7 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin size={13} className="text-gold-500 mt-0.5 flex-shrink-0" />
                 <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="text-white/55 text-sm font-body leading-relaxed hover:text-gold-400 transition-colors">
-                  <bdi>{settings.address || t('foot.addr')}</bdi><br /><span className="text-gold-500/90 text-xs">{lang === 'ar' ? 'عرض على خرائط Google ←' : lang === 'en' ? 'View on Google Maps →' : es(lang, 'Voir sur Google Maps →')}</span>
+                  <bdi>{settings.address ? showAddress(settings.address, lang) : t('foot.addr')}</bdi><br /><span className="text-gold-500/90 text-xs">{lang === 'ar' ? 'عرض على خرائط Google ←' : lang === 'en' ? 'View on Google Maps →' : es(lang, 'Voir sur Google Maps →')}</span>
                 </a>
               </li>
               <li className="flex items-center gap-3">

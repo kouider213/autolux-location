@@ -17,9 +17,7 @@ export default function AdminContenu() {
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     supabase.from('site_settings').select('content').eq('id', 1).single()
-      .then(({ data }) => { setContent(data?.content || {}); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .then(({ data, error }) => { if (error) { toast.error('Contenu illisible pour le moment : recharge la page.'); return; } setContent(data?.content || {}); setLoading(false); }, () => {});
   }, []);
 
   const setText = (key, lang, val) => setContent(c => ({ ...c, [key]: { ...(c[key] && typeof c[key] === 'object' ? c[key] : {}), [lang]: val } }));
@@ -44,9 +42,11 @@ export default function AdminContenu() {
     setSaving(true);
     try {
       // Relit content : garde les textes (« Textes du site ») et l'email 2 enregistrés ailleurs entre-temps.
-      const { data: cur } = await supabase.from('site_settings').select('content').eq('id', 1).single();
-      const fresh = cur?.content || {};
-      const { error } = await supabase.from('site_settings').update({ content: { ...content, ...Object.fromEntries(['i18n', 'email2', 'rules', 'company', 'rc', 'nif', 'extras', 'profit'].map(k => [k, fresh[k]])) } }).eq('id', 1);
+      // 28/12 : on n'écrit QUE les cases de cette page. Avant, une page restée ouverte remettait d'anciennes villes, conditions de partenaires ou règles d'importation.
+      const { data: cur, error: e0 } = await supabase.from('site_settings').select('content').eq('id', 1).single();
+      if (e0) throw new Error(e0.message);
+      const mine = Object.fromEntries(CONTENT_FIELDS.flatMap(g => g.items).filter(f => content[f.key] !== undefined).map(f => [f.key, content[f.key]]));
+      const { error } = await supabase.from('site_settings').update({ content: { ...(cur?.content || {}), ...mine } }).eq('id', 1);
       if (error) throw new Error(error.message + ' — lance la migration 0032_site_content.sql');
       toast.success('Contenu enregistré ✅');
     } catch (e) { toast.error(e.message); }

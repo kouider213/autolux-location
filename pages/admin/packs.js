@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Package, Plus, Edit2, Trash2, Camera, ImageIcon, Loader2, X, ChevronLeft, ChevronRight, Star, Car, Building2, Home, Waves, UserCheck } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import { must, replaceRows } from '../../lib/adminSave';
 import { uploadImageFile } from '../../lib/photoUpload';
 
 const TIERS = [
@@ -143,24 +144,20 @@ export default function AdminPacksPage() {
     }
     if (error) { toast.error('Erreur sauvegarde: ' + error.message); setSaving(false); return; }
 
-    if (pId) {
-      await supabase.from('pack_photos').delete().eq('pack_id', pId);
-      if (photos.length > 0) {
-        await supabase.from('pack_photos').insert(photos.map((ph, i) => ({ pack_id: pId, url: ph.url, position: i })));
-      }
-    }
+    try { if (pId) await replaceRows('pack_photos', photos.map((ph, i) => ({ pack_id: pId, url: ph.url, position: i })), ['pack_id', pId]); }
+    catch (e) { toast.error('Pack enregistré, mais pas les photos : ' + e.message); setShowForm(false); load(); setSaving(false); return; }
     toast.success(editP ? 'Pack modifié' : 'Pack ajouté');
     setShowForm(false); load(); setSaving(false);
   };
 
   const handleDelete = async (p) => {
     if (!confirm(`Supprimer le pack "${p.title}" ?`)) return;
-    await supabase.from('packs').delete().eq('id', p.id);
-    toast.success('Supprimé'); load();
+    try { await must(supabase.from('packs').delete().eq('id', p.id)); toast.success('Supprimé'); } catch (e) { toast.error('Pas supprimé : ' + e.message); }
+    load();
   };
 
   const toggleFeatured = async (p) => {
-    await supabase.from('packs').update({ featured: !p.featured }).eq('id', p.id);
+    try { await must(supabase.from('packs').update({ featured: !p.featured }).eq('id', p.id)); } catch (e) { toast.error('Pas changé : ' + e.message); }
     load();
   };
 

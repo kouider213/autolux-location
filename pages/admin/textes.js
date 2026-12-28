@@ -45,9 +45,7 @@ export default function AdminTextes() {
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     supabase.from('site_settings').select('content').eq('id', 1).single()
-      .then(({ data }) => { setOv(data?.content?.i18n || {}); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .then(({ data, error }) => { if (error) { toast.error('Textes illisibles pour le moment : recharge la page.'); return; } setOv(data?.content?.i18n || {}); setLoading(false); }, () => {});
   }, []);
 
   const keys = useMemo(() => Object.keys(I18N_DEFAULTS.fr), []);
@@ -85,10 +83,19 @@ export default function AdminTextes() {
       const { data: cur, error: e1 } = await supabase.from('site_settings').select('content').eq('id', 1).single();
       if (e1) throw new Error(e1.message);
       const clean = {};
+      const saved = cur?.content?.i18n || {}, todo = [];
       for (const [k, o] of Object.entries(ov)) {
         const v = {};
-        for (const l of ['fr', 'ar', 'en']) if ((o?.[l] || '').trim()) v[l] = o[l].trim();
+        for (const l of ['fr', 'ar', 'en', 'es']) if ((o?.[l] || '').trim()) v[l] = o[l].trim();
+        // Français changé, autre langue pas touchée → elle est réécrite toute seule (avant : elle gardait l'ancien texte)
+        if (v.fr && v.fr !== saved[k]?.fr) for (const l of ['ar', 'en', 'es']) if (!v[l] || v[l] === saved[k]?.[l]) todo.push([k, l, v.fr]);
         if (Object.keys(v).length) clean[k] = v;
+      }
+      let late = 0;
+      for (const l of ['ar', 'en', 'es']) {
+        const list = todo.filter(x => x[1] === l); if (!list.length) continue;
+        const out = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texts: list.map(x => x[2]), target: l }) }).then(r => r.json()).then(d => d.translations).catch(() => null);
+        list.forEach(([k, , fr], i) => { if (out?.[i] && out[i] !== fr) clean[k][l] = out[i]; else { delete clean[k][l]; late++; } });
       }
       const { error } = await supabase.from('site_settings').update({ content: { ...(cur?.content || {}), i18n: clean } }).eq('id', 1);
       if (error) throw new Error(error.message);
@@ -96,6 +103,7 @@ export default function AdminTextes() {
       setOv(clean);
       setDirty(false);
       toast.success('Textes enregistrés ✅ — visibles sur le site au prochain chargement');
+      if (late) toast(`${late} traduction${late > 1 ? 's' : ''} pas faite${late > 1 ? 's' : ''} : la langue garde son texte d'origine. Écris-la à la main ou réenregistre plus tard.`, { duration: 8000 });
     } catch (e) { toast.error('Erreur: ' + e.message); }
     finally { setSaving(false); }
   };
@@ -108,8 +116,8 @@ export default function AdminTextes() {
       <div className="max-w-3xl mx-auto pb-28">
         <p className="text-white/40 text-sm mb-4">
           Tous les textes du site (titres, boutons, descriptions). Le texte d&apos;origine est affiché en gris dans chaque case :
-          écris par-dessus pour le remplacer, laisse vide pour garder l&apos;original. Pense à remplir aussi l&apos;arabe et l&apos;anglais,
-          sinon ces langues gardent l&apos;ancien texte.
+          écris par-dessus pour le remplacer, laisse vide pour garder l&apos;original. L&apos;arabe et l&apos;anglais sont traduits tout seuls
+          quand tu changes le français ; tu peux les corriger à la main.
         </p>
 
         <div className="relative mb-4">

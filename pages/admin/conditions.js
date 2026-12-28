@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { FileText, Plus, Trash2, ChevronUp, ChevronDown, Save, RotateCcw } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import { replaceRows } from '../../lib/adminSave';
 import { SECTIONS, DEFAULT_CONDITIONS } from '../../lib/conditions';
 
 export default function AdminConditionsPage() {
@@ -15,7 +16,8 @@ export default function AdminConditionsPage() {
 
   const load = async () => {
     setLoad(true);
-    const { data: rows } = await supabase.from('site_conditions').select('*').order('position');
+    const { data: rows, error } = await supabase.from('site_conditions').select('*').order('position');
+    if (error) { toast.error('Conditions illisibles pour le moment : recharge la page avant de modifier.'); return; }   // sinon les textes d'origine remplaceraient les tiens
     const grouped = {};
     for (const s of SECTIONS) grouped[s.key] = [];
     if (rows && rows.length > 0) {
@@ -49,8 +51,6 @@ export default function AdminConditionsPage() {
   const save = async () => {
     setSaving(true);
     try {
-      // Remplace tout : delete all puis insert
-      await supabase.from('site_conditions').delete().neq('id', '00000000-0000-0000-0000-000000000000');
       const rows = [];
       for (const s of SECTIONS) {
         (data[s.key] || []).forEach((item, pos) => {
@@ -59,10 +59,7 @@ export default function AdminConditionsPage() {
           }
         });
       }
-      if (rows.length > 0) {
-        const { error } = await supabase.from('site_conditions').insert(rows);
-        if (error) throw error;
-      }
+      await replaceRows('site_conditions', rows);
       toast.success('Conditions enregistrées — visibles sur le site');
     } catch (err) {
       toast.error('Erreur : ' + err.message);

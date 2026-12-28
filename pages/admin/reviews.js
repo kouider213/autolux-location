@@ -30,13 +30,15 @@ export default function AdminReviewsPage() {
 
   const handleApprove = async (id) => {
     const { error } = await supabase.from('reviews').update({ approved: true }).eq('id', id);
-    if (!error) { toast.success('Avis publié sur le site'); loadReviews(); }
+    if (error) { toast.error('Pas publié : ' + error.message); return; }
+    toast.success('Avis publié sur le site'); loadReviews();
   };
 
   const handleDelete = async (id) => {
     if (!confirm('Supprimer cet avis définitivement ?')) return;
     const { error } = await supabase.from('reviews').delete().eq('id', id);
-    if (!error) { toast.success('Avis supprimé'); loadReviews(); }
+    if (error) { toast.error('Pas supprimé : ' + error.message); return; }
+    toast.success('Avis supprimé'); loadReviews();
   };
 
   const pendingCount  = reviews.filter(r => !r.approved).length;

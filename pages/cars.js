@@ -50,7 +50,7 @@ export default function CarsPage({ cars: initialCars }) {
   useEffect(() => {
     if (!supabase) return;
     supabase.from('cars').select(PUBLIC_CAR).order('resale_price').then(({ data }) => {
-      if (data && data.length > 0) setCars(data);
+      if (data) setCars(data);
     });
   }, []);
 

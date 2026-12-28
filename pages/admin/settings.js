@@ -126,7 +126,8 @@ export default function AdminSettingsPage() {
 
   useEffect(() => {
     supabase.from('site_settings').select('*').eq('id', 1).single()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) { toast.error('Réglages illisibles pour le moment : recharge la page avant de modifier.'); return; }   // sinon « Enregistrer » les remettrait à zéro
         if (data) setForm({ ...DEFAULT_SETTINGS, ...data, email2: typeof data.content?.email2 === 'string' ? data.content.email2 : DEFAULT_SETTINGS.email2, rc: data.content?.rc || '', nif: data.content?.nif || '', extras: getExtras(data) });
         setLoad(false);
       })
@@ -150,7 +151,8 @@ export default function AdminSettingsPage() {
   const save = async () => {
     setSaving(true);
     // 2e email : stocké dans content.email2 → on relit content pour ne pas écraser les textes de « Contenu du site »
-    const { data: cur } = await supabase.from('site_settings').select('content').eq('id', 1).single();
+    const { data: cur, error: e0 } = await supabase.from('site_settings').select('content').eq('id', 1).single();
+    if (e0) { setSaving(false); toast.error('Pas enregistré, rien n\'est changé : ' + e0.message); return; }   // sans cette lecture, villes, conditions et textes seraient effacés
     const payload = {
       id: 1,
       content: { ...(cur?.content || {}), email2: (form.email2 || '').trim(), rc: (form.rc || '').trim(), nif: (form.nif || '').trim(),

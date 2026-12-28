@@ -223,7 +223,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
                               onMouseEnter={() => setHovered(star)}
                               onMouseLeave={() => setHovered(0)}
                               className="p-1 rounded-lg transition-all duration-150 hover:scale-125"
-                              aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
+                              aria-label={lang === 'ar' ? `${star} / 5 نجوم` : lang === 'en' ? `${star} star${star > 1 ? 's' : ''}` : lang === 'es' ? `${star} estrella${star > 1 ? 's' : ''}` : `${star} étoile${star > 1 ? 's' : ''}`}
                             >
                               <Star
                                 size={28}

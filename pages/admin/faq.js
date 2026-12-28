@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { HelpCircle, Plus, Trash2, Save, ChevronUp, ChevronDown, RotateCcw } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import { replaceRows } from '../../lib/adminSave';
 import { DEFAULT_FAQ } from '../../lib/faq';
 
 const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none transition-colors";
@@ -16,7 +17,7 @@ export default function AdminFaqPage() {
 
   useEffect(() => {
     supabase.from('site_faq').select('*').order('position', { ascending: true })
-      .then(({ data }) => { setRows(data && data.length ? data : DEFAULT_FAQ.map(r => ({ ...r }))); setLoad(false); })
+      .then(({ data, error }) => { if (error) { toast.error('FAQ illisible pour le moment : recharge la page avant de modifier.'); return; } setRows(data && data.length ? data : DEFAULT_FAQ.map(r => ({ ...r }))); setLoad(false); })
       .catch(() => { setRows(DEFAULT_FAQ.map(r => ({ ...r }))); setLoad(false); });
   }, []);
 
@@ -35,17 +36,12 @@ export default function AdminFaqPage() {
   const save = async () => {
     setSaving(true);
     const clean = rows.filter(r => (r.question_fr || r.question_ar || '').trim());
-    // Stratégie simple : on remplace tout (delete all + insert avec position)
-    const del = await supabase.from('site_faq').delete().neq('id', 0);
-    if (del.error) { setSaving(false); toast.error('Erreur: ' + del.error.message); return; }
-    if (clean.length) {
-      const payload = clean.map((r, i) => ({
+    try {
+      await replaceRows('site_faq', clean.map((r, i) => ({
         question_fr: r.question_fr || '', question_ar: r.question_ar || '',
         answer_fr: r.answer_fr || '', answer_ar: r.answer_ar || '', position: i,
-      }));
-      const ins = await supabase.from('site_faq').insert(payload);
-      if (ins.error) { setSaving(false); toast.error('Erreur: ' + ins.error.message); return; }
-    }
+      })));
+    } catch (e) { setSaving(false); toast.error('Pas enregistré, rien n\'est perdu : ' + e.message); return; }
     setSaving(false);
     toast.success('FAQ enregistrée et publiée');
   };

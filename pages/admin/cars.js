@@ -5,6 +5,8 @@ import { Car, Plus, Edit2, Trash2, Eye, EyeOff, Camera, ImageIcon, Loader2, X, C
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 import { uploadImageFile } from '../../lib/photoUpload';
+import { must, replaceRows } from '../../lib/adminSave';
+import { carDescription } from '../../lib/carDescribe';
 
 const CATEGORIES   = ['citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
 const FUELS        = ['essence', 'diesel', 'hybride', 'électrique'];
@@ -133,7 +135,7 @@ export default function AdminCarsPage() {
       fuel:          form.fuel,
       transmission:  form.transmission,
       image_url:     photos[0]?.url || null,
-      description:   form.description || null,
+      description:   form.description?.trim() || carDescription(form),   // jamais une fiche vide
     };
     // Champs maintenance (présents après migration 0019) — séparés pour retry gracieux
     const maint = {
@@ -153,17 +155,11 @@ export default function AdminCarsPage() {
       ({ data: savedData, error } = await saveCar(false)); // migration pas encore lancée → sans maintenance
     }
     const carId = editCar ? editCar.id : savedData?.id;
-    if (error) { toast.error('Erreur sauvegarde'); setSaving(false); return; }
+    if (error) { toast.error('Pas enregistré : ' + error.message); setSaving(false); return; }
 
-    // Save photos
-    if (carId) {
-      await supabase.from('car_photos').delete().eq('car_id', carId);
-      if (photos.length > 0) {
-        await supabase.from('car_photos').insert(
-          photos.map((ph, i) => ({ car_id: carId, url: ph.url, position: i }))
-        );
-      }
-    }
+    // Photos : les nouvelles d'abord, les anciennes enlevées seulement après
+    try { if (carId) await replaceRows('car_photos', photos.map((ph, i) => ({ car_id: carId, url: ph.url, position: i })), ['car_id', carId]); }
+    catch (e) { toast.error('Fiche enregistrée, mais pas les photos : ' + e.message + '. Rouvre la voiture et réessaie.'); setShowForm(false); loadCars(); setSaving(false); return; }
 
     toast.success(editCar ? 'Véhicule modifié' : 'Véhicule ajouté');
     setShowForm(false);
@@ -172,15 +168,27 @@ export default function AdminCarsPage() {
   };
 
   const handleToggle = async (car) => {
-    await supabase.from('cars').update({ available: !car.available }).eq('id', car.id);
-    toast.success(car.available ? 'Désactivé' : 'Activé');
+    try { await must(supabase.from('cars').update({ available: !car.available }).eq('id', car.id)); toast.success(car.available ? 'Retirée du site' : 'Visible sur le site'); }
+    catch (e) { toast.error('Pas changé : ' + e.message); }
     loadCars();
   };
 
+  // Comme dans Dzaryx : une voiture qui a des locations ou de l'argent noté n'est jamais effacée (les comptes seraient faux)
   const handleDelete = async (car) => {
-    if (!confirm(`Supprimer ${car.name} ?`)) return;
-    await supabase.from('cars').delete().eq('id', car.id);
-    toast.success('Supprimé'); loadCars();
+    try {
+      const count = async (t) => { const r = await supabase.from(t).select('id', { count: 'exact', head: true }).eq('car_id', car.id); if (r.error) throw new Error(r.error.message); return r.count || 0; };
+      const [nb, nc] = [await count('bookings'), await count('cash_entries')];
+      if (nb || nc) {
+        if (car.available === false) { toast.error(`${car.name} a un historique (${nb} location${nb > 1 ? 's' : ''}) : elle reste dans l'admin, mais elle est déjà retirée du site.`); return; }
+        if (confirm(`${car.name} a un historique : l'effacer fausserait les comptes.\n\nLa retirer du site à la place ?`)) await handleToggle(car);
+        return;
+      }
+      if (!confirm(`Supprimer ${car.name} ?`)) return;
+      await must(supabase.from('car_photos').delete().eq('car_id', car.id));
+      await must(supabase.from('cars').delete().eq('id', car.id));
+      toast.success('Supprimée du site');
+    } catch (e) { toast.error('Pas supprimée : ' + e.message); }
+    loadCars();
   };
 
   const up = (field) => (e) => setForm(f => ({ ...f, [field]: e.target.value }));
@@ -206,7 +214,7 @@ export default function AdminCarsPage() {
           {/* Header */}
           <div className="flex items-center justify-between">
             <p className="text-white/30 text-xs font-bold uppercase tracking-widest">
-              {cars.length} véhicule{cars.length !== 1 ? 's' : ''}
+              {cars.length} véhicule{cars.length !== 1 ? 's' : ''} · {cars.filter(c => c.available !== false).length} sur le site
             </p>
             <button onClick={openAdd} className="btn-gold py-2.5 px-5 text-sm flex items-center gap-2">
               <Plus size={15} /> Ajouter

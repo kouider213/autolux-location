@@ -6,7 +6,7 @@ import Navbar from '../components/Navbar';
 import Cities from '../components/Cities';
 import Footer from '../components/Footer';
 import { MessageCircle, MapPin, Clock, Shield, Star, Zap, Heart, Car, CheckCircle, ArrowRight, Phone, Instagram, Music2, Facebook, Mail } from 'lucide-react';
-import { getSettings, useSettings, waNumber, siteEmails, phoneInfo, phoneLabel } from '../lib/settings';
+import { showAddress, getSettings, useSettings, waNumber, siteEmails, phoneInfo, phoneLabel } from '../lib/settings';
 import { useLang } from '../lib/i18n';
 import { formatIntl } from '../lib/format';
 
@@ -215,7 +215,7 @@ export default function ContactPage() {
               <div className="p-5 border-b border-white/[0.06] flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-white font-semibold">{t('ct.zone')}</h2>
-                  <p className="text-white/40 text-xs truncate" dir="auto">{settings.address}</p>
+                  <p className="text-white/40 text-xs truncate" dir="auto">{showAddress(settings.address, lang)}</p>
                 </div>
                 <a href={settings.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(settings.address || 'Oran')}`} target="_blank" rel="noopener noreferrer"
                   className="btn-gold text-xs py-2 px-4 flex-shrink-0">

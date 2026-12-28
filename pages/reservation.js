@@ -15,7 +15,7 @@ import CityChips from '../components/CityChips';
 import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { localizeValue, plural, useLang } from '../lib/i18n';
-import { useSettings, waNumber } from '../lib/settings';
+import { showAddress, useSettings, waNumber } from '../lib/settings';
 import { trackEvent } from '../lib/tracker';
 import { niceDate, rentalDays, toYMD } from '../lib/date';
 import { spaceLink } from '../lib/clientSpace';
@@ -899,7 +899,7 @@ export default function ReservationPage({ cars: initialCars }) {
                             {form[k] === 'agence' && settings.address && (
                               <a href={settings.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer"
                                 className="mt-1.5 inline-flex items-start gap-1 text-white/55 hover:text-gold-400 text-[11px] leading-snug underline-offset-2 hover:underline">
-                                <MapPin size={12} className="mt-px flex-shrink-0 text-gold-400/80" /><span dir="auto">{settings.address}</span>
+                                <MapPin size={12} className="mt-px flex-shrink-0 text-gold-400/80" /><span dir="auto">{showAddress(settings.address, lang)}</span>
                               </a>
                             )}
                             {form[k] === 'aeroport' && <p className="text-gold-400/70 text-[11px] mt-1.5">{priceTag(cond.airport_fee > 0 ? cond.airport_fee : extras.delivery_airport, L(' / trajet', ' / trip', ' / رحلة'))}</p>}

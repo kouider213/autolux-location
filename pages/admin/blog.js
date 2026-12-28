@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Newspaper, Plus, Trash2, Save, X, Eye, EyeOff, ImageIcon, Loader2, Edit3, Sparkles } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import { must } from '../../lib/adminSave';
 import { slugify } from '../../lib/blog';
 import { translateMany } from '../../lib/autoTranslate';
 import { adminFetch } from '../../lib/adminFetch';
@@ -104,12 +105,12 @@ export default function AdminBlogPage() {
 
   const del = async (p) => {
     if (!confirm('Supprimer cet article ?')) return;
-    await supabase.from('blog_posts').delete().eq('id', p.id);
-    toast.success('Supprimé'); load();
+    try { await must(supabase.from('blog_posts').delete().eq('id', p.id)); toast.success('Supprimé'); } catch (e) { toast.error('Pas supprimé : ' + e.message); }
+    load();
   };
 
   const togglePublish = async (p) => {
-    await supabase.from('blog_posts').update({ published: !p.published }).eq('id', p.id);
+    try { await must(supabase.from('blog_posts').update({ published: !p.published }).eq('id', p.id)); } catch (e) { toast.error('Pas changé : ' + e.message); }
     load();
   };
 

@@ -192,7 +192,7 @@ export default function Entreprises() {
             <div className="lg:col-span-6 relative">
               <div className="gold-frame rounded-[28px] p-1.5 md:p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
                 <div className="rounded-[22px] overflow-hidden bg-black">
-                  <img src={cImg(settings, 'ent_hero_img', '/entreprises-hero.jpg')} alt="Fik Conciergerie — service entreprise avec chauffeur à Oran"
+                  <img src={cImg(settings, 'ent_hero_img', '/entreprises-hero.jpg')} alt={{ ar: 'خدمة الشركات مع سائق في وهران', en: 'Business service with driver in Oran', es: 'Servicio para empresas con chófer en Orán' }[lang] || 'Fik Conciergerie — service entreprise avec chauffeur à Oran'}
                     className="w-full h-auto block" loading="eager" />
                 </div>
               </div>

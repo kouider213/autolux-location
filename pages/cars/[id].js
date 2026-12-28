@@ -24,7 +24,9 @@ import { thumb } from '../../lib/img';
 import { niceDate } from '../../lib/date';
 import { ORAN, cityHref, cityIdOf, daysTxt, visibleCars } from '../../lib/agencies';
 
-export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
+export default function CarDetail({ car: served, photos: initialPhotos, others = [] }) {
+  // 28/12 : la fiche est gardée près du visiteur quelques minutes → prix, état et description relus à l'ouverture (jamais un ancien prix)
+  const [fresh, setFresh] = useState(null), car = fresh && served && fresh.id === served.id ? { ...served, ...fresh } : served;
   const { t, lang, rules, agency, P } = useLang();
   const descTr = useTranslated(car?.description || '');
   const settings = useSettings();
@@ -39,6 +41,7 @@ export default function CarDetail({ car, photos: initialPhotos, others = [] }) {
     // Fetch extra photos client-side
     if (car?.id) {
       const client = supabase;
+      client.from('cars').select(PUBLIC_CAR).eq('id', car.id).maybeSingle().then(({ data }) => { if (data) setFresh(data); }, () => {});
       client.from('car_photos').select('url, position').eq('car_id', car.id).order('position')
         .then(({ data }) => { if (data?.length) setPhotos(data.map(p => p.url)); });
     }
