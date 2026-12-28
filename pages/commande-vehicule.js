@@ -364,7 +364,7 @@ export default function CommandeVehiculePage() {
               </div>
               </>)}
 
-              <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="text-gold-400 text-sm font-semibold underline underline-offset-4 py-1">
+              <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="text-gold-400 text-sm font-semibold underline underline-offset-4 py-3">
                 {more ? M('Masquer les précisions', 'إخفاء التفاصيل', 'Hide the details', 'Ocultar los detalles') : M('Ajouter des précisions (facultatif)', 'إضافة تفاصيل (اختياري)', 'Add details (optional)', 'Añadir detalles (opcional)')}
               </button>
 
