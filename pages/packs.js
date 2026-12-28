@@ -101,6 +101,7 @@ function PackBuilder({ lang, whatsapp }) {
       </aside>
       {/* Téléphone : barre fixe en bas */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0b0b]/95 backdrop-blur-xl border-t border-gold-500/20 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-3">
+          <style>{'@media(max-width:767px){.fab-wa{display:none}}'}</style>
         <div className="flex-1 min-w-0">
           <div className="text-white/45 text-[11px] uppercase tracking-[0.2em]">{L('Votre pack', 'باقتك', 'Your pack')}</div>
           <div className="text-white text-sm font-semibold truncate">{chosen.length ? chosen.map(name).join(' + ') : '—'}</div>

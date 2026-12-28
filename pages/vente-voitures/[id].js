@@ -121,6 +121,7 @@ export default function VehicleSaleDetail({ vehicle, photos, others }) {
         {/* Sticky CTA mobile */}
         {!gone && (
           <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-4 flex items-center justify-between gap-4">
+          <style>{'@media(max-width:767px){.fab-wa{display:none}}'}</style>
             <div>
               <p className="text-white/40 text-xs">{t('d.sale_price')}</p>
               <p className="font-body font-bold tracking-tight text-gold-400 text-xl leading-none tabular-nums" dir={priceStr ? 'ltr' : undefined}>{priceStr || t('b.price_request')}</p>

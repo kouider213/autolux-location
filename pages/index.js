@@ -171,7 +171,7 @@ function CarCarousel({ cars }) {
       <div className="absolute inset-px overflow-hidden rounded-[23px]">
           <div key={idx} className={`absolute inset-0 ${dir ? 'slide-in' : ''}`} style={{ '--from': (lang === 'ar' ? -dir : dir) < 0 ? '-60%' : '60%' }}>
             {/* Background image — clickable to detail page */}
-            <Link href={carHref(car)} className="absolute inset-y-0 end-0 start-[38%] z-0 overflow-hidden">
+            <Link prefetch={false} href={carHref(car)} className="absolute inset-y-0 end-0 start-[38%] z-0 overflow-hidden">
               {car.image_url ? (
                 <img src={thumb(car.image_url, 1000)} alt={car.name} loading="lazy" decoding="async" className="slide-img w-full h-full object-cover" />
               ) : (
@@ -267,7 +267,7 @@ function CarCarousel({ cars }) {
 function CarMiniCard({ car }) {
   const { t, lang } = useLang();
   return (
-    <Link href={carHref(car)} className="relative w-[78%] sm:w-[46%] rounded-3xl overflow-hidden gold-frame p-px">
+    <Link prefetch={false} href={carHref(car)} className="relative w-[78%] sm:w-[46%] rounded-3xl overflow-hidden gold-frame p-px">
       <div className="w-full h-full rounded-[23px] overflow-hidden bg-gradient-to-b from-[#161616] to-[#0d0d0d]">
         <div className="relative aspect-[4/3] bg-[#141414]">
           {car.image_url ? <img src={thumb(car.image_url, 700)} alt={car.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
@@ -303,7 +303,7 @@ function ShowcaseCarousel({ items, render }) {
     <div className="relative h-[600px] md:h-[480px]">
       <div className="absolute inset-0 overflow-hidden rounded-2xl">
           <div key={idx} className={`absolute inset-0 ${dir ? 'slide-in' : ''}`} style={{ '--from': (lang === 'ar' ? -dir : dir) < 0 ? '-60%' : '60%' }}>
-            <Link href={c.href} className="absolute inset-x-0 top-0 h-1/2 md:h-full md:start-[38%] z-0 overflow-hidden">
+            <Link prefetch={false} href={c.href} className="absolute inset-x-0 top-0 h-1/2 md:h-full md:start-[38%] z-0 overflow-hidden">
               {c.image ? (
                 <img src={c.image} alt={c.title} loading="lazy" decoding="async" className="slide-img w-full h-full object-cover" />
               ) : (
@@ -329,7 +329,7 @@ function ShowcaseCarousel({ items, render }) {
                     {c.priceSuffix && <span className="text-white/30 text-sm font-body ms-1">{c.priceSuffix}</span>}
                     {c.alt}
                   </div>
-                  <Link href={c.href} className="btn-gold px-6 py-3 text-sm md:text-base whitespace-nowrap">{c.ctaIcon}{c.cta}</Link>
+                  <Link prefetch={false} href={c.href} className="btn-gold px-6 py-3 text-sm md:text-base whitespace-nowrap">{c.ctaIcon}{c.cta}</Link>
                 </div>
               </div>
             </div>
@@ -487,7 +487,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   className="w-16 h-16 md:w-20 md:h-20 object-contain drop-shadow-[0_0_30px_rgba(226,182,20,0.7)] animate-float"
                 />
                 <p className="font-display text-xl font-bold text-white tracking-wide">Fik Conciergerie</p>
-                <p className="text-white/35 text-xs tracking-[0.25em] uppercase font-body text-center">Conciergerie Premium · Oran</p>
+                <p className="text-white/75 text-xs tracking-[0.25em] uppercase font-body text-center drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">Conciergerie Premium · Oran</p>
               </div>
 
               <div className="px-5 md:px-12 max-w-7xl w-full mx-auto [@media(max-height:560px)]:mt-auto lg:grid lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_390px] lg:gap-10 lg:items-end">
@@ -512,7 +512,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 <div className="hero-css-sub mt-3 md:mt-5 pointer-events-none">
                   <p className="text-white/70 text-base md:text-xl font-body max-w-md leading-relaxed">
                     {heroSubtitleTr || t('hero.subtitle')}
-                    <span className="block text-white/40 text-sm md:text-base mt-0.5">{t('hero.tags')}</span>
+                    <span className="block text-white/65 text-sm md:text-base mt-0.5">{t('hero.tags')}</span>
                   </p>
                 </div>
 
@@ -590,7 +590,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   {t('home.fleet_all')} <ArrowRight size={13} />
                 </Link>
               </div>
-              <Link href="/location-voiture-oran" className="inline-block mt-4 text-sm text-white/50 hover:text-gold-300 underline underline-offset-4">
+              <Link prefetch={false} href="/location-voiture-oran" className="inline-block mt-4 text-sm text-white/50 hover:text-gold-300 underline underline-offset-4">
                 {P(lang === 'ar' ? 'كراء السيارات في وهران بدون كفالة: الأسعار والشروط' : lang === 'en' ? 'Car rental in Oran with no deposit: prices & conditions' : es(lang, 'Location de voiture à Oran sans caution : prix et conditions'))}
               </Link>
             </div>
@@ -658,7 +658,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 { icon: Sparkles,  title: t('poles.conciergerie.title'), desc: t('poles.conciergerie.desc'), href: '/contact',            cta: t('poles.conciergerie.cta') },
               ].map((p, i) => i === 0 ? (
                 /* Carte vedette : photo plein cadre (2×2 sur PC, pleine largeur sur tablette) */
-                <Link key={i} href={p.href} onMouseMove={glow}
+                <Link prefetch={false} key={i} href={p.href} onMouseMove={glow}
                   className="lux-card group md:col-span-2 lg:row-span-2 min-h-[430px] md:min-h-[480px] lg:min-h-0 flex flex-col justify-end p-6 md:p-8 lg:p-10">
                   <img src={thumb(cars?.find(c => c.featured && c.image_url)?.image_url, 1200) || '/hero-home.jpg'} alt="" loading="lazy"
                     className="absolute inset-x-0 top-0 w-full h-[56%] object-cover group-hover:scale-105 transition-transform duration-700" />
@@ -673,7 +673,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   </div>
                 </Link>
               ) : (
-                <Link key={i} href={p.href} onMouseMove={glow}
+                <Link prefetch={false} key={i} href={p.href} onMouseMove={glow}
                   className={`lux-card group flex md:block gap-4 p-5 md:p-7 ${i === 5 ? 'md:col-span-2 lg:col-span-1' : ''}`}>
                   <div className="relative flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-gold-400/20 to-gold-700/5 border border-gold-500/30 text-gold-300 flex items-center justify-center md:mb-6 group-hover:scale-110 transition-transform">
                     <p.icon size={22} />
@@ -723,7 +723,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                     <h3 className="font-display font-bold text-white text-xl md:text-2xl mb-2">{t(step.tk)}</h3>
                     <p className="text-white/50 text-sm leading-relaxed font-body mb-3 md:max-w-[260px]">{t(step.dk).replace('{adresse}', settings.address || DEFAULT_SETTINGS.address)}</p>
                     {step.link && step.ck && (
-                      <Link href={step.link} className="text-gold-400 text-sm font-semibold hover:text-gold-300 transition-colors inline-flex items-center gap-1.5 group/link">
+                      <Link prefetch={false} href={step.link} className="text-gold-400 text-sm font-semibold hover:text-gold-300 transition-colors inline-flex items-center gap-1.5 group/link">
                         {t(step.ck)} <ArrowRight size={13} className="group-hover/link:translate-x-1 transition-transform" />
                       </Link>
                     )}
@@ -742,7 +742,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
               <span className="section-badge mb-5 inline-block">{t('home.sale_badge')}</span>
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mt-3">
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-white">{t('home.sale_t1')} <span className="text-gold-gradient italic">{t('home.sale_t2')}</span></h2>
-                <Link href="/vente-voitures" className="btn-outline text-sm py-2.5 self-start">{t('home.sale_all')} <ArrowRight size={13} /></Link>
+                <Link prefetch={false} href="/vente-voitures" className="btn-outline text-sm py-2.5 self-start">{t('home.sale_all')} <ArrowRight size={13} /></Link>
               </div>
             </div>
             {saleAvailable.length > 0 ? (
@@ -772,7 +772,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
               <span className="section-badge mb-5 inline-block">{t('home.immo_badge')}</span>
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mt-3">
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-white">{t('home.immo_t1')} <span className="text-gold-gradient italic">{t('home.immo_t2')}</span></h2>
-                <Link href="/immo" className="btn-outline text-sm py-2.5 self-start">{t('home.immo_all')} <ArrowRight size={13} /></Link>
+                <Link prefetch={false} href="/immo" className="btn-outline text-sm py-2.5 self-start">{t('home.immo_all')} <ArrowRight size={13} /></Link>
               </div>
             </div>
             {immoAvailable.length > 0 ? (
@@ -812,7 +812,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-white">
                   {lang === 'ar' ? 'باقات' : lang === 'en' ? 'Our' : es(lang, 'Nos')} <span className="text-gold-gradient italic">{lang === 'ar' ? 'الإقامة' : lang === 'en' ? 'stay packs' : es(lang, 'Packs séjour')}</span>
                 </h2>
-                <Link href="/packs" className="btn-outline text-sm py-2.5 self-start">{lang === 'ar' ? 'كل الباقات' : lang === 'en' ? 'All packs' : es(lang, 'Tous les packs')} <ArrowRight size={13} /></Link>
+                <Link prefetch={false} href="/packs" className="btn-outline text-sm py-2.5 self-start">{lang === 'ar' ? 'كل الباقات' : lang === 'en' ? 'All packs' : es(lang, 'Tous les packs')} <ArrowRight size={13} /></Link>
               </div>
               <p className="text-white/35 mt-3 max-w-xl font-body text-sm">
                 {lang === 'ar' ? 'سيارة + سكن + جت سكي + سائق — كل شيء في باقة واحدة.' : lang === 'en' ? 'Car, villa, jet ski, driver — all in one turnkey pack.' : es(lang, 'Voiture, villa, jet ski, chauffeur — tout réuni dans un seul pack clé en main.')}
@@ -926,7 +926,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 ))}
               </div>
               <div className="text-center mt-10">
-                <Link href="/reviews" className="btn-ghost text-sm text-white/35 hover:text-white font-body">
+                <Link prefetch={false} href="/reviews" className="btn-ghost text-sm text-white/35 hover:text-white font-body">
                   {t('home.rev_all')} <ArrowRight size={13} />
                 </Link>
               </div>
@@ -954,7 +954,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 {t('home.cta_sub')}
               </p>
               <div className="flex flex-wrap gap-3 justify-center">
-                <span className="pulse-gold"><Link href="/contact" className="btn-gold text-base md:text-lg px-9 md:px-12 py-4 md:py-5">
+                <span className="pulse-gold"><Link prefetch={false} href="/contact" className="btn-gold text-base md:text-lg px-9 md:px-12 py-4 md:py-5">
                   <MessageCircle size={18} />{t('nav.contact')}
                 </Link></span>
                 <Link href="/reservation" prefetch={false} className="btn-outline text-base md:text-lg px-7 md:px-10 py-4 md:py-5">

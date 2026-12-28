@@ -4,7 +4,8 @@ import { T } from '../lib/autoTranslate';
 import { altsFor } from '../lib/langPages';
 import { cityHref } from '../lib/agencies';
 import Link from 'next/link';
-import { MapPin, MessageCircle, Star, Instagram, Music2, Facebook, Mail, Phone } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, MapPin, MessageCircle, Star, Instagram, Music2, Facebook, Mail, Phone } from 'lucide-react';
 import { useLang } from '../lib/i18n';
 import { useSettings, waNumber, siteEmails, phoneInfo, phoneLabel, legalIds, companyName } from '../lib/settings';
 import NewsletterSignup from './NewsletterSignup';
@@ -33,14 +34,15 @@ function SocialIcons({ s }) {
 export default function Footer() {
   const { t, lang, rules } = useLang();
   const settings = useSettings();
+  const [more, setMore] = useState(false);   // téléphone : les liens « à Oran » sont repliés (toujours dans la page pour Google)
   const WHATSAPP = waNumber({ whatsapp: settings.main_whatsapp || settings.whatsapp });
 
   return (
     <footer className="relative border-t border-white/[0.07] bg-[#040404] overflow-hidden">
       <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle,rgba(226,182,20,0.06) 0%,transparent 70%)' }} />
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/20 to-transparent" />
-      <div className="relative max-w-7xl mx-auto px-5 pt-14 md:pt-20 pb-10">
-        <div className="grid grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr] gap-x-6 gap-y-10 md:gap-x-10 mb-12">
+      <div className="relative max-w-7xl mx-auto px-5 pt-10 md:pt-20 pb-10">
+        <div className="grid grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr] gap-x-6 gap-y-8 md:gap-x-10 mb-8 md:mb-12">
 
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
@@ -62,7 +64,7 @@ export default function Footer() {
           {/* Navigation */}
           <div>
             <h2 className="text-gold-500/80 text-[11px] font-black uppercase tracking-[0.2em] mb-5">{t('foot.nav')}</h2>
-            <ul className="space-y-3">
+            <ul className="space-y-1 md:space-y-3">
               {[
                 { h: '/', l: t('foot.f_home') },
                 { h: '/cars', l: t('foot.f_rental') },
@@ -74,7 +76,7 @@ export default function Footer() {
                 { h: '/contact', l: t('foot.f_contact') },
               ].map(x => (
                 <li key={x.h}>
-                  <Link prefetch={false} href={x.h} className="text-white/50 text-sm font-body hover:text-gold-300 transition-colors flex items-center gap-2 group">
+                  <Link prefetch={false} href={x.h} className="text-white/50 text-sm font-body hover:text-gold-300 transition-colors flex items-center gap-2 group py-1.5 md:py-0">
                     <span className="w-1 h-1 bg-gold-500/0 group-hover:bg-gold-500 rounded-full transition-colors" />
                     {x.l}
                   </Link>
@@ -86,7 +88,7 @@ export default function Footer() {
           {/* Informations */}
           <div>
             <h2 className="text-gold-500/80 text-[11px] font-black uppercase tracking-[0.2em] mb-5">{t('foot.info')}</h2>
-            <ul className="space-y-3">
+            <ul className="space-y-1 md:space-y-3">
               {[
                 { h: '/commande-vehicule', l: t('foot.f_order') },
                 { h: '/conditions', l: t('foot.f_cond') },
@@ -95,7 +97,7 @@ export default function Footer() {
                 { h: '/immo', l: t('foot.f_immo') },
               ].map(x => (
                 <li key={x.h}>
-                  <Link prefetch={false} href={x.h} className="text-white/50 text-sm font-body hover:text-gold-300 transition-colors flex items-center gap-2 group">
+                  <Link prefetch={false} href={x.h} className="text-white/50 text-sm font-body hover:text-gold-300 transition-colors flex items-center gap-2 group py-1.5 md:py-0">
                     <span className="w-1 h-1 bg-gold-500/0 group-hover:bg-gold-500 rounded-full transition-colors" />
                     {x.l}
                   </Link>
@@ -145,7 +147,12 @@ export default function Footer() {
         </div>
 
         {/* Liens SEO Oran */}
-        <div className="border-t border-white/[0.05] pt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-6">
+        <button type="button" onClick={() => setMore(!more)} aria-expanded={more} aria-controls="liens-oran"
+          className="md:hidden w-full border-t border-white/[0.05] py-4 flex items-center justify-between text-white/70 text-sm font-body">
+          {lang === 'ar' ? 'كل خدماتنا في وهران' : lang === 'en' ? 'All our services in Oran' : es(lang, 'Tous nos services à Oran')}
+          <ChevronDown size={16} className={`text-gold-500 transition-transform ${more ? 'rotate-180' : ''}`} />
+        </button>
+        <div id="liens-oran" className={`${more ? 'grid' : 'hidden'} grid-cols-2 gap-x-6 gap-y-1 [&>a]:py-2 md:[&>a]:py-0 md:border-t border-white/[0.05] md:pt-6 md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-5 md:gap-y-2 mb-6`}>
           {[
             ...(rules.agencies?.list || []).map(a => ({ h: cityHref(a), l: `Location voiture ${a.city}` })),
             { h: '/conciergerie-oran', l: 'Conciergerie Oran' },
@@ -170,7 +177,7 @@ export default function Footer() {
         </div>
 
         {/* Newsletter */}
-        <div className="border-t border-white/[0.05] pt-8 mb-8 max-w-md mx-auto">
+        <div className="border-t border-white/[0.05] pt-6 mb-6 md:pt-8 md:mb-8 max-w-md mx-auto">
           <NewsletterSignup />
         </div>
 
