@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'rea
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { Car, User, Check, MessageCircle, ChevronLeft, ChevronRight, AlertCircle, Phone, FileText, Loader2, Home, CalendarDays, Info, Search, RefreshCw, MapPin } from 'lucide-react';
+import { BirthFields } from '../components/DateFields';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { carsForAge, condFor, condIsOrigin, condLines, condOf, getRules, minAgeFor, passportFor, ruleText } from '../lib/rules';
@@ -205,7 +206,7 @@ export default function ReservationPage({ cars: initialCars }) {
   }, [form.carId]);
 
   const set = field => e => setForm(f => ({ ...f, [field]: e.target.value }));
-  const setBirth = e => { const birth = e.target.value; setForm(f => ({ ...f, birth, age: ageFrom(birth) })); };
+  const setBirth = birth => { setForm(f => ({ ...f, birth, age: ageFrom(birth) })); };
   const [idPhoto, setIdPhoto] = useState(null);   // dataURL JPEG de la pièce d'identité
   const [idBusy, setIdBusy] = useState(false);
   const pickId = async (e) => {
@@ -819,8 +820,7 @@ export default function ReservationPage({ cars: initialCars }) {
                         </div>
                         <div>
                           <label className="label-dark">{L('Date de naissance *', 'Date of birth *', 'تاريخ الميلاد *')}</label>
-                          <input type="date" value={form.birth} onChange={setBirth} max={new Date().toISOString().slice(0, 10)} min="1920-01-01"
-                            className="input-dark" autoComplete="bday" />
+                          <BirthFields value={form.birth} onChange={setBirth} lang={lang} label={L('Date de naissance', 'Date of birth', 'تاريخ الميلاد')} />
                           {form.age && <p className="text-white/40 text-[11px] mt-1.5">{L(`${form.age} ans`, `${form.age} years old`, `${form.age} سنة`)}</p>}
                         </div>
                       </div>

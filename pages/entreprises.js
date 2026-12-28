@@ -2,6 +2,7 @@ import { es } from '../lib/es';
 import Head from 'next/head';
 import { useState } from 'react';
 import { Building2, Check, Car, Home, UserCog, MessageCircle, Send, ShieldCheck, Briefcase, FileDown, Mail } from 'lucide-react';
+import { RangeFields } from '../components/DateFields';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useLang } from '../lib/i18n';
@@ -341,16 +342,7 @@ export default function Entreprises() {
                 </div>
                 <div>
                   <div className="text-white/45 text-xs font-body mb-1.5">{L('Dates de mission', 'تواريخ المهمّة', 'Mission dates')}</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label className="flex items-center gap-2">
-                      <span className="w-8 flex-shrink-0 text-white/40 text-xs font-body">{L('Du', 'من', 'From')}</span>
-                      <input type="date" value={form.from} onChange={set('from')} min={new Date().toISOString().slice(0, 10)} aria-label={L('Début de mission', 'بداية المهمّة', 'Mission start')} className="input-dark w-full" />
-                    </label>
-                    <label className="flex items-center gap-2">
-                      <span className="w-8 flex-shrink-0 text-white/40 text-xs font-body">{L('Au', 'إلى', 'To')}</span>
-                      <input type="date" value={form.to} min={form.from || undefined} onChange={set('to')} aria-label={L('Fin de mission', 'نهاية المهمّة', 'Mission end')} className="input-dark w-full" />
-                    </label>
-                  </div>
+                  <RangeFields from={form.from} to={form.to} onChange={(n) => setForm((f) => ({ ...f, from: n.from, to: n.to }))} lang={lang} labels={[L('Début', 'البداية', 'Start'), L('Fin', 'النهاية', 'End')]} />
                 </div>
                 <div className="grid grid-cols-[1fr_7.5rem] gap-3">
                   <select aria-label={L('Formule', 'الباقة', 'Package')} value={form.pack} onChange={set('pack')} className="input-dark w-full">

@@ -7,6 +7,7 @@ import {
   Building2, MapPin, Maximize, BedDouble, Bath, Search, X, ArrowRight,
   Star, MessageCircle, Home, Key, TrendingUp, Megaphone, Briefcase, Calculator, Heart, Check, CalendarDays,
 } from 'lucide-react';
+import { RangeFields } from '../components/DateFields';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/db';
@@ -183,7 +184,7 @@ export default function ImmoPage({ properties }) {
   const dates = stay.from && stay.to > stay.from ? stay : null, rentals = (properties || []).some((p) => isRental(p) && isOpen(p));
   useEffect(() => { if (!dates) return undefined; let on = true; fetch('/api/immo-busy').then((r) => (r.ok ? r.json() : null)).then((b) => { if (on) setBusy(b); }).catch(() => { if (on) setBusy(null); }); return () => { on = false; }; }, [stay.from, stay.to]);   // eslint-disable-line react-hooks/exhaustive-deps
   const freeOf = (p) => (!dates || !busy || !isRental(p) || !isOpen(p) ? null : !clashOf(busy[p.id], dates.from, dates.to));
-  const pickDate = (k) => (e) => { const n = { ...stay, [k]: e.target.value }; if (n.from && !(n.to > n.from)) n.to = k === 'from' ? addDays(n.from, 7) : ''; setStay(n); };
+  const pickDates = (n) => setStay(n.from && !(n.to > n.from) ? { ...n, to: addDays(n.from, 7) } : n);
   const hasListings = properties && properties.length > 0;
 
   const types  = ['Tous', ...Array.from(new Set((properties || []).map(p => typeKey(p.type)).filter(Boolean)))];
@@ -266,12 +267,8 @@ export default function ImmoPage({ properties }) {
                   {/* Dates du séjour (location) */}
                   {rentals && txn !== 'vente' && (
                     <div className="flex flex-wrap items-end gap-3">
-                      {[['from', { en: 'Arrival', ar: 'الوصول', es: 'Llegada' }[lang] || 'Arrivée', todayDz()], ['to', { en: 'Departure', ar: 'المغادرة', es: 'Salida' }[lang] || 'Départ', stay.from ? addDays(stay.from, 1) : addDays(todayDz(), 1)]].map(([k, l, min]) => (
-                        <label key={k} className="flex-1 min-w-[140px] sm:max-w-[200px]">
-                          <span className="block text-white/60 text-xs mb-1.5">{l}</span>
-                          <input type="date" value={stay[k]} min={min} onChange={pickDate(k)} className="block w-full min-w-0 h-11 px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] focus:border-gold-500/50 outline-none text-white text-base sm:text-sm" style={{ colorScheme: 'dark', WebkitAppearance: 'none' }} />
-                        </label>
-                      ))}
+                      <RangeFields className="w-full sm:w-[380px]" from={stay.from} to={stay.to} onChange={pickDates} lang={lang}
+                        labels={[{ en: 'Arrival', ar: 'الوصول', es: 'Llegada' }[lang] || 'Arrivée', { en: 'Departure', ar: 'المغادرة', es: 'Salida' }[lang] || 'Départ']} />
                       <p className="text-white/50 text-xs pb-3 basis-full sm:basis-auto">{{ en: 'Enter your dates to see what is free.', ar: 'أدخلوا تواريخكم لمعرفة المتاح.', es: 'Ponga sus fechas para ver lo que está libre.' }[lang] || 'Mettez vos dates pour voir ce qui est libre.'}</p>
                     </div>
                   )}

@@ -1,6 +1,7 @@
 // Fiche voiture : le client choisit ses dates et voit le prix de SON séjour ; la réservation s'ouvre avec ces dates (27/12/2026).
 // Même calcul que la réservation (blocs de 24 h, durée minimum de la voiture). On n'écrit jamais « disponible ».
 import AltPrice from './AltPrice';
+import { RangeFields } from './DateFields';
 import { useEffect, useState } from 'react';
 import { rentalDays, toYMD, fromYMD } from '../lib/date';
 import { daysTxt } from '../lib/agencies';
@@ -30,18 +31,11 @@ export function useTrip(minDays, carId) {
 }
 
 export default function TripPrice({ trip, minDays, price, cur, id, currency, lang }) {
-  const x = TXT[lang] || TXT.fr, today = toYMD(new Date()), f = (n) => Number(n).toLocaleString('fr-FR');
-  const field = (k, label, min) => (
-    <label className="min-w-0 block">
-      <span className="block text-white/60 text-xs font-body mb-1.5">{label}</span>
-      <input type="date" value={trip[k]} min={min} onChange={(e) => trip.set({ from: trip.from, to: trip.to, [k]: e.target.value })}
-        className="block w-full min-w-0 h-12 px-3 rounded-xl bg-white/[0.05] border border-white/[0.12] focus:border-gold-500/60 outline-none text-white text-[16px] font-body" style={{ colorScheme: 'dark', WebkitAppearance: 'none' }} />
-    </label>
-  );
+  const x = TXT[lang] || TXT.fr, f = (n) => Number(n).toLocaleString('fr-FR');
   return (
     <section className="rounded-2xl border border-gold-500/25 bg-gold-500/[0.05] p-5" aria-label={x.h}>
       <h2 className="text-white font-semibold text-base font-body mb-4">{x.h}</h2>
-      <div className="grid grid-cols-2 gap-3">{field('from', x.from, today)}{field('to', x.to, trip.from ? plus(trip.from, 1) : today)}</div>
+      <RangeFields from={trip.from} to={trip.to} onChange={trip.set} lang={lang} labels={[x.from, x.to]} />
       <div aria-live="polite">
         {trip.short && <p className="mt-4 text-amber-300/90 text-sm font-body">{x.min(daysTxt(minDays, lang))}</p>}
         {trip.taken && !trip.short && <p className="mt-4 text-amber-300/90 text-sm font-body leading-relaxed">{x.taken}</p>}

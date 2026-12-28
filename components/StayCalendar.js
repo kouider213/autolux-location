@@ -13,7 +13,7 @@ const TX = {
 const at = (d) => new Date(`${d}T12:00:00Z`), show = (d, lang, o) => at(d).toLocaleDateString(LOC[lang] || LOC.fr, { timeZone: 'UTC', ...o });
 
 /** pick(jour) : le parent décide si c'est l'arrivée ou le départ. canEnd(jour) : un jour pris peut quand même être un départ. */
-export default function StayCalendar({ busy, from, to, pick, canEnd, lang, start }) {
+export default function StayCalendar({ busy, from, to, pick, canEnd, lang, start, plain }) {
   const x = TX[lang] || TX.fr, today = todayDz(), [month, setMonth] = useState(`${(from || start || today).slice(0, 7)}-01`);
   useEffect(() => { if (from) setMonth(`${from.slice(0, 7)}-01`); }, [from]);
   const first = `${today.slice(0, 7)}-01`, lead = (at(month).getUTCDay() + 6) % 7, count = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).getUTCDate();
@@ -33,7 +33,7 @@ export default function StayCalendar({ busy, from, to, pick, canEnd, lang, start
         {Array.from({ length: lead }, (_, i) => <span key={`v${i}`} />)}
         {days.map((d) => {
           const past = d < today, taken = nightTaken(busy, d), end = !!canEnd?.(d), off = past || (taken && !end), edge = d === from || d === to, mid = from && to && d > from && d < to;
-          const state = d === from ? x.from : d === to ? x.to : mid ? x.you : taken ? x.taken : past ? '' : x.free;
+          const state = plain ? '' : d === from ? x.from : d === to ? x.to : mid ? x.you : taken ? x.taken : past || plain ? '' : x.free;
           return (
             <span key={d} className={`flex justify-center ${mid ? 'bg-gold-500/15' : ''} ${d === from && to ? 'bg-gradient-to-r from-transparent from-50% to-gold-500/15 to-50% rtl:bg-gradient-to-l' : ''} ${d === to ? 'bg-gradient-to-l from-transparent from-50% to-gold-500/15 to-50% rtl:bg-gradient-to-r' : ''}`}>
               <button type="button" disabled={off} onClick={() => pick(d)} aria-pressed={edge || undefined}
@@ -45,11 +45,11 @@ export default function StayCalendar({ busy, from, to, pick, canEnd, lang, start
           );
         })}
       </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 mt-4 text-white/65 text-xs" aria-hidden="true">
+      {!plain && <div className="flex flex-wrap gap-x-5 gap-y-2 mt-4 text-white/65 text-xs" aria-hidden="true">
         <span className="inline-flex items-center gap-2"><i className="w-3.5 h-3.5 rounded-full border border-white/50" />{x.free}</span>
         <span className="inline-flex items-center gap-2"><i className="w-3.5 h-3.5 rounded-full bg-red-500/25 border border-red-400/60" />{x.taken}</span>
         <span className="inline-flex items-center gap-2"><i className="w-3.5 h-3.5 rounded-full bg-gold-500" />{x.you}</span>
-      </div>
+      </div>}
     </div>
   );
 }
