@@ -14,11 +14,13 @@ import { useFavorites } from '../lib/favorites';
 import { useCompare, useSeen } from '../lib/compare';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
-import { getRules, ruleText } from '../lib/rules';
-import { agencyFor, citiesOf, cityIdOf, cityName, placeText, visibleCars } from '../lib/agencies';
+import { condFor, getRules, ruleText } from '../lib/rules';
+import { agencyFor, citiesOf, cityIdOf, cityName, daysTxt, placeText, visibleCars } from '../lib/agencies';
 import { T } from '../lib/autoTranslate';
 import { typeHref, typeLabel, typesFor } from '../lib/carTypes';
 import CityChips from '../components/CityChips';
+import DateBar from '../components/DateBar';
+import { useTrip } from '../components/TripPrice';
 import CarFinder from '../components/CarFinder';
 
 const CATEGORIES = ['Tous', 'citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
@@ -56,6 +58,21 @@ export default function CarsPage({ cars: initialCars }) {
     fetch('/api/busy').then(r => (r.ok ? r.json() : {})).then(setBookedCarIds).catch(() => {});
   }, []);
 
+  // 28/12 : dates du client → total du séjour sur chaque voiture (null = pas de dates)
+  const trip = useTrip(condFor(rules).min_days || 1), [takenIds, setTakenIds] = useState([]);
+  useEffect(() => {
+    let on = true; setTakenIds([]);
+    if (trip.length) fetch(`/api/busy?from=${trip.from}&to=${trip.to}`).then(r => (r.ok ? r.json() : [])).then(l => { if (on) setTakenIds(Array.isArray(l) ? l : []); }).catch(() => {});
+    return () => { on = false; };
+  }, [trip.length, trip.from, trip.to]);
+  const stayOf = (car) => {
+    if (!trip.length) return null;
+    const min = condFor(rules, car.id).min_days || 1;
+    if (trip.length < min) return { note: `${L('Minimum', 'الحد الأدنى', 'Minimum')} ${daysTxt(min, lang)}` };
+    if (takenIds.includes(car.id)) return { note: L('Déjà prise à ces dates', 'محجوزة في هذه التواريخ', 'Already booked on these dates') };
+    return { days: trip.length, query: `&from=${trip.from}&to=${trip.to}` };
+  };
+
   const filtered = cars.filter(car => {
     const catMatch   = filter === 'Tous' || car.category === filter;
     const nameMatch  = car.name.toLowerCase().includes(search.toLowerCase());
@@ -66,6 +83,7 @@ export default function CarsPage({ cars: initialCars }) {
   if (sort === 'low') filtered.sort(byPrice);
   if (sort === 'high') filtered.sort((a, b) => String(b.currency).localeCompare(String(a.currency)) || (Number(b.resale_price) || 0) - (Number(a.resale_price) || 0));
   if (sort === 'seats') filtered.sort((a, b) => (Number(b.seats) || 0) - (Number(a.seats) || 0) || byPrice(a, b));
+  if (takenIds.length) filtered.sort((a, b) => takenIds.includes(a.id) - takenIds.includes(b.id));   // prises à ces dates : à la fin
   const seenCars = seen.map(id => cars.find(c => String(c.id) === id)).filter(Boolean).slice(0, 4);
   const picked = cmp.ids.filter(id => shownCars.some(c => String(c.id) === id));
 
@@ -126,10 +144,12 @@ export default function CarsPage({ cars: initialCars }) {
 
             <CityChips cities={cities} value={cityOk} onChange={setCity} lang={lang} all={lang === 'ar' ? 'كل المدن' : lang === 'en' ? 'All cities' : es(lang, 'Toutes les villes')} count={id => (id ? shownCars.filter(c => cityIdOf(rules, c.id) === id) : shownCars).length} className="mb-4 pb-1" />
 
+            <DateBar trip={trip} lang={lang} />
+
             <CarFinder cars={cars} lang={lang} whatsapp={WHATSAPP} />
 
             {/* Filters */}
-            <div className="sticky top-[68px] md:top-[84px] z-30 bg-[#0d0d0d]/85 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-3 md:p-4 mb-6 md:mb-8 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] md:flex md:items-center md:gap-4 space-y-3 md:space-y-0">
+            <div id="voitures" className="scroll-mt-20 sticky top-[68px] md:top-[84px] z-30 bg-[#0d0d0d]/85 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-3 md:p-4 mb-6 md:mb-8 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] md:flex md:items-center md:gap-4 space-y-3 md:space-y-0">
               <div className="flex flex-col sm:flex-row gap-3 md:w-72 lg:w-80 md:flex-shrink-0">
                 <div className="relative flex-1">
                   <Search size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25" />
@@ -198,7 +218,7 @@ export default function CarsPage({ cars: initialCars }) {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-                {filtered.map(car => <CarCard key={car.id} car={car} city={cities.length > 1 ? cityName(agencyFor(rules, car.id) || cities[0], lang) : ''} bookedUntil={bookedCarIds[car.id] || null} t={t} lang={lang} availMode={availMode} wa={WHATSAPP} isFav={isFav(car.id)} onFav={() => toggle(car.id)} cmp={cmp.has(car.id)} onCmp={() => cmp.toggle(car.id)} cmpLabel={L('Comparer', 'قارن', 'Compare')} />)}
+                {filtered.map(car => <CarCard key={car.id} car={car} stay={stayOf(car)} city={cities.length > 1 ? cityName(agencyFor(rules, car.id) || cities[0], lang) : ''} bookedUntil={bookedCarIds[car.id] || null} t={t} lang={lang} availMode={availMode} wa={WHATSAPP} isFav={isFav(car.id)} onFav={() => toggle(car.id)} cmp={cmp.has(car.id)} onCmp={() => cmp.toggle(car.id)} cmpLabel={L('Comparer', 'قارن', 'Compare')} />)}
               </div>
             )}
 
@@ -241,7 +261,7 @@ export default function CarsPage({ cars: initialCars }) {
   );
 }
 
-function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav, cmp, onCmp, cmpLabel }) {
+function CarCard({ car, stay, city, bookedUntil, t, lang, availMode, wa, isFav, onFav, cmp, onCmp, cmpLabel }) {
   const isBookedNow = !!bookedUntil;
   const available   = car.available && !isBookedNow;
   // Louée en ce moment ≠ retirée : on peut quand même réserver d'autres dates
@@ -259,14 +279,23 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
   );
 
   const cta = availMode ? (
-    <Link href={`/reservation?car=${car.id}`}
+    <Link prefetch={false} href={`/reservation?car=${car.id}${stay?.query || ''}`}
       className="btn-gold !px-3.5 !py-2.5 !text-xs !rounded-xl whitespace-nowrap">{t('b.check')}</Link>
   ) : (
-    <Link href={bookable ? `/reservation?car=${car.id}` : '#'}
+    <Link prefetch={false} href={bookable ? `/reservation?car=${car.id}${stay?.query || ''}` : '#'}
       className={bookable ? 'btn-gold !px-4 !py-2.5 !text-sm !rounded-xl' : 'px-4 py-2.5 rounded-xl text-sm font-bold bg-white/[0.04] text-white/20 cursor-not-allowed'}>
       {bookable ? t('common.book') : t('cars.indispo')}
     </Link>
   );
+
+  // Total du séjour, ou la raison pour laquelle il n'y en a pas
+  const stayLine = stay && car.available !== false && Number(car.resale_price) > 0 && (stay.days ? (
+    <div className="stay-line flex items-baseline justify-between gap-2 rounded-xl bg-gold-500/[0.09] border border-gold-500/20 px-3 py-2 font-body">
+      <span className="text-white/75 text-sm">{daysTxt(stay.days, lang)}</span>
+      <span className="text-end"><span className="text-gold-300 font-bold text-lg tabular-nums">{(Number(car.resale_price) * stay.days).toLocaleString('fr-FR')} {cur}</span>
+        <AltPrice id={car.id} amount={Number(car.resale_price) * stay.days} currency={car.currency} className="block text-white/65 text-xs" /></span>
+    </div>
+  ) : <p className="stay-line text-amber-300/90 text-sm font-body px-1">{stay.note}</p>);
 
   const specs = (
     <div className="flex items-center gap-1.5 flex-wrap">
@@ -321,6 +350,7 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
       <div className="hidden sm:block px-4 pt-4 pb-4 flex-1">
         <Link href={carHref(car)}><h2 className="font-body text-white font-semibold text-xl tracking-tight leading-tight mb-2.5">{car.name}</h2></Link>
         {specs}
+        {stayLine && <div className="mt-3">{stayLine}</div>}
       </div>
 
       {/* Infos — sous la photo sur téléphone */}
@@ -333,6 +363,7 @@ function CarCard({ car, city, bookedUntil, t, lang, availMode, wa, isFav, onFav,
           <div className="relative w-9 h-9 flex-shrink-0 [&>button]:inset-0">{fav}</div>
         </div>
         <div className="mt-2 mb-3">{specs}</div>
+        {stayLine && <div className="mb-3">{stayLine}</div>}
         <div className="mt-auto flex items-end justify-between gap-2">
           <div className="leading-none">
             <span className="font-body font-bold tracking-tight text-2xl text-gold-gradient tabular-nums">{Number(car.resale_price).toLocaleString('fr-FR')}</span>

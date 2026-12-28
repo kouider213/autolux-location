@@ -26,7 +26,7 @@ export function useTrip(minDays, carId) {
   };
   const ok = isYmd(d.from) && isYmd(d.to) && d.to > d.from && d.from >= toYMD(new Date()), n = ok ? rentalDays(d.from, d.to) : 0;
   const short = ok && n < minDays, taken = ok && busy.some((b) => String(b.start_date).slice(0, 10) <= d.to && String(b.end_date).slice(0, 10) >= d.from);
-  return { ...d, set, days: short ? 0 : n, short, taken, query: ok && !short && !taken ? `&from=${d.from}&to=${d.to}` : '' };
+  return { ...d, set, length: n, days: short ? 0 : n, short, taken, query: ok && !short && !taken ? `&from=${d.from}&to=${d.to}` : '' };
 }
 
 export default function TripPrice({ trip, minDays, price, cur, id, currency, lang }) {

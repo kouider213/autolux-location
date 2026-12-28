@@ -68,6 +68,9 @@ import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { getRules, streetOf } from '../lib/rules';
 import { visibleCars } from '../lib/agencies';
+import DateBar from '../components/DateBar';
+import { useTrip } from '../components/TripPrice';
+import { condFor } from '../lib/rules';
 import HomeChoices from '../components/HomeChoices';
 import Cities from '../components/Cities';
 import { carHref } from '../lib/carUrl';
@@ -398,6 +401,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   // GSAP removed — CSS animations handle hero entry, no scroll-driven opacity issues
 
   const fleet = (cars || []).filter(c => c.available !== false).slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  const trip = useTrip(condFor(rules).min_days || 1);
   const L = (fr, en, ar) => P(lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
   const ratingAvg = reviewStats?.count > 0 ? reviewStats.avg.toFixed(1) : avgRating;
   const ratingCount = reviewStats?.count > 0 ? reviewStats.count : reviews.length;
@@ -574,6 +578,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </div>
 
         {/* 27/12 : chaque promesse des pubs a son bouton dès l'accueil */}
+        <div className="px-5 py-8 md:py-10 bg-[#0c0b08]"><div className="max-w-6xl mx-auto"><DateBar trip={trip} lang={lang} home /></div></div>
         <HomeChoices />
 
         {/* ══ VÉHICULES INTERACTIFS ══ — juste sous l'accueil (24/10 : sur 16 visiteurs, aucun n'ouvrait une voiture quand elles venaient en 4e) */}
