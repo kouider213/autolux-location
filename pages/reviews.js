@@ -24,7 +24,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
   // Refresh client-side (comme la home) — évite la page figée par ISR
   useEffect(() => {
     if (!supabase) return;
-    supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false })
+    supabase.from('reviews').select('id, client_name, rating, comment, approved, verified, created_at').eq('approved', true).order('created_at', { ascending: false })
       .then(({ data }) => { if (data) setReviews(data); });
   }, []);
 
@@ -52,7 +52,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
     <>
       <Head>
         <title>{{ en: "Client reviews — Fik Conciergerie", ar: "آراء الزبائن — فيك كونسيرجري", es: "Opiniones de clientes — Fik Conciergerie" }[lang] || "Avis Clients — Fik Conciergerie"}</title>
-        <meta name="description" content={{ en: "Read what our clients say and share your own experience.", ar: "اقرأ آراء زبائننا وشارك تجربتك." }[lang] || "Lisez les témoignages de nos clients satisfaits et partagez votre expérience."} />
+        <meta name="description" content={{ en: "Real reviews from Fik Conciergerie clients in Oran: car rental, airport delivery, service. Read them and share your own experience.", ar: "آراء حقيقية لزبائن Fik Conciergerie في وهران: كراء السيارات، التسليم في المطار، الخدمة. اقرأها وشاركنا تجربتك." }[lang] || "Lisez les témoignages de nos clients satisfaits et partagez votre expérience."} />
       </Head>
 
       <div className="grain min-h-screen bg-[#0e0e0e]">
@@ -273,7 +273,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
 export async function getStaticProps() {
   try {
     if (!supabase) return { props: { reviews: [] }, revalidate: 30 };
-    const { data: reviews } = await supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false });
+    const { data: reviews } = await supabase.from('reviews').select('id, client_name, rating, comment, approved, verified, created_at').eq('approved', true).order('created_at', { ascending: false });
     return { props: { reviews: reviews || [] }, revalidate: 30 };
   } catch {
     return { props: { reviews: [] }, revalidate: 30 };

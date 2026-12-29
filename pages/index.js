@@ -377,7 +377,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     supabase.from('cars').select(PUBLIC_CAR).order('resale_price').then(({ data }) => {
       if (data) setCars(old => same(visibleCars(old, rules), visibleCars(data, rules)) ? old : data);
     }).catch(() => {});
-    supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(24).then(({ data }) => {
+    supabase.from('reviews').select('id, client_name, rating, comment, approved, verified, created_at').eq('approved', true).order('created_at', { ascending: false }).limit(24).then(({ data }) => {
       if (data && data.length > 0) setReviews(old => same(old, data) ? old : data);
     }).catch(() => {});
     supabase.from('vehicles_for_sale').select(`${PUBLIC_SALE}, vehicle_sale_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }).then(({ data }) => {
@@ -995,7 +995,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
 export async function getStaticProps() {
   try {
     const { data: cars }    = await supabase.from('cars').select(PUBLIC_CAR).order('resale_price');
-    const { data: reviews } = await supabase.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(24);
+    const { data: reviews } = await supabase.from('reviews').select('id, client_name, rating, comment, approved, verified, created_at').eq('approved', true).order('created_at', { ascending: false }).limit(24);
     // Stats avis réelles (toutes les notes approuvées) pour le schema AggregateRating
     let reviewStats = { count: 0, avg: 5 };
     try {

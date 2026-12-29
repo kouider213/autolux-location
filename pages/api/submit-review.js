@@ -28,9 +28,11 @@ export default async function handler(req, res) {
   }
   if (!name) return res.status(400).json({ error: 'nom requis' });
 
-  const row = { client_name: name, rating: r, comment, approved: false };
-  // Champs avis vérifiés (présents après migration 0019) — fallback si absents
-  let { data: ins, error } = await admin.from('reviews').insert({ ...row, verified, booking_id: bookingId || null }).select('id').single();
+  // Avis d'une vraie location : prénom et initiale seulement sur le site
+  const [first, ...rest] = name.split(/\s+/), shown = verified && rest.length ? `${first} ${[...rest.at(-1)][0].toUpperCase()}.` : name;
+  const row = { client_name: shown, rating: r, comment, approved: false };
+  // 29/12 : jamais l'identifiant de la réservation ici, les avis sont publics et il ouvre la page de suivi du client (nom, numéro)
+  let { data: ins, error } = await admin.from('reviews').insert({ ...row, verified }).select('id').single();
   if (error && /column .* (verified|booking_id)/i.test(error.message)) {
     ({ data: ins, error } = await admin.from('reviews').insert(row).select('id').single());
     verified = false;
