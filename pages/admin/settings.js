@@ -152,8 +152,11 @@ export default function AdminSettingsPage() {
   const save = async () => {
     setSaving(true);
     // 2e email : stocké dans content.email2 → on relit content pour ne pas écraser les textes de « Contenu du site »
-    const { data: cur, error: e0 } = await supabase.from('site_settings').select('content').eq('id', 1).single();
+    const { data: cur, error: e0 } = await supabase.from('site_settings').select('content, address, maps_url').eq('id', 1).single();
     if (e0) { setSaving(false); toast.error('Pas enregistré, rien n\'est changé : ' + e0.message); return; }   // sans cette lecture, villes, conditions et textes seraient effacés
+    // 29/12 : adresse changée mais lien Google Maps laissé tel quel → le plan suit la nouvelle adresse
+    const addr = (form.address || '').trim(), moved = addr && addr !== (cur?.address || '').trim() && cleanUrl(form.maps_url) === cleanUrl(cur?.maps_url);
+    const maps = moved ? `https://maps.google.com/maps?q=${encodeURIComponent(addr)}` : cleanUrl(form.maps_url);
     const payload = {
       id: 1,
       content: { ...(cur?.content || {}), email2: (form.email2 || '').trim(), rc: (form.rc || '').trim(), nif: (form.nif || '').trim(),
@@ -163,7 +166,7 @@ export default function AdminSettingsPage() {
       ...(isSuper ? { whatsapp: cleanWa(form.whatsapp), whatsapp2: cleanWa(form.whatsapp2), whatsapp3: cleanWa(form.whatsapp3) } : {}),
       logo_url: form.logo_url || '',
       email: (form.email || '').trim(), phone: (form.phone || '').trim(), address: (form.address || '').trim(),
-      maps_url: cleanUrl(form.maps_url), instagram: cleanUrl(form.instagram), tiktok: cleanUrl(form.tiktok), facebook: cleanUrl(form.facebook),
+      maps_url: maps, instagram: cleanUrl(form.instagram), tiktok: cleanUrl(form.tiktok), facebook: cleanUrl(form.facebook),
       acompte_pct: form.acompte_pct ? Number(form.acompte_pct) : 50,
       stat_clients: (form.stat_clients || '').toString().replace(/\D/g, ''), stat_satisfaction: (form.stat_satisfaction || '').toString().replace(/\D/g, ''),
       hero_title: (form.hero_title || '').trim(), hero_subtitle: (form.hero_subtitle || '').trim(), announcement: (form.announcement || '').trim(),
@@ -172,7 +175,8 @@ export default function AdminSettingsPage() {
     const { error } = await supabase.from('site_settings').upsert(payload, { onConflict: 'id' });
     setSaving(false);
     if (error) { toast.error('Erreur: ' + error.message); return; }
-    toast.success('Paramètres enregistrés');
+    if (moved) setForm(f => ({ ...f, maps_url: maps }));
+    toast.success(moved ? 'Enregistré : la carte suit la nouvelle adresse' : 'Paramètres enregistrés');
   };
 
   return (

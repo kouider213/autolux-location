@@ -63,7 +63,7 @@ export default function Document({ org: o = BASE, __NEXT_DATA__: nd }) {
             'https://www.instagram.com/fik_conciergerie',
             'https://www.facebook.com/share/1KLWrMo7GW/',
             'https://www.tiktok.com/@fik_conciergerie',
-            'https://maps.app.goo.gl/RGrRY3mUDy8MfQNv5',
+            ...(o.rules?.home?.address ? [] : ['https://maps.app.goo.gl/RGrRY3mUDy8MfQNv5']),
           ],
         }) }} />
       </Head>

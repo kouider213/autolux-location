@@ -112,13 +112,13 @@ export default function Footer() {
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <MapPin size={13} className="text-gold-500 mt-0.5 flex-shrink-0" />
-                <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="text-white/55 text-sm font-body leading-relaxed hover:text-gold-400 transition-colors">
+                <a href={settings.address && !/Derbouz/i.test(settings.address) ? (settings.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(settings.address)}`) : GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="text-white/55 text-sm font-body leading-relaxed hover:text-gold-400 transition-colors">
                   <bdi>{settings.address ? showAddress(settings.address, lang) : t('foot.addr')}</bdi><br /><span className="text-gold-500/90 text-xs">{lang === 'ar' ? 'عرض على خرائط Google ←' : lang === 'en' ? 'View on Google Maps →' : es(lang, 'Voir sur Google Maps →')}</span>
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <MessageCircle size={13} className="text-gold-500 flex-shrink-0" />
-                <a href={`https://wa.me/${WHATSAPP}`} dir="ltr" className="text-white/55 text-sm font-body hover:text-gold-400 transition-colors">{formatIntl(WHATSAPP)}</a>
+                <a href={`https://wa.me/${WHATSAPP}`} dir="ltr" className="text-white/55 text-sm font-body py-1.5 md:py-0 hover:text-gold-400 transition-colors">{formatIntl(WHATSAPP)}</a>
               </li>
               {phoneInfo(settings) && (
                 <li className="flex items-center gap-3">
@@ -135,7 +135,7 @@ export default function Footer() {
               {siteEmails(settings).map(em => (
                 <li key={em} className="flex items-center gap-3">
                   <Mail size={13} className="text-gold-500 flex-shrink-0" />
-                  <a href={`mailto:${em}`} dir="ltr" className="text-white/55 text-sm font-body hover:text-gold-400 transition-colors break-all">{em}</a>
+                  <a href={`mailto:${em}`} dir="ltr" className="text-white/55 text-sm font-body hover:text-gold-400 transition-colors break-all py-1.5 md:py-0">{em}</a>
                 </li>
               ))}
               <li className="flex items-center gap-3">
@@ -182,14 +182,14 @@ export default function Footer() {
         </div>
 
         {/* Liens légaux & confiance */}
-        <div className="border-t border-white/[0.05] pt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-5">
+        <div className="border-t border-white/[0.05] pt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-0 md:gap-y-2 mb-5">
           {[
             { h: '/a-propos', l: lang === 'ar' ? 'من نحن' : lang === 'en' ? 'About us' : es(lang, 'Qui sommes-nous') },
             { h: '/cgv', l: lang === 'ar' ? 'الشروط العامة' : lang === 'en' ? 'Terms & conditions' : es(lang, 'Conditions générales') },
             { h: '/mentions-legales', l: lang === 'ar' ? 'إشعارات قانونية' : lang === 'en' ? 'Legal notice' : es(lang, 'Mentions légales') },
             { h: '/confidentialite', l: lang === 'ar' ? 'الخصوصية' : lang === 'en' ? 'Privacy' : es(lang, 'Confidentialité') },
           ].map(x => (
-            <Link prefetch={false} key={x.h} href={x.h} className="text-white/55 text-xs font-body hover:text-gold-400 transition-colors">{x.l}</Link>
+            <Link prefetch={false} key={x.h} href={x.h} className="text-white/55 text-xs font-body py-2.5 md:py-0 hover:text-gold-400 transition-colors">{x.l}</Link>
           ))}
         </div>
 
