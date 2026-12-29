@@ -8,8 +8,9 @@ import { supabase } from '../../lib/supabase';
 import { uploadImageFile } from '../../lib/photoUpload';
 import { must, replaceRows } from '../../lib/adminSave';
 import { carDescription } from '../../lib/carDescribe';
+import { CATEGORIES, isCar, isWater } from '../../lib/vehicleKinds';
+import { forgetCarCond, loadCarConds, saveCarCond } from '../../lib/carCondAdmin';
 
-const CATEGORIES   = ['citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
 const FUELS        = ['essence', 'diesel', 'hybride', 'électrique'];
 const TRANSMISSIONS = ['manuelle', 'automatique'];
 
@@ -18,11 +19,13 @@ const emptyForm = {
   category: 'berline', seats: 5, fuel: 'essence',
   transmission: 'manuelle', description: '', featured: false,
   insurance_expiry: '', technical_expiry: '', vignette_expiry: '', service_due_date: '', maintenance_note: '',
+  deposit: '', min_days: '',
 };
 const sym = (c) => (c === 'EUR' ? '€' : 'DA');
 
 export default function AdminCarsPage() {
   const [cars, setCars]         = useState([]);
+  const [conds, setConds]       = useState(null);   // null = pas lu : on n'écrit alors aucune condition
   const [loading, setLoading]   = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editCar, setEditCar]   = useState(null);
@@ -41,6 +44,7 @@ export default function AdminCarsPage() {
       .select('*, car_photos(url, position)')
       .order('name');
     setCars(data || []);
+    loadCarConds(supabase).then(setConds).catch(() => {});
     setLoading(false);
   };
 
@@ -56,6 +60,7 @@ export default function AdminCarsPage() {
       insurance_expiry: car.insurance_expiry || '', technical_expiry: car.technical_expiry || '',
       vignette_expiry: car.vignette_expiry || '', service_due_date: car.service_due_date || '',
       maintenance_note: car.maintenance_note || '',
+      deposit: conds?.[car.id]?.cond?.deposit ?? '', min_days: conds?.[car.id]?.cond?.min_days ?? '',
     });
     const sorted = (car.car_photos || []).sort((a, b) => a.position - b.position);
     setPhotos(sorted.map(p => ({ url: p.url })));
@@ -116,8 +121,8 @@ export default function AdminCarsPage() {
   };
 
   const handleSave = async () => {
-    if (!form.name || !form.base_price || !form.resale_price) {
-      toast.error('Nom, prix propriétaire et prix client obligatoires');
+    if (!form.name.trim() || form.base_price === '' || form.base_price == null || !Number(form.resale_price)) {   // 29/12 : 0 = véhicule à moi (avant : refusé)
+      toast.error('Nom, prix propriétaire (0 si le véhicule est à toi) et prix client obligatoires');
       return;
     }
     if (Number(form.resale_price) < Number(form.base_price)) {
@@ -132,9 +137,9 @@ export default function AdminCarsPage() {
       currency:      form.currency,
       featured:      form.featured,
       category:      form.category,
-      seats:         Number(form.seats),
+      seats:         Number(form.seats) || null,
       fuel:          form.fuel,
-      transmission:  form.transmission,
+      transmission:  isWater(form) ? null : form.transmission,
       image_url:     photos[0]?.url || null,
       description:   form.description?.trim() || carDescription(form),   // jamais une fiche vide
     };
@@ -162,6 +167,11 @@ export default function AdminCarsPage() {
     try { if (carId) await replaceRows('car_photos', photos.map((ph, i) => ({ car_id: carId, url: ph.url, position: i })), ['car_id', carId]); }
     catch (e) { toast.error('Fiche enregistrée, mais pas les photos : ' + e.message + '. Rouvre la voiture et réessaie.'); setShowForm(false); loadCars(); setSaving(false); return; }
 
+    // Caution et durée minimum. Un buggy ou un jet-ski ne se loue pas 4 jours minimum comme une voiture : 1 jour si rien n'est écrit.
+    try { if (carId && !conds && (form.deposit !== '' || form.min_days !== '' || !isCar(form))) throw new Error('réglages pas encore lus, recharge la page et réessaie');
+      if (carId && conds) await saveCarCond(supabase, carId, payload.name, { deposit: form.deposit, min_days: form.min_days !== '' ? form.min_days : !editCar && !isCar(form) ? 1 : '' }); }
+    catch (e) { toast.error('Fiche enregistrée, mais pas la caution ni la durée : ' + e.message); setShowForm(false); loadCars(); setSaving(false); return; }
+
     toast.success(editCar ? 'Véhicule modifié' : 'Véhicule ajouté');
     setShowForm(false);
     loadCars();
@@ -187,6 +197,7 @@ export default function AdminCarsPage() {
       if (!(await askDelete(`Supprimer ${car.name} ?`))) return;
       await must(supabase.from('car_photos').delete().eq('car_id', car.id));
       await must(supabase.from('cars').delete().eq('id', car.id));
+      await forgetCarCond(supabase, car.id).catch(() => {});
       toast.success('Supprimée du site');
     } catch (e) { toast.error('Pas supprimée : ' + e.message); }
     loadCars();
@@ -407,7 +418,7 @@ export default function AdminCarsPage() {
                 {/* Prix */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="label-dark">Prix proprio ({sym(form.currency)}/j) *</label>
+                    <label className="label-dark">Prix proprio ({sym(form.currency)}/j) * · 0 = à moi</label>
                     <input type="number" value={form.base_price} onChange={up('base_price')} placeholder={form.currency === 'DZD' ? '6000' : '44'}
                       className="input-dark text-sm" />
                   </div>
@@ -442,8 +453,20 @@ export default function AdminCarsPage() {
                   </div>
                   <div>
                     <label className="label-dark">Places</label>
-                    <input type="number" value={form.seats} onChange={up('seats')} min={2} max={9}
+                    <input type="number" value={form.seats} onChange={up('seats')} min={1} max={60}
                       className="input-dark text-sm" />
+                  </div>
+                </div>
+
+                {/* Caution + durée : pour CE véhicule seulement */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="label-dark">Caution ({sym(conds?.[editCar?.id]?.cond?.cur || 'EUR')})</label>
+                    <input type="number" min={0} inputMode="numeric" value={form.deposit} onChange={up('deposit')} placeholder="Comme les autres" className="input-dark text-sm" />
+                  </div>
+                  <div>
+                    <label className="label-dark">Durée minimum (jours)</label>
+                    <input type="number" min={1} max={60} inputMode="numeric" value={form.min_days} onChange={up('min_days')} placeholder={!editCar && !isCar(form) ? '1' : 'Comme les autres'} className="input-dark text-sm" />
                   </div>
                 </div>
 
@@ -455,12 +478,12 @@ export default function AdminCarsPage() {
                       {FUELS.map(f => <option key={f} value={f}>{f}</option>)}
                     </select>
                   </div>
-                  <div>
+                  {!isWater(form) && <div>
                     <label className="label-dark">Boîte</label>
                     <select value={form.transmission} onChange={up('transmission')} className="input-dark text-sm">
                       {TRANSMISSIONS.map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
                     </select>
-                  </div>
+                  </div>}
                 </div>
 
                 {/* Photos multiples */}

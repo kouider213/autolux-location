@@ -70,7 +70,8 @@ import { getRules, streetOf } from '../lib/rules';
 import { visibleCars } from '../lib/agencies';
 import DateBar from '../components/DateBar';
 import { useTrip } from '../components/TripPrice';
-import { condFor } from '../lib/rules';
+import { condFor, depositStat } from '../lib/rules';
+import { hasGearbox } from '../lib/vehicleKinds';
 import HomeChoices from '../components/HomeChoices';
 import Cities from '../components/Cities';
 import { carHref } from '../lib/carUrl';
@@ -210,7 +211,7 @@ function CarCarousel({ cars }) {
                   <span className="flex items-center gap-1.5 text-white/50 text-sm font-body">
                     <Users size={12} className="text-gold-500/60" />{car.seats} {t("b.places")}
                   </span>
-                  {car.transmission && (
+                  {hasGearbox(car) && (
                     <><span className="text-white/20">·</span>
                     <span className="text-white/50 text-sm capitalize font-body">{localizeValue(car.transmission, lang)}</span></>
                   )}
@@ -279,7 +280,7 @@ function CarMiniCard({ car }) {
         </div>
         <div className="p-5">
           <h3 className="font-body font-semibold tracking-tight text-white text-xl leading-tight line-clamp-1">{car.name}</h3>
-          <p className="text-white/65 text-xs mt-1.5 line-clamp-1">{[localizeValue(car.fuel, lang), `${car.seats} ${t('b.places')}`, localizeValue(car.transmission, lang)].filter(Boolean).join(' · ')}</p>
+          <p className="text-white/65 text-xs mt-1.5 line-clamp-1">{[localizeValue(car.fuel, lang), car.seats && `${car.seats} ${t('b.places')}`, hasGearbox(car) && localizeValue(car.transmission, lang)].filter(Boolean).join(' · ')}</p>
           <div className="flex items-end justify-between mt-4">
             <span className="font-display font-black text-gold-gradient text-3xl leading-none">{Number(car.resale_price).toLocaleString('fr-FR')} {car.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 text-xs font-body font-normal ms-1">{t('cc.perday')}</span><AltPrice id={car.id} amount={car.resale_price} currency={car.currency} /></span>
             <span className="w-10 h-10 rounded-full bg-gold-500 text-noir-950 flex items-center justify-center"><ArrowRight size={16} /></span>
@@ -403,6 +404,14 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
   const fleet = (cars || []).filter(c => c.available !== false).slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   const trip = useTrip(condFor(rules).min_days || 1);
   const L = (fr, en, ar) => P(lang === 'ar' ? ar : lang === 'en' ? en : es(lang, fr));
+  const dep = depositStat(rules, fleet), back = L('rendue au retour', 'refunded on return', 'تُرجع عند الإعادة');
+  const caution = {
+    none: { val: 0, suffix: '€', label: t('st.cau'), desc: t('st.cau_d') },
+    some: { val: 0, suffix: '€', label: t('st.cau'), desc: L(`sur ${dep.free} véhicules sur ${dep.total}`, `on ${dep.free} of ${dep.total} vehicles`, `على ${dep.free} من ${dep.total} مركبة`) },
+    all: { val: dep.val, suffix: dep.cur === 'DZD' ? ' DA' : '€', label: t('st.cau'), desc: back },
+    from: { val: dep.val, suffix: dep.cur === 'DZD' ? ' DA' : '€', label: L('Caution à partir de', 'Deposit from', 'الكفالة ابتداءً من'), desc: back },
+    varies: null,
+  }[dep.kind];
   const ratingAvg = reviewStats?.count > 0 ? reviewStats.avg.toFixed(1) : avgRating;
   const ratingCount = reviewStats?.count > 0 ? reviewStats.count : reviews.length;
   const heroRating = `${ratingAvg}/5 · ${ratingCount} ${t('rv.word')}`;
@@ -867,7 +876,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                 Number(settings.stat_clients) > 0
                   ? { val:Number(settings.stat_clients), suffix:'+', label:t('st.cli'), desc:t('st.cli_d') }
                   : { val:7, suffix:'/7', label:L('Service', 'Service', 'خدمة'), desc:L('jours fériés inclus', 'public holidays included', 'حتى أيام العطل') },
-                { val:0,                                       suffix:'€', label:t('st.cau'), desc:t('st.cau_d') },
+                caution,   // 29/12 : vraie caution des véhicules affichés (avant : « 0€ » écrit en dur)
                 Number(settings.stat_satisfaction) > 0
                   ? { val:Number(settings.stat_satisfaction), suffix:'%', label:t('st.sat'), desc:t('st.sat_d') }
                   : { val:1, suffix:' h', label:L('Confirmation', 'Confirmation', 'التأكيد'), desc:L('sur WhatsApp', 'on WhatsApp', 'على واتساب') },

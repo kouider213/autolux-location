@@ -1,5 +1,6 @@
 // Aperçu de partage 1200 × 630 d'une voiture (?car=id) ou d'une page (?p=/cars). Textes lus en base ou dans lib/ogPages.js,
 // jamais dans l'adresse : personne ne peut fabriquer une image FIK avec son propre texte. Jamais « disponible ».
+import { isWater } from '../../lib/vehicleKinds';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createElement as h } from 'react';
@@ -47,7 +48,7 @@ export default async function handler(req, res) {
       if (!car) return res.redirect(302, '/api/og');
       const P = (s) => ruleText(s, rules, car.id), n = Number(car.resale_price);
       card = { kicker: P('Location à Oran'), title: car.name.replace(/\s+[—–-]\s+/g, ' '), price: n ? [`${n.toLocaleString('fr-FR').replace(/\s/g, ' ')} ${car.currency === 'EUR' ? '€' : 'DA'}`, 'par jour'] : ['Prix sur demande'],
-        chips: [P('Sans caution'), P('Kilométrage illimité')].join('  ·  ') };
+        chips: [P('Sans caution'), !isWater(car) && P('Kilométrage illimité')].filter(Boolean).join('  ·  ') };
       if (car.image_url?.startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/`)) { const r = await fetch(car.image_url, { signal: AbortSignal.timeout(8000) }); if (r.ok) src = Buffer.from(await r.arrayBuffer()); }
     } else {
       const p = OG_PAGES[String(req.query.p || '')];

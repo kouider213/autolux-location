@@ -10,6 +10,7 @@ import { BirthFields } from '../components/DateFields';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { carsForAge, condFor, condIsOrigin, condLines, condOf, getRules, minAgeFor, passportFor, ruleText } from '../lib/rules';
+import { hasGearbox, isCar, isWater } from '../lib/vehicleKinds';
 import { agencyFor, citiesOf, daysTxt, cityIdOf, cityName, visibleCars } from '../lib/agencies';
 import CityChips from '../components/CityChips';
 import { supabase } from '../lib/db';
@@ -679,7 +680,7 @@ export default function ReservationPage({ cars: initialCars }) {
                             <p className="text-gold-400/80 text-[11px] uppercase tracking-[0.25em] mb-1">{localizeValue(selectedCar.category, lang)}</p>
                             <p className="font-display text-2xl md:text-3xl text-white font-bold leading-tight">{selectedCar.name}</p>
                             <div className="flex flex-wrap gap-1.5 mt-3">
-                              {[selectedCar.seats && `${selectedCar.seats} ${L('places', 'seats', 'مقاعد')}`, localizeValue(selectedCar.fuel, lang), localizeValue(selectedCar.transmission, lang), L('Sans caution', 'No deposit', 'بدون كفالة')].filter(Boolean).map(x => (
+                              {[selectedCar.seats && `${selectedCar.seats} ${L('places', 'seats', 'مقاعد')}`, localizeValue(selectedCar.fuel, lang), hasGearbox(selectedCar) && localizeValue(selectedCar.transmission, lang), L('Sans caution', 'No deposit', 'بدون كفالة')].filter(Boolean).map(x => (
                                 <span key={x} className="text-[11px] text-white/60 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.07]">{x}</span>
                               ))}
                             </div>
@@ -895,7 +896,7 @@ export default function ReservationPage({ cars: initialCars }) {
                           <div key={k}>
                             <label className="label-dark">{lbl}</label>
                             <select value={form[k]} onChange={set(k)} className="input-dark">
-                              {PLACES.map(p => <option key={p} value={p}>{placeLabel(p, lang, agency, rules?.home)}</option>)}
+                              {PLACES.filter(p => p !== 'aeroport' || !selectedCar || isCar(selectedCar)).map(p => <option key={p} value={p}>{placeLabel(p, lang, agency, rules?.home)}</option>)}
                             </select>
                             {form[k] === 'agence' && settings.address && (
                               <a href={settings.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer"
@@ -907,6 +908,7 @@ export default function ReservationPage({ cars: initialCars }) {
                           </div>
                         ))}
                       </div>
+                      {selectedCar && !isCar(selectedCar) && <p className="text-white/60 text-xs">{L('Le lieu de départ exact vous est confirmé sur WhatsApp.', 'The exact departure point is confirmed on WhatsApp.', 'يُؤكَّد لك مكان الانطلاق بالضبط عبر واتساب.')}</p>}
                       {form.pickup === 'aeroport' && (
                         <div className="grid grid-cols-2 gap-4">
                           <div>
@@ -923,7 +925,7 @@ export default function ReservationPage({ cars: initialCars }) {
                     </div>
 
                     {/* ── Options : 2e conducteur, Wi-Fi, carte SIM et plein au retour retirés le 13/11 (Kouider) — reste le siège bébé */}
-                    <OptRow checked={form.babySeat} onChange={v => setForm(f => ({ ...f, babySeat: v }))} icon="👶"
+                    {(!selectedCar || isCar(selectedCar)) && <OptRow checked={form.babySeat} onChange={v => setForm(f => ({ ...f, babySeat: v }))} icon="👶"
                       title={L('Siège bébé / enfant', 'Baby / child seat', 'مقعد رضيع / طفل')}
                       desc={L('Indiquez l\'âge de l\'enfant, nous vous apportons le siège adapté avec le véhicule.', 'Tell us the child\'s age and we bring the right seat with the car.', 'حدّد عمر الطفل وسنحضر لك المقعد المناسب مع السيارة.')}
                       price={L('Offert', 'Free', 'مجاني')}>
@@ -957,7 +959,7 @@ export default function ReservationPage({ cars: initialCars }) {
                             </button>
                           )}
                         </div>
-                    </OptRow>
+                    </OptRow>}
 
                     <div className="grid md:grid-cols-[1fr_220px] gap-4">
                       <div>
@@ -1034,7 +1036,7 @@ export default function ReservationPage({ cars: initialCars }) {
                     <AltPrice id={selectedCar?.id} amount={total} currency={selectedCar?.currency} className="block text-end text-white/65 text-sm -mt-1" />
                     {total > 0 && cost.pending && <p className="text-end text-white/35 text-[11px] -mt-1">{L('+ options sur demande', '+ options on request', '+ خيارات حسب الطلب')}</p>}
                     <ul className="pt-3 space-y-2">
-                      {[L('Sans caution', 'No deposit', 'بدون كفالة'), L('Kilométrage illimité', 'Unlimited mileage', 'كيلومترات غير محدودة'), L('Assurance incluse', 'Insurance included', 'التأمين مشمول'), L('Livraison possible à l\'aéroport', 'Airport delivery available', 'توصيل ممكن إلى المطار')].map(x => (
+                      {[L('Sans caution', 'No deposit', 'بدون كفالة'), !(selectedCar && isWater(selectedCar)) && L('Kilométrage illimité', 'Unlimited mileage', 'كيلومترات غير محدودة'), L('Assurance incluse', 'Insurance included', 'التأمين مشمول'), (!selectedCar || isCar(selectedCar)) && L('Livraison possible à l\'aéroport', 'Airport delivery available', 'توصيل ممكن إلى المطار')].filter(Boolean).map(x => (
                         <li key={x} className="flex items-center gap-2 text-white/55 text-xs"><Check size={13} className="text-gold-400" />{x}</li>
                       ))}
                     </ul>

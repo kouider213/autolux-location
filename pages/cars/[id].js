@@ -14,6 +14,7 @@ import Footer from '../../components/Footer';
 import Lightbox from '../../components/Lightbox';
 import ShareButtons from '../../components/ShareButtons';
 import FavButton from '../../components/FavButton';
+import { hasGearbox, isCar, isWater } from '../../lib/vehicleKinds';
 import { condFor, getRules, minAgeFor, passportFor } from '../../lib/rules';
 import { trackPageView } from '../../lib/tracker';
 import { addSeen } from '../../lib/compare';
@@ -83,13 +84,15 @@ export default function CarDetail({ car: served, photos: initialPhotos, others =
   const kmFr = 'Kilométrage illimité';
   const km = P(kmFr) !== kmFr ? P({ en: 'Unlimited mileage', ar: 'كيلومتراج غير محدود' }[lang] || es(lang, kmFr)) : { en: 'Unlimited', ar: 'غير محدود', es: 'Ilimitado' }[lang] || 'Illimité';
 
+  // 29/12 : un jet-ski n'a ni boîte, ni clim, ni kilométrage ; un buggy n'a pas de clim → rien d'inventé sur la fiche
+  const auto = isCar(car);
   const specs = [
-    { icon: Fuel,     label: t('d.fuel'),         value: localizeValue(car.fuel || 'Essence', lang) },
-    { icon: Settings, label: t('d.transmission'), value: localizeValue(car.transmission || 'Manuelle', lang) },
-    { icon: Users,    label: t('d.seats'),        value: `${car.seats || 5} ${t('b.places')}` },
-    { icon: Wind,     label: t('d.clim'),         value: car.clim ? t('common.all') : t('d.included') },
+    { icon: Fuel,     label: t('d.fuel'),         value: localizeValue(car.fuel || (auto ? 'Essence' : ''), lang) },
+    { icon: Settings, label: t('d.transmission'), value: auto || hasGearbox(car) ? localizeValue(car.transmission || 'Manuelle', lang) : '' },
+    { icon: Users,    label: t('d.seats'),        value: car.seats || auto ? `${car.seats || 5} ${t('b.places')}` : '' },
+    { icon: Wind,     label: t('d.clim'),         value: !auto ? '' : car.clim ? t('common.all') : t('d.included') },
     { icon: Car,      label: t('d.category'),     value: localizeValue(car.category, lang) },
-    { icon: Gauge,    label: { en: 'Mileage', ar: 'الكيلومتراج' }[lang] || es(lang, 'Kilométrage'), value: km },
+    { icon: Gauge,    label: { en: 'Mileage', ar: 'الكيلومتراج' }[lang] || es(lang, 'Kilométrage'), value: isWater(car) ? '' : km },
   ].filter(s => s.value);
 
   const perks = [t('d.perk1'), t('d.perk2'), t('d.perk3'), t('d.perk4')];
@@ -100,7 +103,7 @@ export default function CarDetail({ car: served, photos: initialPhotos, others =
         {/* 13/11 : titre en UN seul texte (avant « {car.name} — … » = 2 morceaux → React ne rendait AUCUN titre) + mots que les gens tapent */}
         <title>{lang === 'ar' ? `كراء ${car.name} ${P('في وهران')}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/يوم` : ''} | Fik` : lang === 'en' ? `Rent a ${car.name} ${P('in Oran')}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/day` : ''} | Fik` : lang === 'es' ? `Alquiler ${car.name}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/día` : ''} | Fik` : `Location ${car.name} ${P('à Oran')}${car.resale_price ? ` — ${Number(car.resale_price).toLocaleString('fr-FR')} ${car.currency === 'EUR' ? '€' : 'DA'}/jour` : ''}${P(', sans caution')} | Fik`}</title>
         {/* 01/12 : description Google trop courte (~50 car.) → prix, caractéristiques, aéroport, sans caution (~150 car.) */}
-        <meta name="description" content={`Louez le ${car.name} ${P('à Oran')} ${car.resale_price ? 'dès ' + Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : '(prix sur demande)'}${P(', sans caution')}. ${car.seats || 5} places, ${String(car.fuel || 'essence').toLowerCase()}, boîte ${String(car.transmission || 'manuelle').toLowerCase()}. Remise ${P("à l'aéroport d'Oran")}, réservation en ligne.`} />
+        <meta name="description" content={`Louez le ${car.name} ${P('à Oran')} ${car.resale_price ? 'dès ' + Number(car.resale_price).toLocaleString('fr-FR') + ' ' + (car.currency === 'EUR' ? '€' : 'DA') + '/jour' : '(prix sur demande)'}${P(', sans caution')}. ${auto ? `${car.seats || 5} places, ${String(car.fuel || 'essence').toLowerCase()}, boîte ${String(car.transmission || 'manuelle').toLowerCase()}. Remise ${P("à l'aéroport d'Oran")}` : `${[localizeValue(car.category, 'fr'), car.seats && `${car.seats} places`].filter(Boolean).join(', ')}. Confirmation sur WhatsApp`}, réservation en ligne.`} />
         <meta property="og:image" key="og-image" content={carShare(car, car.image_url)} />
         <meta name="twitter:image" key="tw-image" content={carShare(car, car.image_url)} />
         <meta property="og:title" key="og-title" content={`${car.name} — ${P('Location à Oran')}`} />
@@ -109,9 +112,9 @@ export default function CarDetail({ car: served, photos: initialPhotos, others =
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: car.name,
-          description: `Location ${car.name} ${P('à Oran')}${car.category ? ` (${car.category})` : ''}. ${P('Sans caution, kilométrage illimité.')}`,
+          description: `Location ${car.name} ${P('à Oran')}${car.category ? ` (${car.category})` : ''}. ${P(isWater(car) ? 'Sans caution.' : 'Sans caution, kilométrage illimité.')}`,
           ...((photos && photos[0]) || car.image_url ? { image: (photos && photos[0]) || car.image_url } : {}),
-          category: 'Location de voiture',
+          category: auto ? 'Location de voiture' : `Location ${String(car.category).toLowerCase()}`,
           brand: { '@type': 'Brand', name: 'Fik Conciergerie' },
           ...(car.resale_price ? { offers: {
             '@type': 'Offer',
@@ -312,11 +315,11 @@ export default function CarDetail({ car: served, photos: initialPhotos, others =
               <p className="text-white/20 text-xs font-body text-center">
                 {t("d.perks_note")}
               </p>
-              <p className="text-xs font-body text-center">
+              {auto && <p className="text-xs font-body text-center">
                 <Link href={agency ? cityHref(agency) : '/location-voiture-aeroport-oran'} className="text-gold-400/80 hover:text-gold-300 underline underline-offset-2">
                   {P(lang === 'ar' ? 'التسليم في مطار وهران ممكن' : lang === 'en' ? 'Delivery at Oran airport available' : es(lang, `Livraison possible à l'aéroport d'Oran`))}
                 </Link>
-              </p>
+              </p>}
             </div>
           </div>
 
@@ -335,7 +338,7 @@ export default function CarDetail({ car: served, photos: initialPhotos, others =
                     </div>
                     <div className="p-3.5 md:p-4">
                       <h3 className="font-body text-white font-semibold text-sm md:text-base leading-tight line-clamp-1">{c.name}</h3>
-                      <p className="text-white/50 text-xs mt-1 line-clamp-1">{[`${c.seats || 5} ${t('b.places').toLowerCase()}`, localizeValue(c.fuel, lang)?.toLowerCase()].filter(Boolean).join(' · ')}</p>
+                      <p className="text-white/50 text-xs mt-1 line-clamp-1">{[(c.seats || isCar(c)) && `${c.seats || 5} ${t('b.places').toLowerCase()}`, localizeValue(c.fuel, lang)?.toLowerCase()].filter(Boolean).join(' · ')}</p>
                       <p className="mt-2 text-gold-400 font-bold tabular-nums">{Number(c.resale_price).toLocaleString('fr-FR')} {c.currency === 'EUR' ? '€' : 'DA'}<span className="text-white/45 font-normal text-xs ms-1">{t('d.perday')}</span></p>
                       <AltPrice id={c.id} amount={c.resale_price} currency={c.currency} className="block text-white/60 text-xs mt-1" />
                     </div>

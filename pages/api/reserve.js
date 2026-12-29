@@ -17,8 +17,9 @@ export default async function handler(req, res) {
   if (!(age >= min)) return res.status(400).json({ error: 'age', min });
   const minDays = condFor(rules, b.car_id).min_days;
   if (rentalDays(start, end) < minDays) return res.status(400).json({ error: 'duree', min: minDays });
-  const { data: car } = await admin.from('cars').select('id, base_price, resale_price, currency').eq('id', b.car_id).single();
-  if (!car || !visibleCars([car], rules).length) return res.status(404).json({ error: 'Véhicule introuvable' });
+  const { data: car } = await admin.from('cars').select('id, base_price, resale_price, currency, available').eq('id', b.car_id).single();
+  if (!car || car.available === false || !visibleCars([car], rules).length)   // 29/12 : véhicule retiré du site = plus réservable, même par un vieux lien
+    return res.status(404).json({ error: 'Véhicule introuvable' });
   const { data: clash } = await admin.from('bookings').select('id').eq('car_id', car.id).in('status', ['CONFIRMED', 'ACTIVE', 'ACCEPTED']).lte('start_date', end).gte('end_date', start).limit(1);
   if (clash?.length) return res.status(409).json({ error: 'clash' });
   const { data, error } = await admin.from('bookings').insert([{

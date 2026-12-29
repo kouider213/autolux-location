@@ -9,8 +9,9 @@ import Footer from '../components/Footer';
 import { es } from '../lib/es';
 import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
-import { visibleCars } from '../lib/agencies';
-import { minAgeFor, passportFor } from '../lib/rules';
+import { money, visibleCars } from '../lib/agencies';
+import { hasGearbox, isCar } from '../lib/vehicleKinds';
+import { condFor, minAgeFor, passportFor } from '../lib/rules';
 import { localizeValue, useLang } from '../lib/i18n';
 import { carHref } from '../lib/carUrl';
 import { thumb } from '../lib/img';
@@ -39,9 +40,10 @@ export default function ComparePage() {
   const rows = [
     [L('Prix par jour', 'السعر لليوم', 'Price per day'), (c) => `${Number(c.resale_price).toLocaleString('fr-FR')} ${c.currency === 'EUR' ? '€' : 'DA'}`, (c) => low !== null && Number(c.resale_price) === low && L('Le moins cher', 'الأرخص', 'Lowest price')],
     [L('Places', 'المقاعد', 'Seats'), (c) => c.seats || 5, (c) => big !== null && (Number(c.seats) || 5) === big && L('Le plus de places', 'أكثر مقاعد', 'Most seats')],
-    [L('Boîte', 'ناقل الحركة', 'Gearbox'), (c) => localizeValue(c.transmission || 'Manuelle', lang)],
-    [L('Carburant', 'الوقود', 'Fuel'), (c) => localizeValue(c.fuel || 'Essence', lang)],
+    [L('Boîte', 'ناقل الحركة', 'Gearbox'), (c) => (hasGearbox(c) || isCar(c) ? localizeValue(c.transmission || 'Manuelle', lang) : '—')],
+    [L('Carburant', 'الوقود', 'Fuel'), (c) => (c.fuel || isCar(c) ? localizeValue(c.fuel || 'Essence', lang) : '—')],
     [L('Catégorie', 'الفئة', 'Category'), (c) => localizeValue(c.category, lang)],
+    [L('Caution', 'الكفالة', 'Deposit'), (c) => { const d = condFor(rules, c.id); return d.deposit > 0 ? money(d.deposit, d.cur, lang) : L('Aucune', 'بدون', 'None'); }],
     [L('Âge minimum', 'السن الأدنى', 'Minimum age'), (c) => `${minAgeFor(rules, c.id)} ${L('ans', 'سنة', 'years')}`],
     [L('Passeport', 'جواز السفر', 'Passport'), (c) => (passportFor(rules, c.id) ? L('gardé pendant la location', 'يُحفظ خلال الكراء', 'kept during the rental') : L('vérifié puis rendu', 'يُرجع بعد التحقق', 'checked and returned'))],
   ];

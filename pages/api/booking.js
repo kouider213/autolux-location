@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   }
 
   const { data: car, error: carErr } = await admin.from('cars').select('*').eq('id', carId).single();
-  if (carErr || !car || !visibleCars([car], rules).length) return res.status(404).json({ error: 'Véhicule introuvable' });
+  if (carErr || !car || car.available === false || !visibleCars([car], rules).length) return res.status(404).json({ error: 'Véhicule introuvable' });
 
   // ── Anti double-booking: vérification backend ──────────────
   // Conflit si start_date <= existing end_date ET end_date >= existing start_date

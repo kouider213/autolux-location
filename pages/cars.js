@@ -22,8 +22,8 @@ import CityChips from '../components/CityChips';
 import DateBar from '../components/DateBar';
 import { useTrip } from '../components/TripPrice';
 import CarFinder from '../components/CarFinder';
+import { categoriesOf, hasGearbox, isCar, sameCategory } from '../lib/vehicleKinds';
 
-const CATEGORIES = ['Tous', 'citadine', 'berline', 'SUV', 'familiale', 'utilitaire', 'premium'];
 
 export default function CarsPage({ cars: initialCars }) {
   const { t, lang, rules, P } = useLang();
@@ -40,7 +40,7 @@ export default function CarsPage({ cars: initialCars }) {
   // 19/12 : plusieurs villes → on choisit sa ville d'abord (adresse ?ville=barcelone)
   const cities = citiesOf(rules), [city, setCity] = useState('');
   useEffect(() => { try { setCity(new URLSearchParams(window.location.search).get('ville') || ''); } catch {} }, []);
-  const shownCars = visibleCars(rawCars, rules), cityOk = cities.some(c => c.id === city) ? city : '';
+  const shownCars = visibleCars(rawCars, rules).filter(c => c.available !== false), cityOk = cities.some(c => c.id === city) ? city : '';
   const cars = cityOk ? shownCars.filter(c => cityIdOf(rules, c.id) === cityOk) : shownCars;
   const [bookedCarIds, setBookedCarIds] = useState({});
 
@@ -74,7 +74,7 @@ export default function CarsPage({ cars: initialCars }) {
   };
 
   const filtered = cars.filter(car => {
-    const catMatch   = filter === 'Tous' || car.category === filter;
+    const catMatch   = filter === 'Tous' || sameCategory(car.category, filter);
     const nameMatch  = car.name.toLowerCase().includes(search.toLowerCase());
     return catMatch && nameMatch;
   });
@@ -146,7 +146,7 @@ export default function CarsPage({ cars: initialCars }) {
 
             <DateBar trip={trip} lang={lang} />
 
-            <CarFinder cars={cars} lang={lang} whatsapp={WHATSAPP} />
+            <CarFinder cars={cars.filter(isCar)} lang={lang} whatsapp={WHATSAPP} />
 
             {/* Filters */}
             <div id="voitures" className="scroll-mt-20 sticky top-[68px] md:top-[84px] z-30 bg-[#0d0d0d]/85 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-3 md:p-4 mb-6 md:mb-8 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] md:flex md:items-center md:gap-4 space-y-3 md:space-y-0">
@@ -170,7 +170,7 @@ export default function CarsPage({ cars: initialCars }) {
 
               {/* Mobile : une seule ligne qui défile ; PC : retour à la ligne */}
               <div className="flex gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible -mx-1 px-1 no-scrollbar">
-                {CATEGORIES.filter(cat => cat === 'Tous' || cars.some(c => c.category === cat)).map(cat => (
+                {['Tous', ...categoriesOf(cars)].map(cat => (
                   <button key={cat} onClick={() => setFilter(cat)}
                     className={`flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 capitalize ${
                       filter === cat
@@ -179,7 +179,7 @@ export default function CarsPage({ cars: initialCars }) {
                     }`}>
                     {cat === 'Tous' ? (lang === 'ar' ? 'الكل' : lang === 'en' ? 'All' : es(lang, 'Tous')) : localizeValue(cat, lang)}
                     <span className={`text-[11px] tabular-nums ${filter === cat ? 'text-noir-950/80' : 'text-white/30'}`}>
-                      {cat === 'Tous' ? cars.length : cars.filter(c => c.category === cat).length}
+                      {cat === 'Tous' ? cars.length : cars.filter(c => sameCategory(c.category, cat)).length}
                     </span>
                   </button>
                 ))}
@@ -299,7 +299,7 @@ function CarCard({ car, stay, city, bookedUntil, t, lang, availMode, wa, isFav, 
 
   const specs = (
     <div className="flex items-center gap-1.5 flex-wrap">
-      {[...(city ? [[MapPin, city]] : []), [Fuel, localizeValue(car.fuel, lang)], [Users, `${car.seats} ${t('b.places')}`], [null, car.transmission && localizeValue(car.transmission, lang)]]
+      {[...(city ? [[MapPin, city]] : []), [Fuel, localizeValue(car.fuel, lang)], [Users, car.seats && `${car.seats} ${t('b.places')}`], [null, hasGearbox(car) && localizeValue(car.transmission, lang)]]
         .filter(([, v]) => v).map(([Icon, v]) => (
           <span key={v} className="inline-flex items-center gap-1 text-white/55 text-[11px] bg-white/[0.05] border border-white/[0.06] rounded-full px-2 py-0.5 capitalize">
             {Icon && <Icon size={10} className="text-gold-500/70" />}{v}

@@ -78,6 +78,7 @@ export default async function handler(req, res) {
   cleanPhones(settings).forEach((p) => L.push(`- ${phoneLabel(p, 'fr')} : +${p.number}${p.wa ? ' (WhatsApp)' : ' (appel)'}`));
   L.push('');
   L.push('## LOCATION DE VOITURE — RÈGLES');
+  if (exceptionLines(rules).length) L.push('- ATTENTION : certains véhicules ont leurs propres conditions (voir « Exception »). Pour ceux-là, donne LES LEURS, jamais les générales.');
   if (condIsOrigin(own)) {
     L.push('- Sans caution (aucun dépôt bloqué).');
     L.push('- Acompte de 3 jours pour bloquer un véhicule.');
@@ -92,7 +93,7 @@ export default async function handler(req, res) {
   L.push('');
 
   if (cars.length) {
-    L.push('## VOITURES DE LOCATION DISPONIBLES');
+    L.push('## VÉHICULES EN LOCATION (le genre est écrit pour chacun)');
     cars.forEach(c => L.push(`- ${c.name}${c.ville ? ` (${c.ville})` : ''} — ${c.resale_price ? c.resale_price + ' ' + cur(c.currency) + '/jour' + alt(c.id, c.resale_price, c.currency) : 'prix sur demande'} · ${c.category || ''} ${c.seats ? c.seats + ' places' : ''} ${c.fuel || ''} ${c.transmission || ''}`.replace(/\s+/g, ' ').trim()));
     L.push('');
   }
