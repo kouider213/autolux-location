@@ -3,6 +3,7 @@ import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import Equipment from '../../components/Equipment';
 import { supabase } from '../../lib/db';
 import { Tag, Fuel, Gauge, Calendar, Settings, MapPin, ArrowLeft, MessageCircle, CheckCircle, Car } from 'lucide-react';
 import Navbar from '../../components/Navbar';
@@ -194,6 +195,8 @@ export default function VehicleSaleDetail({ vehicle, photos, others }) {
                   <p className="text-white/55 leading-relaxed text-sm whitespace-pre-wrap">{descTr}</p>
                 </div>
               )}
+
+              <Equipment id={vehicle.id} lang={lang} />
 
               <div className="hidden md:flex flex-col sm:flex-row gap-3 mt-auto pt-2">
                 {!gone ? (

@@ -3,6 +3,7 @@ import { es } from '../../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import Equipment from '../../components/Equipment';
 import { supabase } from '../../lib/db';
 import { MapPin, Maximize, BedDouble, Bath, Building2, ArrowLeft, MessageCircle, ChevronLeft, ChevronRight, Home, Layers, Wallet, KeyRound, CalendarClock } from 'lucide-react';
 import Navbar from '../../components/Navbar';
@@ -245,6 +246,8 @@ export default function PropertyDetail({ property, photos, others }) {
                   <p className="text-white/55 text-sm leading-relaxed whitespace-pre-wrap">{descTr || property.description}</p>
                 </div>
               )}
+
+              <Equipment id={property.id} lang={lang} />
 
               {/* Conditions */}
               {property.conditions && (

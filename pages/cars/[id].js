@@ -6,6 +6,7 @@ import { PUBLIC_CAR } from '../../lib/publicCar';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import Equipment from '../../components/Equipment';
 import { supabase } from '../../lib/db';
 import { Car, Fuel, Users, Settings, ArrowLeft, CalendarCheck, MessageCircle, Wind, Star, CheckCircle, Gauge } from 'lucide-react';
 import Navbar from '../../components/Navbar';
@@ -263,6 +264,8 @@ export default function CarDetail({ car: served, photos: initialPhotos, others =
                   <p className="text-white/65 leading-relaxed text-sm font-body whitespace-pre-line">{P(descTr || car.description).trim()}</p>
                 </div>
               )}
+
+              <Equipment id={car.id} lang={lang} />
 
               {/* Rating if any */}
               {car.rating && (
