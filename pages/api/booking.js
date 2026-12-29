@@ -1,3 +1,4 @@
+import { selfHeaders, selfUrl } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { sendEmail, forAgency, bookingReceivedEmail } from '../../lib/email';
 import { getRules, minAgeFor } from '../../lib/rules';
@@ -78,9 +79,9 @@ export default async function handler(req, res) {
 
   // Notifier Dzaryx en temps réel
   try {
-    await fetch(`${req.headers['x-forwarded-proto'] || 'https'}://${req.headers['host']}/api/notify-dzaryx`, {
+    await fetch(`${selfUrl(req)}/api/notify-dzaryx`, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: selfHeaders(),
       body: JSON.stringify({
         type: 'new_booking',
         data: {

@@ -20,16 +20,10 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // Résout le nom d'utilisateur en email si besoin
-      let email = identifier.trim();
-      if (!email.includes('@')) {
-        const r = await fetch('/api/resolve-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: email }) });
-        const d = await r.json();
-        if (!r.ok || !d.email) { toast.error('Identifiant ou mot de passe incorrect'); setLoading(false); return; }
-        email = d.email;
-      }
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) { toast.error('Identifiant ou mot de passe incorrect'); setLoading(false); return; }
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier, password }) });
+      const d = await r.json().catch(() => ({}));
+      const { error } = r.ok && d.access_token ? await supabase.auth.setSession(d) : { error: true };
+      if (error) { toast.error(r.status === 429 ? 'Trop d’essais. Réessayez dans 10 minutes.' : r.status >= 500 ? 'Erreur, réessayez' : 'Identifiant ou mot de passe incorrect'); setLoading(false); return; }
       toast.success('Connexion réussie');
       router.replace(nextPath());
     } catch { toast.error('Erreur, réessayez'); setLoading(false); }
@@ -40,16 +34,9 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      let email = identifier.trim();
-      if (!email.includes('@')) {
-        const r = await fetch('/api/resolve-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: email }) });
-        const d = await r.json();
-        if (r.ok && d.email) email = d.email;
-      }
-      if (!email.includes('@')) { toast.error('Entrez votre email ou nom d\'utilisateur'); setLoading(false); return; }
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-      if (error) toast.error(error.message);
-      else toast.success('Lien de réinitialisation envoyé par email');
+      if (!identifier.trim()) { toast.error('Entrez votre email ou nom d\'utilisateur'); setLoading(false); return; }
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier, forgot: true }) });
+      if (r.ok) toast.success('Si ce compte existe, un lien de réinitialisation vient de partir par email'); else toast.error('Erreur, réessayez');
     } catch { toast.error('Erreur, réessayez'); }
     setForgot(false); setLoading(false);
   };

@@ -1,17 +1,20 @@
 // Crée un dossier (achat véhicule / immobilier) — statut REQUESTED. Insert public via clé service.
+import { randomInt } from 'node:crypto';
+import { likeSafe, tooMany } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { notifyTelegram, buildNotif } from '../../lib/telegramNotify';
 
 const KIND_FR = { voiture: 'Achat véhicule', immo: 'Immobilier', pack: 'Pack séjour' };
 
 const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const rand = () => Array.from({ length: 4 }, () => REF_CHARS[Math.floor(Math.random() * REF_CHARS.length)]).join('');
+const rand = () => Array.from({ length: 7 }, () => REF_CHARS[randomInt(REF_CHARS.length)]).join('');
 const PREFIX = { immo: 'IMM-', pack: 'PCK-', voiture: 'VTE-' };
 const genRef = (kind) => (PREFIX[kind] || 'VTE-') + rand();
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
   const b = req.body || {};
+  if (tooMany(req, 'demande', 8)) return res.status(429).json({ error: 'Trop de demandes, réessayez dans quelques minutes.' });
   if (!b.client_name && !b.client_phone) return res.status(400).json({ error: 'nom ou téléphone requis' });
   const kind = ['immo', 'pack', 'voiture'].includes(b.kind) ? b.kind : 'voiture';
 
@@ -39,7 +42,7 @@ export default async function handler(req, res) {
   if (b.referral_code) {
     try {
       const code = String(b.referral_code).trim().toUpperCase();
-      const { data: rf } = await admin.from('referrals').select('id, uses').ilike('code', code).maybeSingle();
+      const { data: rf } = await admin.from('referrals').select('id, uses').ilike('code', likeSafe(code)).maybeSingle();
       if (rf) await admin.from('referrals').update({ uses: (rf.uses || 0) + 1 }).eq('id', rf.id);
     } catch { /* ignore */ }
   }

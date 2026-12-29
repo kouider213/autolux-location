@@ -8,10 +8,24 @@ const IBRAHIM_BACKEND = (process.env.IBRAHIM_BACKEND_URL || 'https://ibrahim-bac
 const BACKENDS = [IBRAHIM_BACKEND, ...(process.env.IBRAHIM_BACKEND_BACKUPS || 'https://dzaryx-backend-backup.onrender.com').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean)];
 const WEBHOOK_SECRET  = process.env.IBRAHIM_WEBHOOK_SECRET;
 
+import { supabaseAdmin } from '../../lib/supabase';
+import { tooMany } from '../../lib/lookup';
+import { isAdminRequest } from '../../lib/adminAuth';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
-  const { type, data } = req.body;
+  let { type, data } = req.body || {};
+  // 29/12 : n'importe qui pouvait envoyer une fausse « nouvelle réservation » (et faire sonner Kouider). Depuis un navigateur, on n'accepte que
+  // l'identifiant d'une réservation créée à l'instant, et on relit NOUS-MÊMES ses informations.
+  const inside = await isAdminRequest(req);   // Dzaryx, le site lui-même, ou l'écran admin connecté
+  if (!inside) {
+    const id = String(data?.booking_id || ''), admin = supabaseAdmin();
+    if (type !== 'new_booking' || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id) || !admin || tooMany(req, 'notify', 6)) return res.status(200).json({ ok: true, skipped: true });
+    const { data: b } = await admin.from('bookings').select('id, client_name, client_phone, client_age, start_date, end_date, final_price, notes, created_at, cars(name)').eq('id', id).maybeSingle();
+    if (!b || Date.now() - Date.parse(b.created_at) > 15 * 60_000) return res.status(200).json({ ok: true, skipped: true });
+    data = { car_name: b.cars?.name, client_name: b.client_name, client_phone: b.client_phone, client_age: b.client_age, start_date: b.start_date, end_date: b.end_date, total: b.final_price, notes: b.notes, booking_id: b.id };
+  }
 
   try {
     if (!WEBHOOK_SECRET) {

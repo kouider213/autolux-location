@@ -1,5 +1,6 @@
 // Soumission d'un avis. Si bookingId fourni + réservation valide → avis VÉRIFIÉ.
 // Sinon → avis simple (non vérifié), modéré par l'admin avant publication.
+import { selfHeaders, selfUrl } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { notifyTelegram, buildNotif } from '../../lib/telegramNotify';
 
@@ -41,8 +42,8 @@ export default async function handler(req, res) {
   }), ins?.id ? [[{ text: '✅ Publier', data: `rv:ok:${ins.id}` }, { text: '🗑️ Supprimer', data: `rv:del:${ins.id}` }]] : undefined).catch(() => {});
 
   // Notifie Dzaryx (non bloquant)
-  fetch(`${req.headers['x-forwarded-proto'] || 'https'}://${req.headers['host']}/api/notify-dzaryx`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+  fetch(`${selfUrl(req)}/api/notify-dzaryx`, {
+    method: 'POST', headers: selfHeaders(),
     body: JSON.stringify({ type: 'new_review', data: { client_name: name, rating: r, comment, verified } }),
   }).catch(() => {});
 

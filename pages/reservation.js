@@ -436,7 +436,7 @@ export default function ReservationPage({ cars: initialCars }) {
             car_name: selectedCar?.name, client_name: form.name,
             client_phone: form.phone, client_age: form.age, client_birth: birthFr(form.birth),
             start_date: form.startDate, end_date: form.endDate,
-            total, notes: fullNotes,
+            total, notes: fullNotes, booking_id: newBookingId,
           },
         }),
       }).catch(() => {});

@@ -10,7 +10,6 @@ import { slugify } from '../../lib/blog';
 import { translateMany } from '../../lib/autoTranslate';
 import { adminFetch } from '../../lib/adminFetch';
 
-const BACKEND = process.env.NEXT_PUBLIC_IBRAHIM_BACKEND || 'https://ibrahim-backend-production.up.railway.app';
 
 const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none transition-colors";
 const emptyPost = { slug: '', title_fr: '', title_ar: '', excerpt_fr: '', excerpt_ar: '', body_fr: '', body_ar: '', cover_url: '', published: false };
@@ -28,7 +27,7 @@ export default function AdminBlogPage() {
     if (!topic.trim()) { toast.error('Donne un sujet'); return; }
     setGenState('writing');
     try {
-      const r = await fetch(`${BACKEND}/api/blog-generate`, {
+      const r = await adminFetch('/api/blog-draft', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic }),
       });

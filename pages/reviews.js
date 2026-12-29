@@ -40,18 +40,11 @@ export default function ReviewsPage({ reviews: initialReviews }) {
       toast.error('Merci de remplir tous les champs'); return;
     }
     setSubmitting(true);
-    const { error } = await supabase.from('reviews').insert([{
-      client_name: form.client_name, rating: form.rating, comment: form.comment, approved: false,
-    }]);
+    const error = await fetch('/api/submit-review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clientName: form.client_name, rating: form.rating, comment: form.comment }) }).then((r) => !r.ok, () => true);
     setSubmitting(false);
     if (error) { toast.error("Erreur lors de l'envoi"); return; }
     setSubmitted(true);
     toast.success(t('rv.thanks'));
-    // Notify Dzaryx
-    fetch('/api/notify-dzaryx', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'new_review', data: { client_name: form.client_name, rating: form.rating, comment: form.comment } }),
-    }).catch(() => {});
   };
 
   return (

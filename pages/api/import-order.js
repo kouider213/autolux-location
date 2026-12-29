@@ -1,14 +1,16 @@
 // Suivi public d'une commande d'importation par numéro (ou téléphone/email).
 // Clé service. Retourne un payload SANITISÉ (pas de notes_admin, téléphone masqué).
 import { supabaseAdmin } from '../../lib/supabase';
+import { digits, likeSafe, sameName, tooMany } from '../../lib/lookup';
 
-const digits = (s) => String(s || '').replace(/\D/g, '');
 const maskPhone = (p) => { const d = digits(p); return d.length >= 4 ? `••• ••• ${d.slice(-3)}` : null; };
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
   const q = String(req.body?.query || req.body?.ref || '').trim();
   if (q.length < 4) return res.status(400).json({ error: 'recherche trop courte' });
+
+  if (tooMany(req, 'import', 20, 10, true)) return res.status(429).json({ error: 'Trop de recherches, réessayez dans quelques minutes.' });
 
   const admin = supabaseAdmin();
   if (!admin) return res.status(500).json({ error: 'config serveur' });
@@ -25,15 +27,17 @@ export default async function handler(req, res) {
   }
   // 2) par email
   if (!order && isEmail) {
-    const { data } = await admin.from('import_orders').select('*').ilike('client_email', q).order('created_at', { ascending: false }).limit(1);
+    const { data } = await admin.from('import_orders').select('*').ilike('client_email', likeSafe(q)).order('created_at', { ascending: false }).limit(1);
     if (data?.[0]) order = data[0];
   }
   // 3) par téléphone (8 derniers chiffres)
-  if (!order && qDigits.length >= 6) {
+  if (!order && qDigits.length >= 8) {
     const { data } = await admin.from('import_orders').select('*').order('created_at', { ascending: false }).limit(400);
     order = (data || []).find(o => digits(o.client_phone).slice(-8) === qDigits.slice(-8)) || null;
   }
 
+  if (order && order.order_ref !== refUpper && !sameName(req.body?.name, order.client_name)) order = null;   // téléphone ou e-mail : il faut aussi le nom
+  if (!order) tooMany(req, 'import', 20);
   if (!order) return res.status(200).json({ ok: true, order: null });
 
   // Sanitise (jamais notes_admin, téléphone masqué)

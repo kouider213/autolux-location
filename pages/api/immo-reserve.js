@@ -1,4 +1,5 @@
 // Demande de réservation d'un bien à louer. Le serveur relit le bien, le prix et les dates prises : la page ne décide de rien.
+import { selfHeaders, selfUrl } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { StayError, requestStay } from '../../lib/stayStore';
 import { afterRequest } from '../../lib/stayAfter';
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
     const done = again ? { notified: true } : await afterRequest(stay, property);
     if (!again && !done.notified) console.error('[immo-reserve] Telegram pas prévenu');
     // Dzaryx : copie dans l'app (le message Telegram à boutons est déjà parti ci-dessus)
-    if (!again && process.env.VERCEL) await fetch('https://fikconciergerie.com/api/notify-dzaryx', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'immo_booking', data: { id: stay.id, title: stay.title, client_name: stay.name, start_date: stay.from, end_date: stay.to, notified: done.notified } }), signal: AbortSignal.timeout(6000) }).catch(() => {});
+    if (!again && process.env.VERCEL) await fetch(`${selfUrl(req)}/api/notify-dzaryx`, { method: 'POST', headers: selfHeaders(), body: JSON.stringify({ type: 'immo_booking', data: { id: stay.id, title: stay.title, client_name: stay.name, start_date: stay.from, end_date: stay.to, notified: done.notified } }), signal: AbortSignal.timeout(6000) }).catch(() => {});
     return res.status(200).json({ ok: true, id: stay.id, total: stay.total, currency: stay.currency });
   } catch (e) {
     if (e instanceof StayError) return res.status(e.status).json({ error: e.code });

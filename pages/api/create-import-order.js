@@ -1,15 +1,18 @@
 // Crée une commande d'importation véhicule (statut REQUESTED) depuis le formulaire public.
 // Clé service (contourne la RLS). Retourne le numéro de commande + lien de suivi.
+import { randomInt } from 'node:crypto';
+import { likeSafe, tooMany } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { notifyTelegram, buildNotif } from '../../lib/telegramNotify';
 
 const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans I/O/0/1 (lisibilité)
-const genRef = () => 'IMP-' + Array.from({ length: 5 }, () => REF_CHARS[Math.floor(Math.random() * REF_CHARS.length)]).join('');
+const genRef = () => 'IMP-' + Array.from({ length: 7 }, () => REF_CHARS[randomInt(REF_CHARS.length)]).join('');
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
 
   const b = req.body || {};
+  if (tooMany(req, 'demande', 8)) return res.status(429).json({ error: 'Trop de demandes, réessayez dans quelques minutes.' });
   if (!b.client_name && !b.client_phone) return res.status(400).json({ error: 'nom ou téléphone requis' });
 
   const admin = supabaseAdmin();
@@ -50,7 +53,7 @@ export default async function handler(req, res) {
   if (b.referral_code) {
     try {
       const code = String(b.referral_code).trim().toUpperCase();
-      const { data: rf } = await admin.from('referrals').select('id, uses').ilike('code', code).maybeSingle();
+      const { data: rf } = await admin.from('referrals').select('id, uses').ilike('code', likeSafe(code)).maybeSingle();
       if (rf) await admin.from('referrals').update({ uses: (rf.uses || 0) + 1 }).eq('id', rf.id);
     } catch { /* ignore */ }
   }

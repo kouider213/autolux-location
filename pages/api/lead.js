@@ -1,5 +1,6 @@
 // Enregistre un lead (client intéressé par immo / vente voiture / pack) AVANT WhatsApp.
 // Insert public via clé service (RLS écriture = authenticated). Best-effort, jamais bloquant.
+import { selfHeaders, selfUrl } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { notifyTelegram, buildNotif, waLink } from '../../lib/telegramNotify';
 
@@ -53,8 +54,8 @@ export default async function handler(req, res) {
       b.notes ? `📝 ${b.notes}` : '',
       `→ Voir dans DEMANDES`,
     ].filter(Boolean).join('\n');
-    await fetch(`${req.headers['x-forwarded-proto'] || 'https'}://${req.headers['host']}/api/notify-dzaryx`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+    await fetch(`${selfUrl(req)}/api/notify-dzaryx`, {
+      method: 'POST', headers: selfHeaders(),
       body: JSON.stringify({ type: 'new_lead', data: { message: msg } }),
     });
   } catch { /* non-bloquant */ }

@@ -47,6 +47,7 @@ export default async function handler(req, res) {
       .select('state_type, photos, damage_boxes, damages, severity, accident, ai_description, created_at')
       .eq('client_name', booking.client_name)
       .eq('car_name', carName)
+      .is('booking_id', null)
       .order('created_at', { ascending: true });
     states = byNames.data || [];
   }

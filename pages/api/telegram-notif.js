@@ -1,6 +1,7 @@
 // 13/11 : boutons du bot « Fik Conciergerie Notifs » (Kouider : « on peut le connecter à Dzaryx ? »).
 // Telegram appelle cette route quand il appuie sur ✅ Accepter / ❌ Refuser (réservation) ou ✅ Publier / 🗑️ Supprimer (avis).
 // Sécurité : en-tête secret posé au setWebhook (dérivé de INTERNAL_API_TOKEN) + seul SON chat Telegram est obéi.
+import { selfHeaders, selfUrl } from '../../lib/lookup';
 import crypto from 'crypto';
 import { supabaseAdmin } from '../../lib/supabase';
 import { getRules } from '../../lib/rules';
@@ -82,7 +83,7 @@ export default async function handler(req, res) {
         cal = c?.success ? ' · agenda ✅' : ' · ⚠️ agenda pas créé';
       }
       // Dzaryx est prévenu (il connaît le nouveau statut pour la suite : WhatsApp de confirmation, bouclier…)
-      fetch(`${SITE}/api/notify-dzaryx`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'booking_status', data: { id, status: accept ? 'CONFIRMED' : 'REJECTED', car_name: b.cars?.name, client_name: b.client_name, via: 'bouton Telegram' } }) }).catch(() => {});
+      fetch(`${selfUrl(req)}/api/notify-dzaryx`, { method: 'POST', headers: selfHeaders(), body: JSON.stringify({ type: 'booking_status', data: { id, status: accept ? 'CONFIRMED' : 'REJECTED', car_name: b.cars?.name, client_name: b.client_name, via: 'bouton Telegram' } }) }).catch(() => {});
       await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: accept ? '✅ Acceptée' : '❌ Refusée' });
       const wa = accept ? (waLink(b.client_phone) ? { confirm: `${waLink(b.client_phone)}?text=${encodeURIComponent(confirmFor(b, Math.round(Number(d.finalPrice ?? b.final_price ?? 0)), await getRules(admin)))}` } : null) : waLink(b.client_phone) ? { autre: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'autre'))}`, complet: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'complet'))}` } : null;
       await done(cq, accept ? `✅ ACCEPTÉE à ${hhmm()} — email au client${cal}.${wa ? ' WhatsApp de confirmation prêt : appuie 👇' : ' Pense au WhatsApp de confirmation.'}` : `❌ REFUSÉE à ${hhmm()} — email « indisponible » au client.${wa ? ' Choisis le message WhatsApp 👇 : 🚗 autre véhicule ou 📅 complet à ces dates' : ''}`, true, wa);

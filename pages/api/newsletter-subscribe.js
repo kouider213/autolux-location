@@ -1,4 +1,5 @@
 // Inscription newsletter (public). Email + langue. Anti-doublon via index unique.
+import { likeSafe } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { sendEmail, newsletterWelcomeEmail } from '../../lib/email';
 import { notifyTelegram, buildNotif } from '../../lib/telegramNotify';
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
     if (/duplicate key|already exists/i.test(error.message)) {
       isNew = false;
       // Déjà inscrit → on réactive (au cas où désabonné) — idempotent
-      await admin.from('newsletter_subscribers').update({ status: 'active', lang }).ilike('email', clean);
+      await admin.from('newsletter_subscribers').update({ status: 'active', lang }).ilike('email', likeSafe(clean));
     } else {
       console.error('[newsletter]', error.message);
       return res.status(500).json({ error: 'Erreur serveur' });

@@ -31,6 +31,9 @@ export default function MesReservations() {
   const ar = lang === 'ar', en = lang === 'en';
   const L = (fr, arT, enT) => (ar ? arT : en ? enT : es(lang, fr));
   const [phone, setPhone]   = useState('');
+  const [name, setName]     = useState('');
+  // un numéro de dossier suffit ; un téléphone ou un e-mail, que d'autres connaissent, demande aussi le nom (29/12)
+  const q = phone.trim(), isRef = /^(VTE|IMM|PCK|IMP)-/i.test(q) || /^[0-9a-f]{8}$/i.test(q.replace(/[\s#-]/g, '')) && !/^0\d{7}$/.test(q), needName = q.length >= 4 && !isRef;
   const [list, setList]     = useState(null);
   const [imports, setImports] = useState([]);
   const [dossiers, setDossiers] = useState([]);
@@ -39,13 +42,14 @@ export default function MesReservations() {
   const [err, setErr]       = useState('');
 
   const search = async () => {
-    if (phone.trim().length < 4) return;
+    if (q.length < 4) return;
+    if (needName && name.trim().length < 3) { setErr(L('Ajoutez votre nom, pour protéger vos informations.', 'أضف اسمك لحماية معلوماتك.', 'Add your name, to protect your information.')); return; }
     setErr(''); setLoad(true); setList(null); setImports([]); setDossiers([]); setStays([]);
     try {
       const [rb, ri, rd] = await Promise.all([
-        fetch('/api/my-bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone }) }),
-        fetch('/api/import-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone }) }),
-        fetch('/api/dossier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone }) }),
+        fetch('/api/my-bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone, name }) }),
+        fetch('/api/import-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone, name }) }),
+        fetch('/api/dossier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: phone, name }) }),
       ]);
       if (!rb.ok) throw new Error(String(rb.status));
       const db = await rb.json();
@@ -91,6 +95,11 @@ export default function MesReservations() {
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
             </button>
           </div>
+
+          {needName && (
+            <input aria-label={L('Votre nom', 'اسمك', 'Your name')} value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && search()} autoComplete="name"
+              placeholder={L('Votre nom, comme sur la réservation', 'اسمك كما في الحجز', 'Your name, as on the booking')} className="input-dark w-full py-3 px-4 text-base sm:text-sm -mt-5 mb-8" />
+          )}
 
           {err && <p role="alert" className="text-amber-400 text-sm text-center mb-6">{err}</p>}
 
