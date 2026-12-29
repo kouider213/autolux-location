@@ -129,7 +129,7 @@ function AnimCounter({ to, suffix }) {
   useEffect(() => {
     setV(to);
     const el = ref.current;
-    if (!el || !to || !('IntersectionObserver' in window)) return;
+    if (!el || !(to >= 10) || !('IntersectionObserver' in window)) return;   // 29/12 : « 7/7 » et « 1 h » passaient par « 6/7 » et « 0 h » → les petits nombres ne s'animent pas
     let raf;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
