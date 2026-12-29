@@ -353,6 +353,8 @@ function ShowcaseCarousel({ items, render }) {
 /* ── Coming soon block ── */
 
 /* ── Main ── */
+import GoogleReviews from '../components/GoogleReviews';
+
 export default function Home({ cars: initialCars, reviews: initialReviews, vehiclesSale: initialSale, properties: initialProps, packs: initialPacks, reviewStats }) {
   const { t, lang, rules, P } = useLang();
   const settings = useSettings();
@@ -940,6 +942,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   </div>
                 ))}
               </div>
+              <GoogleReviews max={3} className="mt-12" />
               <div className="text-center mt-10">
                 <Link prefetch={false} href="/reviews" className="btn-ghost text-sm text-white/35 hover:text-white font-body">
                   {t('home.rev_all')} <ArrowRight size={13} />

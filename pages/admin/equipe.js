@@ -1,198 +1,89 @@
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Users, Loader2, Plus, KeyRound, Mail, Trash2, ShieldCheck, Save } from 'lucide-react';
+import { Users, Loader2, Plus, KeyRound, Mail, Trash2, UserCog, Send } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
-import { supabase } from '../../lib/supabase';
+import { askOk } from '../../components/AdminDialog';
+import { adminFetch } from '../../lib/adminFetch';
 
-const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none transition-colors";
-const ROLES = ['admin'];
+const card = 'bg-[#141414] border border-white/[0.07] rounded-2xl p-5';
+const input = 'w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-3 text-white text-base sm:text-sm placeholder-white/25 outline-none transition-colors';
+const gold = 'inline-flex items-center justify-center gap-2 text-sm font-bold bg-gold-500 text-noir-950 rounded-xl px-5 min-h-[44px] disabled:opacity-50';
+const soft = 'inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 border border-white/10 rounded-xl px-3.5 min-h-[44px] hover:text-white disabled:opacity-50';
+const F = ({ label, ...p }) => <label className="block"><span className="block text-white/55 text-xs font-semibold mb-1.5">{label}</span><input {...p} className={input} /></label>;
+const seen = (d) => { if (!d) return 'Jamais connecté'; const n = Math.floor((Date.now() - Date.parse(d)) / 86_400_000); return n < 1 ? 'Connecté aujourd’hui' : n < 60 ? `Dernière connexion il y a ${n} jour${n > 1 ? 's' : ''}` : `Dernière connexion il y a ${Math.floor(n / 30)} mois`; };
+const EMPTY = { name: '', username: '', email: '' };
 
 export default function AdminEquipePage() {
-  const [allowed, setAllowed] = useState(null); // null=loading, true/false
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [nf, setNf] = useState({ name: '', username: '', email: '', password: '', role: 'admin' });
-  const [creating, setCreating] = useState(false);
-
-  const token = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
-
-  const call = async (action, payload) => {
-    const r = await fetch('/api/admin-users', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
-      body: JSON.stringify({ action, payload }),
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || 'erreur');
-    return d;
+  const [users, setUsers] = useState(null), [err, setErr] = useState(''), [nf, setNf] = useState(EMPTY), [busy, setBusy] = useState('');
+  const call = async (action, payload, okText) => {
+    setBusy(action + (payload?.id || ''));
+    try {
+      const r = await adminFetch('/api/admin-users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, payload }) }), d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Erreur, réessayez.');
+      if (okText) toast.success(okText);
+      if (action === 'list') setUsers(d.users || []); else await call('list');
+      return d;
+    } catch (e) { if (action === 'list' && !users) setErr(e.message); else toast.error(e.message); return null; } finally { setBusy(''); }
   };
-
-  const load = async () => {
-    setLoading(true);
-    try { const d = await call('list'); setUsers(d.users || []); setAllowed(true); }
-    catch (e) { if (/suprême|autorisé/i.test(e.message)) setAllowed(false); else toast.error(e.message); }
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!data?.user) { setAllowed(false); setLoading(false); return; }
-      const { data: p } = await supabase.from('profiles').select('is_super, role').eq('id', data.user.id).single();
-      if (p?.is_super) load(); else { setAllowed(false); setLoading(false); }
-    });
-  }, []);
-
-  const create = async () => {
-    if (!nf.name || !nf.email || !nf.password) { toast.error('Nom + email + mot de passe requis'); return; }
-    setCreating(true);
-    try { await call('create', nf); toast.success('Admin créé'); setNf({ name: '', username: '', email: '', password: '', role: 'admin' }); await load(); }
-    catch (e) { toast.error(e.message); }
-    setCreating(false);
-  };
-
-  const resetPwd = async (id, password) => {
-    try { await call('reset-password', { id, password }); toast.success('Mot de passe réinitialisé ✅'); return true; }
-    catch (e) { toast.error(e.message); return false; }
-  };
-  const changeEmail = async (id, email) => {
-    try { await call('update-email', { id, email }); toast.success('Email changé ✅'); await load(); return true; }
-    catch (e) { toast.error(e.message); return false; }
-  };
-  const saveRow = async (u, patch) => {
-    try { await call('update-profile', { id: u.id, ...patch }); setUsers(us => us.map(x => x.id === u.id ? { ...x, ...patch } : x)); toast.success('Enregistré'); }
-    catch (e) { toast.error(e.message); }
-  };
-  const del = async (id) => {
-    try { await call('delete', { id }); toast.success('Compte supprimé'); setUsers(us => us.filter(x => x.id !== id)); }
-    catch (e) { toast.error(e.message); }
-  };
-
-  if (allowed === false) return (
-    <AdminLayout title="Équipe">
-      <div className="max-w-md mx-auto bg-[#141414] border border-white/[0.07] rounded-2xl p-8 text-center text-white/50 text-sm mt-10">
-        🔒 Réservé à l'administrateur suprême.
-      </div>
-    </AdminLayout>
-  );
+  useEffect(() => { call('list'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const create = async (e) => { e.preventDefault(); const d = await call('create', nf); if (d) { setNf(EMPTY); if (d.sent) toast.success('Compte créé, l’invitation est partie par e-mail'); else toast.error('Compte créé, mais l’e-mail n’est pas parti. Appuyez sur « Renvoyer le lien ».', { duration: 9000 }); } };
 
   return (
     <AdminLayout title="Équipe & accès">
       <Head><title>Équipe — Admin</title></Head>
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gold-500/10 flex items-center justify-center"><Users size={18} className="text-gold-500" /></div>
-          <div>
-            <h1 className="font-display text-xl font-bold text-white">Équipe & accès</h1>
-            <p className="text-white/30 text-sm">Gère les comptes admin. Les mots de passe sont chiffrés (non visibles) — tu peux les réinitialiser.</p>
-          </div>
-        </div>
-
-        {/* Ajouter un admin */}
-        <div className="bg-[#141414] border border-white/[0.07] rounded-2xl p-5 space-y-3">
-          <h2 className="text-white font-bold text-sm flex items-center gap-2"><Plus size={15} className="text-gold-500" />Ajouter un accès (employé / admin)</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
-            <input value={nf.name} onChange={e => setNf(f => ({ ...f, name: e.target.value }))} placeholder="Nom" className={inputCls} />
-            <input value={nf.username} onChange={e => setNf(f => ({ ...f, username: e.target.value }))} placeholder="Nom d'utilisateur (login)" className={inputCls} />
-            <select value={nf.role} onChange={e => setNf(f => ({ ...f, role: e.target.value }))} className={inputCls}>
-              {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-            </select>
-            <input value={nf.email} onChange={e => setNf(f => ({ ...f, email: e.target.value }))} placeholder="Email" className={inputCls} />
-            <input value={nf.password} onChange={e => setNf(f => ({ ...f, password: e.target.value }))} placeholder="Mot de passe (8 caractères ou plus)" className={inputCls} />
-            <button onClick={create} disabled={creating} className="flex items-center justify-center gap-2 text-sm font-bold bg-gold-500 text-noir-950 rounded-xl px-5 py-2.5 disabled:opacity-50">
-              {creating ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}Créer
-            </button>
-          </div>
-        </div>
-
-        {/* Liste */}
-        {loading ? (
-          <div className="py-16 flex justify-center"><Loader2 size={24} className="animate-spin text-gold-500" /></div>
-        ) : (
-          <div className="space-y-3">
-            {users.map(u => (
-              <AdminRow key={u.id} u={u} onResetPwd={resetPwd} onChangeEmail={changeEmail} onDelete={del} onSave={saveRow} />
-            ))}
-          </div>
-        )}
+      <div className="max-w-3xl mx-auto space-y-5">
+        {err ? <p className={`${card} text-center text-white/60 text-sm`}>{err}</p> : !users ? <div className="py-20 flex justify-center"><Loader2 size={24} className="animate-spin text-gold-500" /></div> : <>
+          <p className="text-white/55 text-sm leading-relaxed">Chaque personne de cette liste peut ouvrir toute l’administration : clients, réservations et chiffres. Supprimez les comptes qui ne servent plus.</p>
+          {users.map((u) => <Person key={u.id} u={u} call={call} busy={busy} />)}
+          <form onSubmit={create} className={`${card} space-y-3.5`}>
+            <div><h2 className="text-white font-bold text-base flex items-center gap-2"><Plus size={16} className="text-gold-500" />Ajouter une personne</h2>
+              <p className="text-white/50 text-sm mt-1 leading-relaxed">Elle reçoit un e-mail et choisit elle-même son mot de passe.</p></div>
+            <div className="grid sm:grid-cols-3 gap-3">
+              <F label="Nom" required value={nf.name} onChange={(e) => setNf({ ...nf, name: e.target.value })} />
+              <F label="Nom d’utilisateur" autoCapitalize="none" value={nf.username} onChange={(e) => setNf({ ...nf, username: e.target.value })} />
+              <F label="E-mail" type="email" required value={nf.email} onChange={(e) => setNf({ ...nf, email: e.target.value })} />
+            </div>
+            <button disabled={!!busy} className={gold}>{busy === 'create' ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}Inviter</button>
+          </form>
+        </>}
       </div>
     </AdminLayout>
   );
 }
 
-function AdminRow({ u, onResetPwd, onChangeEmail, onDelete, onSave }) {
-  const [panel, setPanel] = useState(null); // 'pwd' | 'email' | 'del' | null
-  const [pwd, setPwd] = useState('');
-  const [email, setEmail] = useState(u.email || '');
-  const [busy, setBusy] = useState(false);
-
-  const doPwd = async () => {
-    if (pwd.length < 8) { toast.error('8 caractères minimum'); return; }
-    setBusy(true); const ok = await onResetPwd(u.id, pwd); setBusy(false);
-    if (ok) { setPwd(''); setPanel(null); }
+function Person({ u, call, busy }) {
+  const [panel, setPanel] = useState(''), [v, setV] = useState({}), open = (p) => { setPanel(panel === p ? '' : p); setV({ email: u.email, name: u.name, username: u.username, password: '' }); };
+  const save = async (e) => {
+    e.preventDefault();
+    const ok = panel === 'pwd' ? await call('reset-password', { id: u.id, password: v.password }, 'Mot de passe changé, ses appareils sont déconnectés')
+      : panel === 'mail' ? await call('update-email', { id: u.id, email: v.email.trim() }, 'E-mail changé') : await call('update-profile', { id: u.id, name: v.name.trim(), username: v.username.trim() }, 'Enregistré');
+    if (ok) setPanel('');
   };
-  const doEmail = async () => {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast.error('Email invalide'); return; }
-    setBusy(true); const ok = await onChangeEmail(u.id, email); setBusy(false);
-    if (ok) setPanel(null);
-  };
-
+  const del = async () => { if (await askOk(`Supprimer le compte de ${u.name || u.email} ?\nCette personne ne pourra plus entrer dans l’administration. Les réservations et les clients ne bougent pas. Un compte supprimé ne se récupère pas.`, { ok: 'Supprimer', danger: true })) call('delete', { id: u.id }, 'Compte supprimé'); };
   return (
-    <div className="bg-[#141414] border border-white/[0.07] rounded-2xl p-4">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-white font-semibold text-sm">{u.name || '—'}</p>
-            {u.is_super && <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-gold-500/15 text-gold-400">Admin suprême</span>}
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/[0.06] text-white/50">{u.role}</span>
-          </div>
-          <p className="text-white/45 text-xs mt-1">✉️ {u.email}</p>
-          {u.username && <p className="text-white/35 text-xs">👤 {u.username}</p>}
-        </div>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <button onClick={() => { setPanel(panel === 'pwd' ? null : 'pwd'); setPwd(''); }} className="flex items-center gap-1 text-xs font-semibold text-gold-400 bg-gold-500/10 hover:bg-gold-500/20 rounded-lg px-2.5 py-1.5"><KeyRound size={13} />Mot de passe</button>
-          <button onClick={() => { setPanel(panel === 'email' ? null : 'email'); setEmail(u.email || ''); }} className="flex items-center gap-1 text-xs font-semibold text-white/60 hover:text-white border border-white/10 rounded-lg px-2.5 py-1.5"><Mail size={13} />Email</button>
-          {!u.is_super && <button onClick={() => setPanel(panel === 'del' ? null : 'del')} className="w-8 h-8 rounded-lg bg-white/[0.04] text-white/30 hover:text-red-400 flex items-center justify-center"><Trash2 size={13} /></button>}
-        </div>
+    <div className={`${card} space-y-4`}>
+      <div className="flex items-start gap-3">
+        <span className="w-11 h-11 rounded-full bg-gold-500/15 text-gold-300 font-bold flex items-center justify-center shrink-0">{(u.name || u.email)[0].toUpperCase()}</span>
+        <div className="min-w-0 flex-1"><p className="text-white font-semibold text-base">{u.name || 'Sans nom'}</p>
+          <p className="text-white/55 text-sm break-all">{u.email}</p>
+          <p className="text-white/40 text-sm mt-0.5">{u.is_super ? 'Administrateur principal' : 'Administrateur'} · {seen(u.last_sign_in)}</p></div>
       </div>
-
-      {/* Panneau mot de passe */}
-      {panel === 'pwd' && (
-        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/[0.05] flex-wrap">
-          <input type="text" value={pwd} onChange={e => setPwd(e.target.value)} placeholder="Nouveau mot de passe (8 caractères ou plus)" className="flex-1 min-w-[180px] bg-white/[0.04] border border-white/[0.07] rounded-lg px-3 py-2 text-white text-sm outline-none" />
-          <button onClick={doPwd} disabled={busy} className="text-xs font-bold bg-gold-500 text-noir-950 rounded-lg px-4 py-2 disabled:opacity-50">{busy ? '…' : 'Définir'}</button>
-          <button onClick={() => setPanel(null)} className="text-white/40 hover:text-white text-xs px-2">Annuler</button>
-        </div>
-      )}
-
-      {/* Panneau email */}
-      {panel === 'email' && (
-        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/[0.05] flex-wrap">
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nouvel@email.com" className="flex-1 min-w-[180px] bg-white/[0.04] border border-white/[0.07] rounded-lg px-3 py-2 text-white text-sm outline-none" />
-          <button onClick={doEmail} disabled={busy} className="text-xs font-bold bg-gold-500 text-noir-950 rounded-lg px-4 py-2 disabled:opacity-50">{busy ? '…' : 'Changer'}</button>
-          <button onClick={() => setPanel(null)} className="text-white/40 hover:text-white text-xs px-2">Annuler</button>
-        </div>
-      )}
-
-      {/* Confirmation suppression */}
-      {panel === 'del' && (
-        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-red-500/15 flex-wrap">
-          <span className="text-red-300 text-xs font-semibold">Supprimer définitivement {u.name} ?</span>
-          <button onClick={() => onDelete(u.id)} className="text-xs font-bold bg-red-500/80 text-white rounded-lg px-4 py-2">Oui, supprimer</button>
-          <button onClick={() => setPanel(null)} className="text-white/40 hover:text-white text-xs px-2">Annuler</button>
-        </div>
-      )}
-
-      {/* Rôle + nom d'utilisateur */}
-      <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/[0.05] flex-wrap">
-        {!u.is_super && (
-          <select value={u.role} onChange={e => onSave(u, { role: e.target.value })} className="bg-white/[0.04] border border-white/[0.07] rounded-lg px-2 py-1.5 text-white text-xs outline-none">
-            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-          </select>
-        )}
-        <input defaultValue={u.username || ''} onBlur={e => e.target.value !== (u.username || '') && onSave(u, { username: e.target.value })}
-          placeholder="nom d'utilisateur (login)" className="bg-white/[0.04] border border-white/[0.07] rounded-lg px-2 py-1.5 text-white text-xs outline-none w-44" />
-        <span className="text-white/20 text-[11px]">enregistré au clic ailleurs</span>
-      </div>
+      {u.is_super ? <a href="/admin/compte" className={soft}><UserCog size={15} />Gérer dans Mon compte</a> : (
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => call('send-link', { id: u.id }, 'Lien envoyé par e-mail')} disabled={!!busy} className={soft}><Send size={15} />Renvoyer le lien</button>
+          <button onClick={() => open('pwd')} className={soft}><KeyRound size={15} />Mot de passe</button>
+          <button onClick={() => open('mail')} className={soft}><Mail size={15} />E-mail</button>
+          <button onClick={() => open('name')} className={soft}><Users size={15} />Nom</button>
+          <button onClick={del} disabled={!!busy} className={`${soft} !text-red-300 !border-red-500/25`}><Trash2 size={15} />Supprimer</button>
+        </div>)}
+      {panel && (
+        <form onSubmit={save} className="border-t border-white/[0.06] pt-4 space-y-3">
+          {panel === 'pwd' && <F label="Nouveau mot de passe (8 caractères ou plus)" autoComplete="new-password" required minLength={8} value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} />}
+          {panel === 'mail' && <F label="Adresse e-mail" type="email" required value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} />}
+          {panel === 'name' && <div className="grid sm:grid-cols-2 gap-3"><F label="Nom" required value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /><F label="Nom d’utilisateur" autoCapitalize="none" value={v.username} onChange={(e) => setV({ ...v, username: e.target.value })} /></div>}
+          <div className="flex gap-2"><button disabled={!!busy} className={gold}>Enregistrer</button><button type="button" onClick={() => setPanel('')} className={soft}>Annuler</button></div>
+        </form>)}
     </div>
   );
 }

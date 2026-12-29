@@ -9,6 +9,7 @@ import Footer from '../components/Footer';
 import { supabase } from '../lib/db';
 import { useLang } from '../lib/i18n';
 import { GOOGLE_REVIEW_URL } from '../lib/google';
+import GoogleReviews from '../components/GoogleReviews';
 
 export default function ReviewsPage({ reviews: initialReviews }) {
   const { t, lang } = useLang();
@@ -106,6 +107,8 @@ export default function ReviewsPage({ reviews: initialReviews }) {
 
         <div className="pb-24 px-5">
           <div className="max-w-6xl mx-auto">
+
+            <GoogleReviews max={9} className="mb-12" />
 
             {/* Reviews : mosaïque (colonnes de hauteurs libres) */}
             {reviews.length === 0 ? (

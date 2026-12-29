@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { useSettings } from '../lib/settings';
 import {
   LayoutDashboard, Car, CalendarCheck, Users, Star,
-  BarChart3, LogOut, Globe, Menu, Bell, Building2, Tag, Settings, FileText, HelpCircle, Newspaper, Package, CalendarRange, Mail, Wallet, Ship, UserPlus, FolderKanban, UserCog, ShieldCheck, Search, Languages, Scale, History,
+  BarChart3, LogOut, Globe, Menu, Bell, Building2, Tag, Settings, FileText, HelpCircle, Newspaper, Package, CalendarRange, Mail, Wallet, Ship, UserPlus, FolderKanban, UserCog, ShieldCheck, Search, Languages, Scale, History, Activity,
 } from 'lucide-react';
 
 const NAV_GROUPS = [
@@ -40,6 +40,7 @@ const NAV_GROUPS = [
   ] },
   { title: 'Réglages', items: [
     { href: '/admin/settings', label: 'Paramètres',     icon: Settings },
+    { href: '/admin/etat',     label: 'État du site',   icon: Activity },
     { href: '/admin/historique', label: 'Corbeille & historique', icon: History },
     { href: '/admin/compte',   label: 'Mon compte',     icon: UserCog },
     { href: '/admin/equipe',   label: 'Équipe & accès', icon: ShieldCheck },
