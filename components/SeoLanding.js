@@ -19,6 +19,7 @@ const BASE = 'https://fikconciergerie.com';
 
 // Page écrite en arabe ou en anglais (pageLang) : ses textes sont affichés tels quels, sans traduction automatique
 const Plain = ({ children }) => children;
+Plain.fikText = true;   // suit aussi les textes choisis depuis Dzaryx
 const WORDS = {
   ar: { cars: 'سياراتنا', seats: (n) => `${n} مقاعد`, day: 'اليوم', faq: 'أسئلة شائعة', home: 'الرئيسية', place: 'وهران، الجزائر', rent: 'كراء' },
   en: { cars: 'Our cars', seats: (n) => `${n} seats`, day: 'day', faq: 'Frequently asked questions', home: 'Home', place: 'Oran, Algeria', rent: 'Rent' },

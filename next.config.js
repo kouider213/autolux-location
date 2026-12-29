@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Balises du site avec les textes choisis depuis Dzaryx (jsx/, lib/tx.js)
+  webpack: (c) => { c.resolve.alias['fik-jsx'] = require('path').join(__dirname, 'jsx'); return c; },
   images: {
     domains: ['res.cloudinary.com', 'images.unsplash.com'],
     unoptimized: true,

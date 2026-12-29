@@ -11,6 +11,7 @@ import { trackPageView, trackEvent } from '../lib/tracker';
 import { altsFor } from '../lib/langPages';
 import { LangProvider, useLang } from '../lib/i18n';
 import { es } from '../lib/es';
+import { setTxOn } from '../lib/tx';
 import AnnouncementBanner from '../components/AnnouncementBanner';
 import CookieBanner from '../components/CookieBanner';
 import FloatingWhatsApp from '../components/FloatingWhatsApp';
@@ -38,6 +39,7 @@ function SkipText() {
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
+  setTxOn(!router.pathname.startsWith('/admin'));   // l'admin montre les textes d'origine
   const path = router.asPath.split(/[?#]/)[0].replace(/^\/(index)?$/, '');   // accueil : Next écrit « /index » à la construction
   const pageUrl = `https://fikconciergerie.com${path}`;
   // Voiture, pack ou véhicule qui n'existe plus : ne pas le laisser dans Google

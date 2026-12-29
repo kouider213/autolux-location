@@ -87,6 +87,9 @@ export default async function handler(req, res) {
   } else condLines(own).forEach(x => L.push(`- ${x}`));
   L.push(`- Âge minimum : ${rules.min_age} ans (exigence assurance, non négociable). Passeport ${rules.passport ? 'conservé pendant la location' : 'vérifié puis rendu'}.`);
   exceptionLines(rules).forEach(x => L.push(`- Exception : ${x}`));
+  if (own.advance) L.push('- Annulation par le client : acompte remboursé s\'il annule au moins 3 jours avant le départ, non remboursé ensuite.');
+  L.push('- Permis algérien : accepté, en cours de validité.');
+  L.push('- Vente de la voiture d\'un client : la commission dépend de la voiture ; le montant exact est donné avant de commencer (ne jamais donner de chiffre).');
   L.push('- Prise et retour : agence de Hay Badr, rue Derbouz Draoua Houari (Oran), ou aéroport d\'Oran (le client donne son n° de vol : on suit le vol, en cas de retard on l\'attend). PAS de livraison à une adresse (hôtel, domicile) : le client vient à l\'agence ou choisit l\'aéroport.');
   (rules.agencies?.list || []).forEach(a => L.push(`- Autre ville : ${a.city} (${countryName(a, 'fr')}) — agence : ${a.address} ; aéroport : ${a.airport}. Une voiture se prend et se rend dans SA ville. Conditions : âge minimum ${a.min_age ?? rules.min_age} ans, passeport ${(a.passport ?? rules.passport) ? 'conservé' : 'vérifié puis rendu'}. ${condLines(condOf(rules, a)).join(' ')}`));
   L.push('- Option à cocher à l\'étape 2 de la réservation : siège bébé / enfant GRATUIT (âge de l\'enfant → coque, siège ou rehausseur, jusqu\'à 3). Prise/retour à l\'agence ou à l\'aéroport. On ne propose PAS de 2e conducteur, de Wi-Fi, de carte SIM ni de « rendre sans faire le plein » : si le client demande, réponds que ce n\'est pas proposé.');

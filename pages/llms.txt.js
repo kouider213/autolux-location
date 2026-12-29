@@ -1,5 +1,7 @@
 // Fiche lue par les IA (ChatGPT, Claude…). 18/12 : page vivante → l'âge et le passeport suivent le réglage unique.
 import { condIsOrigin, condLines, condOf, exceptionLines, getRules, ruleText } from '../lib/rules';
+import { getSettings } from '../lib/settings';
+import { applyTx, pairsOf } from '../lib/tx';
 import { cityHref, countryName, phoneShow } from '../lib/agencies';
 
 const TEXT = `# Fik Conciergerie (FK Location) — Oran, Algérie
@@ -55,7 +57,8 @@ export async function getServerSideProps({ res }) {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
   const towns = (r.agencies?.list || []).map((a) => `- [Location de voiture à ${a.city} (${countryName(a, 'fr')})](https://fikconciergerie.com${cityHref(a)}) : ${a.address} ; aéroport : ${a.airport}${a.whatsapp ? ` ; WhatsApp ${phoneShow(a.whatsapp)}` : ''}${condIsOrigin(condOf(r, a)) ? '' : `. Conditions : ${condLines(condOf(r, a)).join(' ')}`}`).join('\n');
-  res.end(ruleText(TEXT, r).replace(/(- Durée minimum[^\n]*)/, `$1\n${line}`) + (towns ? `\n## Nos autres villes\n${towns}\n` : ''));
+  const tx = pairsOf((await getSettings()).content?.tx, (s) => ruleText(s, r));
+  res.end(ruleText(TEXT, r).split('\n').map((l) => { const [, a, b] = /^((?:- |> |#+ )?)(.*)$/.exec(l); return a + applyTx(b, tx); }).join('\n').replace(/(- Durée minimum[^\n]*)/, `$1\n${line}`) + (towns ? `\n## Nos autres villes\n${towns}\n` : ''));
   return { props: {} };
 }
 

@@ -1,10 +1,14 @@
 import { ImageResponse } from 'next/og';
+import { ruleText } from '../../lib/rules';
+import { applyTx, pairsOf } from '../../lib/tx';
+import { ownRules } from '../../lib/ogSettings';
 
 export const config = { runtime: 'edge' };
 
 // Image de partage (Open Graph) 1200x630 générée dynamiquement.
 // Utilisée comme aperçu quand on partage le lien (WhatsApp, Facebook, etc.).
-export default function handler() {
+export default async function handler() {
+  const { rules, tx } = await ownRules(), w = pairsOf(tx), say = (s) => applyTx(ruleText(s, rules), w);   // conditions et textes choisis
   return new ImageResponse(
     (
       <div
@@ -29,11 +33,11 @@ export default function handler() {
         </div>
 
         <div style={{ fontSize: 34, color: 'rgba(255,255,255,0.55)', marginTop: 18, textAlign: 'center' }}>
-          Voiture · Immobilier · Import · Séjour — Oran, Algérie
+          {say('Voiture · Immobilier · Import · Séjour — Oran, Algérie')}
         </div>
 
         <div style={{ display: 'flex', gap: 18, marginTop: 40 }}>
-          {['Sans caution', 'Kilométrage illimité', '7j/7 · WhatsApp'].map((tx) => (
+          {['Sans caution', 'Kilométrage illimité', '7j/7 · WhatsApp'].map(say).map((tx) => (
             <div key={tx} style={{ display: 'flex', fontSize: 24, color: '#e2b614', background: 'rgba(226,182,20,0.10)', border: '1px solid rgba(226,182,20,0.25)', padding: '10px 22px', borderRadius: 999 }}>
               {tx}
             </div>

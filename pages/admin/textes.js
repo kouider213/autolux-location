@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import { Loader2, Save, Search, RotateCcw } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
+import OtherTexts from '../../components/AdminOtherTexts';
 import { supabase } from '../../lib/supabase';
 import { FR_TEXTS } from '../../lib/i18n';
 import ar from '../../lib/dict-ar';
@@ -140,7 +141,7 @@ export default function AdminTextes() {
         {loading ? (
           <div className="flex justify-center py-16"><Loader2 className="animate-spin text-gold-400" /></div>
         ) : shown.length === 0 ? (
-          <p className="text-white/30 text-sm text-center py-10">Aucun texte trouvé.</p>
+          <p className="text-white/30 text-sm text-center py-6">Aucun texte dans cette liste.</p>
         ) : (
           <div className="space-y-3">
             {shown.map(k => {
@@ -173,6 +174,7 @@ export default function AdminTextes() {
             })}
           </div>
         )}
+        {!loading && <OtherTexts q={q} />}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 md:left-64 bg-[#0e0e0e]/95 border-t border-white/10 px-5 py-3 flex justify-end z-20">

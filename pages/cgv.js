@@ -31,6 +31,7 @@ export default function CGV() {
 - Aucune caution — zéro dépôt de garantie.
 - Acompte équivalent à 3 jours de location pour confirmer, déduit du total.
 - Documents : passeport et permis valides ; le passeport est ${rules.passport ? 'conservé durant la location' : 'vérifié puis rendu tout de suite'}.
+- Le permis de conduire algérien est accepté, en cours de validité.
 - Inclus : kilométrage illimité, assurance tous risques, circulation dans toute l'Algérie.${extraLines(condOf(rules)).map(x => `\n- ${x}`).join('')}
 - Le véhicule est remis propre et plein de carburant, et doit être rendu dans le même état.
 - Un état des lieux photographié est établi au départ et au retour ; tout dégât hors usure normale est à la charge du locataire.
@@ -38,9 +39,8 @@ export default function CGV() {
 - En cas d'accident : prévenir immédiatement Fik Conciergerie et établir un constat.
 
 ## 2. Annulation et remboursement
-- Annulation plus de 7 jours avant le départ : acompte remboursé ou reporté.
-- Annulation entre 7 et 2 jours avant : acompte conservé (reportable une fois selon disponibilité).
-- Annulation moins de 48 h avant ou non-présentation : acompte non remboursable.
+- Annulation au moins 3 jours avant le départ : acompte remboursé.
+- Annulation moins de 3 jours avant le départ ou non-présentation : acompte non remboursable.
 - En cas d'indisponibilité de notre fait : remboursement intégral ou solution équivalente proposée.
 
 ## 3. Vente de véhicules
