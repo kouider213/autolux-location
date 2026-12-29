@@ -1,14 +1,16 @@
 // Soumission d'un avis. Si bookingId fourni + réservation valide → avis VÉRIFIÉ.
 // Sinon → avis simple (non vérifié), modéré par l'admin avant publication.
-import { selfHeaders, selfUrl } from '../../lib/lookup';
+import { selfHeaders, selfUrl, tooMany } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { notifyTelegram, buildNotif } from '../../lib/telegramNotify';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
-  const { bookingId, clientName, rating, comment } = req.body || {};
+  if (tooMany(req, 'avis', 5)) return res.status(429).json({ error: 'Trop d’envois, réessayez dans quelques minutes.' });
+  const { rating } = req.body || {}, s = (v, n) => String(v ?? '').trim().slice(0, n);
+  const comment = s(req.body?.comment, 2000), clientName = s(req.body?.clientName, 80), bookingId = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(s(req.body?.bookingId, 40)) ? s(req.body.bookingId, 40) : null;
   const r = Number(rating);
-  if (!comment || !comment.trim() || !r || r < 1 || r > 5) {
+  if (!comment || !Number.isInteger(r) || r < 1 || r > 5) {
     return res.status(400).json({ error: 'note (1-5) + commentaire requis' });
   }
 
@@ -16,7 +18,7 @@ export default async function handler(req, res) {
   if (!admin) return res.status(500).json({ error: 'config serveur manquante' });
 
   let verified = false;
-  let name = (clientName || '').trim();
+  let name = clientName;
 
   // Vérifie la réservation si fournie → avis vérifié + nom auto
   if (bookingId) {
@@ -26,14 +28,14 @@ export default async function handler(req, res) {
   }
   if (!name) return res.status(400).json({ error: 'nom requis' });
 
-  const row = { client_name: name, rating: r, comment: comment.trim(), approved: false };
+  const row = { client_name: name, rating: r, comment, approved: false };
   // Champs avis vérifiés (présents après migration 0019) — fallback si absents
   let { data: ins, error } = await admin.from('reviews').insert({ ...row, verified, booking_id: bookingId || null }).select('id').single();
   if (error && /column .* (verified|booking_id)/i.test(error.message)) {
     ({ data: ins, error } = await admin.from('reviews').insert(row).select('id').single());
     verified = false;
   }
-  if (error) return res.status(500).json({ error: error.message });
+  if (error) { console.error('[submit-review]', error.message); return res.status(500).json({ error: 'Votre avis n’a pas pu être envoyé. Réessayez.' }); }
 
   // Notif Telegram à Kouider (avis à modérer)
   await notifyTelegram(buildNotif({
@@ -41,10 +43,10 @@ export default async function handler(req, res) {
     name, lines: [comment ? `💬 ${String(comment).slice(0, 200)}` : ''], adminPath: '/admin/reviews',
   }), ins?.id ? [[{ text: '✅ Publier', data: `rv:ok:${ins.id}` }, { text: '🗑️ Supprimer', data: `rv:del:${ins.id}` }]] : undefined).catch(() => {});
 
-  // Notifie Dzaryx (non bloquant)
-  fetch(`${selfUrl(req)}/api/notify-dzaryx`, {
+  // Notifie Dzaryx (attendu : sinon l'hébergeur le coupe)
+  await fetch(`${selfUrl(req)}/api/notify-dzaryx`, {
     method: 'POST', headers: selfHeaders(),
-    body: JSON.stringify({ type: 'new_review', data: { client_name: name, rating: r, comment, verified } }),
+    body: JSON.stringify({ type: 'new_review', data: { client_name: name, rating: r, comment, verified } }), signal: AbortSignal.timeout(6000),
   }).catch(() => {});
 
   return res.status(200).json({ ok: true, verified });

@@ -1,6 +1,6 @@
 // Enregistre un lead (client intéressé par immo / vente voiture / pack) AVANT WhatsApp.
 // Insert public via clé service (RLS écriture = authenticated). Best-effort, jamais bloquant.
-import { selfHeaders, selfUrl } from '../../lib/lookup';
+import { selfHeaders, selfUrl, tooMany } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { notifyTelegram, buildNotif, waLink } from '../../lib/telegramNotify';
 
@@ -10,7 +10,9 @@ const CAT_FR = { immo_gestion: 'PROPRIÉTAIRE, bien à gérer', immo_location: '
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
-  const b = req.body || {};
+  if (tooMany(req, 'demande', 8)) return res.status(429).json({ error: 'Trop de demandes, réessayez dans quelques minutes.' });
+  // Textes coupés à une taille normale, rien d'autre qu'un texte ou un nombre
+  const b = Object.fromEntries(Object.entries(req.body || {}).filter(([, v]) => ['string', 'number'].includes(typeof v)).map(([k, v]) => [k, String(v).trim().slice(0, ['notes', 'criteria'].includes(k) ? 3000 : 120)]));
   // Téléphone requis, sauf pour une entreprise qui laisse son email pro (devis B2B répondu par mail).
   const hasContact = b.client_phone?.trim() || (b.category === 'entreprise' && /@/.test(b.client_email || ''));
   if (!b.client_name?.trim() || !hasContact) return res.status(400).json({ error: 'nom + téléphone requis' });
@@ -23,7 +25,7 @@ export default async function handler(req, res) {
     client_phone: (b.client_phone || '').trim(),
     category: b.category === 'immo_gestion' ? 'immo_location' : VALID_CAT.has(b.category) ? b.category : 'immo_vente',
     criteria: b.criteria || null,
-    budget_max: b.budget_max ? Number(b.budget_max) : null,
+    budget_max: Number(b.budget_max) > 0 ? Number(b.budget_max) : null,
     currency: b.currency || 'DZD',
     city: b.city || null,
     notes: b.notes || null,
@@ -31,7 +33,7 @@ export default async function handler(req, res) {
     client_email: b.client_email || null,
     status: 'nouveau',
   }).select('id').single();
-  if (error) return res.status(500).json({ error: error.message });
+  if (error) { console.error('[lead]', error.message); return res.status(500).json({ error: 'enregistrement' }); }
 
   // AWAIT obligatoire : en serverless, un fetch non-attendu est tué quand la réponse part
   // → Telegram ne partait pas. On attend l'envoi avant de répondre.

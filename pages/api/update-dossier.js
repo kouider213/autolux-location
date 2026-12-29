@@ -26,15 +26,16 @@ export default async function handler(req, res) {
   const { data, error } = await admin.from('dossiers').update(clean).eq('id', id).select().single();
   if (error) return res.status(500).json({ error: error.message });
 
+  let emailed = null;
   if (clean.status && before && clean.status !== before.status && data.client_email && /@/.test(data.client_email)) {
     try {
       const { subject, html } = dossierStatusEmail({
         client_name: data.client_name, ref: data.ref, kind: data.kind, status: data.status,
         subject: data.subject, lang: data.lang || 'fr',
       });
-      await sendEmail(data.client_email, subject, html);
-    } catch (e) { console.error('[dossier email]', e.message); }
+      emailed = !!(await sendEmail(data.client_email, subject, html)).ok;
+    } catch (e) { emailed = false; console.error('[dossier email]', e.message); }
   }
 
-  return res.status(200).json({ ok: true, dossier: data });
+  return res.status(200).json({ ok: true, dossier: data, emailed });
 }

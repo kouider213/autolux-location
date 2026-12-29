@@ -110,7 +110,8 @@ export default function BookingsPage() {
     });
     const data = await res.json();
     if (!res.ok) { toast.error('Erreur : ' + (data.error || 'impossible')); await loadBookings(); setActionLoading(false); return; }
-    toast.success(status === 'CONFIRMED' ? 'Réservation acceptée' : 'Réservation refusée');
+    toast.success(`${status === 'CONFIRMED' ? 'Réservation acceptée' : 'Réservation refusée'}${data.emailed ? ', e-mail envoyé au client' : ''}`);
+    if (data.emailed === false) toast.error('L’e-mail au client n’est pas parti. Prévenez-le sur WhatsApp.', { duration: 8000 });
 
     // Auto WhatsApp quand acceptée
     if (status === 'CONFIRMED') {

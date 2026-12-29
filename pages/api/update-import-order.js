@@ -32,14 +32,15 @@ export default async function handler(req, res) {
   if (error) return res.status(500).json({ error: error.message });
 
   // Email auto si le statut a changé
+  let emailed = null;
   if (clean.status && before && clean.status !== before.status && data.client_email && /@/.test(data.client_email)) {
     try {
       const { subject, html } = importStatusEmail({
         client_name: data.client_name, ref: data.order_ref, status: data.status, lang: data.lang || 'fr',
       });
-      await sendEmail(data.client_email, subject, html);
-    } catch (e) { console.error('[import email]', e.message); }
+      emailed = !!(await sendEmail(data.client_email, subject, html)).ok;
+    } catch (e) { emailed = false; console.error('[import email]', e.message); }
   }
 
-  return res.status(200).json({ ok: true, order: data });
+  return res.status(200).json({ ok: true, order: data, emailed });
 }

@@ -1,6 +1,7 @@
 // Envoi d'une campagne newsletter à tous les abonnés actifs.
 // Protégé : nécessite un token de session Supabase valide (admin connecté).
-import { createClient } from '@supabase/supabase-js';
+import { requireAdmin } from '../../lib/adminAuth';
+import { owner } from '../../lib/accountServer';
 import { supabaseAdmin } from '../../lib/supabase';
 import { sendEmail, newsletterCampaignEmail } from '../../lib/email';
 import { translateTexts, translateHtml } from '../../lib/serverTranslate';
@@ -8,20 +9,8 @@ import { translateTexts, translateHtml } from '../../lib/serverTranslate';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
 
-  // Auth : soit token interne (app Dzaryx via backend), soit session admin Supabase.
-  const internal = req.headers['x-internal-token'];
-  const internalOk = !!internal && !!process.env.INTERNAL_API_TOKEN && internal === process.env.INTERNAL_API_TOKEN;
-  let callerEmail = process.env.RESEND_FROM || 'admin@fikconciergerie.com';
-  if (!internalOk) {
-    const token = (req.headers.authorization || '').replace('Bearer ', '');
-    if (!token) return res.status(401).json({ error: 'non autorisé' });
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const sb = createClient(url, anon);
-    const { data: u } = await sb.auth.getUser(token);
-    if (!u?.user) return res.status(401).json({ error: 'non autorisé' });
-    callerEmail = u.user.email;
-  }
+  // Admin du site (compte présent dans l'équipe) ou Dzaryx. Avant le 29/12, n'importe quel compte connecté suffisait.
+  if (!(await requireAdmin(req, res))) return undefined;
 
   const { title, body, test, testEmail } = req.body || {};
   if (!title || !body) return res.status(400).json({ error: 'titre + contenu requis' });
@@ -36,7 +25,8 @@ export default async function handler(req, res) {
 
   // Mode test : envoie à l'email de test fourni (ou, à défaut, l'email du compte admin)
   if (test) {
-    const dest = (testEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(testEmail)) ? testEmail : callerEmail;
+    const dest = (testEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(testEmail)) ? testEmail : (await owner().catch(() => null))?.user?.email;
+    if (!dest) return res.status(400).json({ error: 'Adresse de test manquante' });
     const { subject, html } = newsletterCampaignEmail(title, body, dest);
     const r = await sendEmail(dest, subject, html);
     if (!r.ok) return res.status(502).json({ error: `Échec Resend${r.status ? ` (${r.status})` : ''} : ${r.detail || r.reason || 'inconnu'}` });
@@ -65,7 +55,7 @@ export default async function handler(req, res) {
     const lg = s.lang === 'ar' ? 'ar' : s.lang === 'en' ? 'en' : 'fr';
     const t = translated[lg] || { title, body };
     const { subject, html } = newsletterCampaignEmail(t.title, t.body, s.email);
-    const r = await sendEmail(s.email, subject, html);
+    const r = await sendEmail(s.email, subject, html, { unsubscribe: true });
     if (r.ok) sent++;
     else lastErr = r.detail || r.reason || `status ${r.status || '?'}`;
     await new Promise(r => setTimeout(r, 120)); // ~8/s, respecte la limite Resend

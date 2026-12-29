@@ -2,17 +2,13 @@
 // Cherche les réservations confirmées qui démarrent DEMAIN et envoie un email,
 // puis marque reminder_sent_at pour ne pas renvoyer.
 import { supabaseAdmin } from '../../../lib/supabase';
+import { cronAllowed } from '../../../lib/cronAuth';
 import { record } from '../../../lib/siteHistory';
 import { clientLang } from '../../../lib/format';
 import { forAgency, sendEmail, bookingReminderEmail, reviewRequestEmail } from '../../../lib/email';
 
 export default async function handler(req, res) {
-  // Sécurité : Vercel Cron envoie "Authorization: Bearer <CRON_SECRET>".
-  const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.authorization || '';
-    if (auth !== `Bearer ${secret}`) return res.status(401).json({ error: 'unauthorized' });
-  }
+  if (!(await cronAllowed(req, 'reminders'))) return res.status(401).json({ error: 'unauthorized' });
 
   const admin = supabaseAdmin();
   if (!admin) return res.status(500).json({ error: 'config serveur manquante' });
@@ -60,14 +56,14 @@ export default async function handler(req, res) {
   try {
     const { data: ended } = await admin
       .from('bookings')
-      .select('id, client_name, client_email, client_lang, end_date, status, review_request_sent_at')
+      .select('id, client_name, client_email, client_lang, notes, end_date, status, review_request_sent_at')
       .eq('end_date', ymdY)
       .is('review_request_sent_at', null)
       .in('status', ['ACCEPTED', 'CONFIRMED', 'ACTIVE', 'COMPLETED', 'accepted', 'confirmed', 'active', 'completed']);
 
     for (const b of ended || []) {
       if (!b.client_email || !/@/.test(b.client_email)) continue;
-      const { subject, html } = reviewRequestEmail({ client_name: b.client_name, booking_id: b.id, lang: b.client_lang || 'fr' });
+      const { subject, html } = reviewRequestEmail({ client_name: b.client_name, booking_id: b.id, lang: clientLang(b) });
       const r = await sendEmail(b.client_email, subject, html);
       if (r.ok) {
         await admin.from('bookings').update({ review_request_sent_at: new Date().toISOString() }).eq('id', b.id);

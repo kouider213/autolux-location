@@ -2,6 +2,7 @@
 // 26/11 Kouider : le remerciement dit « il nous donne simplement votre nom » → le nom suffit. La personne citée devient
 // client prioritaire (Dzaryx, priority-referral). Anti-triche : seulement pour une vraie réservation du site créée il y a
 // moins de 2 h avec le même téléphone, et une seule fois par réservation.
+import { tooMany } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9؀-ۿ ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -14,6 +15,7 @@ export default async function handler(req, res) {
   const bookingId = (req.body?.booking_id || '').toString();
   const phone = (req.body?.phone || '').toString();
   if (!raw) return res.status(400).json({ error: 'code requis' });
+  if (tooMany(req, 'parrain', 6)) return res.status(429).json({ ok: false });
   const admin = supabaseAdmin();
   if (!admin) return res.status(500).json({ error: 'config serveur manquante' });
   try {
@@ -27,7 +29,7 @@ export default async function handler(req, res) {
     if (R.some(r => String(r.note || '').includes(tag))) return res.json({ ok: true, already: true });
     const bump = async (r) => {
       await admin.from('referrals').update({ uses: (r.uses || 0) + 1, note: `${r.note ? r.note + ' · ' : ''}${tag}` }).eq('id', r.id);
-      return res.json({ ok: true, who: r.referrer_name || r.code });
+      return res.json({ ok: true });
     };
     // 1) un code
     const byCode = R.find(r => String(r.code).toUpperCase() === raw.toUpperCase().replace(/\s/g, ''));
@@ -44,7 +46,7 @@ export default async function handler(req, res) {
     }
     let hit = [...seen.entries()].filter(([n]) => n === t || (n.includes(' ') && ` ${t} `.includes(` ${n} `)) || (t.includes(' ') && n.startsWith(t + ' ')) || (t.includes(' ') && n.endsWith(' ' + t)));
     if (!hit.length && !t.includes(' ')) { const f = [...seen.entries()].filter(([n]) => n.split(' ')[0] === t); if (f.length === 1) hit = f; }
-    if (hit.length !== 1) return res.json({ ok: false, reason: 'personne non trouvée' });
+    if (hit.length !== 1) return res.json({ ok: false, reason: 'non trouvé' });
     const who = hit[0][1];
     const ex = R.find(r => (key9(who.phone) && key9(r.referrer_phone) === key9(who.phone)) || norm(r.referrer_name) === norm(who.name));
     if (ex) return bump(ex);
@@ -55,8 +57,8 @@ export default async function handler(req, res) {
       if (!error || !String(error.message).toLowerCase().includes('duplicate')) break;
     }
     if (error) throw new Error(error.message);
-    return res.json({ ok: true, who: who.name, created: true });
+    return res.json({ ok: true });
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    console.error('[parrainage]', e.message); return res.status(500).json({ ok: false });
   }
 }

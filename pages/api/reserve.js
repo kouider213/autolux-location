@@ -3,6 +3,7 @@ import { supabaseAdmin } from '../../lib/supabase';
 import { condFor, getRules, minAgeFor } from '../../lib/rules';
 import { visibleCars } from '../../lib/agencies';
 import { rentalDays } from '../../lib/date';
+import { tooMany } from '../../lib/lookup';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/;
 const txt = (v, n) => { const s = String(v ?? '').trim().slice(0, n); return s || null; };
@@ -11,6 +12,8 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
   const b = req.body || {}, start = String(b.start_date || ''), end = String(b.end_date || ''), age = Number(b.client_age), total = Number(b.final_price);
   if (!UUID.test(String(b.car_id || '')) || !DAY.test(start) || !DAY.test(end) || rentalDays(start, end) < 1 || !txt(b.client_name, 80) || !txt(b.client_phone, 30)) return res.status(400).json({ error: 'Demande incomplète' });
+  if (start < new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)) return res.status(400).json({ error: 'Date de départ déjà passée' });
+  if (tooMany(req, 'reserver', 8)) return res.status(429).json({ error: 'Trop de demandes, réessayez dans quelques minutes.' });
   const admin = supabaseAdmin();
   if (!admin) return res.status(500).json({ error: 'config serveur manquante' });
   const rules = await getRules(admin), min = minAgeFor(rules, b.car_id);

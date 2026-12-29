@@ -78,15 +78,17 @@ export default async function handler(req, res) {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: `Erreur : ${d.error || r.status}`, show_alert: true }); return res.status(200).json({ ok: true }); }
       let cal = '';
+      const mail = d.emailed ? ' · e-mail envoyé au client' : d.emailed === false ? ' · ⚠️ l’e-mail au client n’est pas parti' : ' · pas d’e-mail (le client n’en a pas laissé)';
       if (accept) {
         const c = await fetch(`${SITE}/api/calendar-event`, { method: 'POST', headers: internal(), body: JSON.stringify({ clientName: b.client_name, clientPhone: b.client_phone || '', carName: b.cars?.name || '—', startDate: b.start_date, endDate: b.end_date, nbDays: b.nb_days || 1, finalPrice: b.final_price, notes: b.notes || '' }) }).then(x => x.json()).catch(() => ({}));
         cal = c?.success ? ' · agenda ✅' : ' · ⚠️ agenda pas créé';
       }
       // Dzaryx est prévenu (il connaît le nouveau statut pour la suite : WhatsApp de confirmation, bouclier…)
-      fetch(`${selfUrl(req)}/api/notify-dzaryx`, { method: 'POST', headers: selfHeaders(), body: JSON.stringify({ type: 'booking_status', data: { id, status: accept ? 'CONFIRMED' : 'REJECTED', car_name: b.cars?.name, client_name: b.client_name, via: 'bouton Telegram' } }) }).catch(() => {});
+      const told = fetch(`${selfUrl(req)}/api/notify-dzaryx`, { method: 'POST', headers: selfHeaders(), body: JSON.stringify({ type: 'booking_status', data: { id, status: accept ? 'CONFIRMED' : 'REJECTED', car_name: b.cars?.name, client_name: b.client_name, via: 'bouton Telegram' } }), signal: AbortSignal.timeout(6000) }).catch(() => {});
       await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: accept ? '✅ Acceptée' : '❌ Refusée' });
       const wa = accept ? (waLink(b.client_phone) ? { confirm: `${waLink(b.client_phone)}?text=${encodeURIComponent(confirmFor(b, Math.round(Number(d.finalPrice ?? b.final_price ?? 0)), await getRules(admin)))}` } : null) : waLink(b.client_phone) ? { autre: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'autre'))}`, complet: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'complet'))}` } : null;
-      await done(cq, accept ? `✅ ACCEPTÉE à ${hhmm()} — email au client${cal}.${wa ? ' WhatsApp de confirmation prêt : appuie 👇' : ' Pense au WhatsApp de confirmation.'}` : `❌ REFUSÉE à ${hhmm()} — email « indisponible » au client.${wa ? ' Choisis le message WhatsApp 👇 : 🚗 autre véhicule ou 📅 complet à ces dates' : ''}`, true, wa);
+      await done(cq, accept ? `✅ ACCEPTÉE à ${hhmm()}${mail}${cal}.${wa ? ' WhatsApp de confirmation prêt : appuie 👇' : ' Pense au WhatsApp de confirmation.'}` : `❌ REFUSÉE à ${hhmm()}${mail}.${wa ? ' Choisis le message WhatsApp 👇 : 🚗 autre véhicule ou 📅 complet à ces dates' : ''}`, true, wa);
+      await told;
     } else if (kind === 'im') {
       // 27/12 : demande de logement. L'accord bloque les dates sur le site ; dates prises entre-temps → refusé tout seul, rien n'est changé.
       let r;

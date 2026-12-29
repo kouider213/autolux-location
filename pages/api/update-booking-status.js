@@ -85,7 +85,8 @@ export default async function handler(req, res) {
     } catch { /* non bloquant */ }
   }
 
-  // Email auto au client si email présent (confirmée OU refusée) — non bloquant
+  // Email auto au client si email présent (confirmée OU refusée). 29/12 : attendu (l'hébergeur coupe ce qui tourne encore après la réponse).
+  let emailed = null;   // null = pas d'adresse
   if (status === 'CONFIRMED' || status === 'REJECTED') {
     try {
       const { data: b } = await supabase
@@ -99,11 +100,11 @@ export default async function handler(req, res) {
           total: b.final_price, currency: b.currency, booking_id: bookingId, status, lang: clientLang(b),
         };
         const { subject, html } = await forAgency(status === 'CONFIRMED' ? bookingConfirmedEmail(payload) : bookingStatusEmail(payload), b.car_id);
-        sendEmail(b.client_email, subject, html).catch(() => {});
+        emailed = !!(await sendEmail(b.client_email, subject, html)).ok;
       }
-    } catch { /* non bloquant */ }
+    } catch (e) { emailed = false; console.error('[update-booking-status] e-mail', e.message); }
   }
 
   console.log(`[update-booking-status] OK — booking ${bookingId} => ${status}`);
-    return res.status(200).json({ success: true, status, count, ...(wa ? { wa } : {}) });
+    return res.status(200).json({ success: true, status, count, emailed, ...(wa ? { wa } : {}) });
 }

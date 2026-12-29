@@ -1,16 +1,13 @@
 // Relance automatique des leads par email — exécuté chaque jour par Vercel Cron.
-// Cible : leads encore "nouveau"/"en_cours", avec email, créés il y a > DELAI jours, jamais relancés.
+// Cible : leads encore "nouveau"/"en_cours", avec email, créés il y a 2 à 7 jours, jamais relancés.
 import { supabaseAdmin } from '../../../lib/supabase';
+import { cronAllowed } from '../../../lib/cronAuth';
 import { sendEmail, leadFollowUpEmail } from '../../../lib/email';
 
 const DELAI_JOURS = Number(process.env.LEAD_FOLLOWUP_DAYS || 2);
 
 export default async function handler(req, res) {
-  const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.authorization || '';
-    if (auth !== `Bearer ${secret}`) return res.status(401).json({ error: 'unauthorized' });
-  }
+  if (!(await cronAllowed(req, 'lead-followup'))) return res.status(401).json({ error: 'unauthorized' });
 
   const admin = supabaseAdmin();
   if (!admin) return res.status(500).json({ error: 'config serveur manquante' });
@@ -24,6 +21,7 @@ export default async function handler(req, res) {
     .not('client_email', 'is', null)
     .is('relance_sent_at', null)
     .lt('created_at', cutoff)
+    .gt('created_at', new Date(Date.now() - 7 * 86400000).toISOString())   // règle de Kouider : jamais de relance après une semaine
     .limit(200);
 
   if (error) { console.error('[cron/lead-followup]', error.message); return res.status(500).json({ error: error.message }); }

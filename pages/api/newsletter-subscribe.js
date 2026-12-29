@@ -1,12 +1,13 @@
 // Inscription newsletter (public). Email + langue. Anti-doublon via index unique.
-import { likeSafe } from '../../lib/lookup';
+import { likeSafe, tooMany } from '../../lib/lookup';
 import { supabaseAdmin } from '../../lib/supabase';
 import { sendEmail, newsletterWelcomeEmail } from '../../lib/email';
 import { notifyTelegram, buildNotif } from '../../lib/telegramNotify';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
-  const { email, lang = 'fr', source = 'site' } = req.body || {};
+  if (tooMany(req, 'newsletter', 5)) return res.status(429).json({ error: 'Trop d’essais, réessayez dans quelques minutes.' });
+  const email = String(req.body?.email || '').trim().slice(0, 160), lang = ['fr', 'ar', 'en', 'es'].includes(req.body?.lang) ? req.body.lang : 'fr', source = String(req.body?.source || 'site').slice(0, 40);
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return res.status(400).json({ error: 'Email invalide' });
   }
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
   if (error) {
     if (/duplicate key|already exists/i.test(error.message)) {
       isNew = false;
-      // Déjà inscrit → on réactive (au cas où désabonné) — idempotent
+      // Déjà inscrit : aucun nouveau mail (sinon on pouvait en envoyer des dizaines à quelqu'un d'autre) ; un désinscrit qui revient est réactivé
       await admin.from('newsletter_subscribers').update({ status: 'active', lang }).ilike('email', likeSafe(clean));
     } else {
       console.error('[newsletter]', error.message);
@@ -37,9 +38,8 @@ export default async function handler(req, res) {
     await notifyTelegram(buildNotif({ icon: '📧', type: 'Nouvel ABONNÉ newsletter', email: clean, lang, adminPath: '/admin/newsletter' }));
   }
 
-  // Email de bienvenue (non bloquant) — dans la langue d'inscription
-  const { subject, html } = newsletterWelcomeEmail(lang);
-  sendEmail(clean, subject, html).catch(() => {});
+  // Bienvenue, dans la langue d'inscription (attendu : sinon l'hébergeur le coupe)
+  if (isNew) { const { subject, html } = newsletterWelcomeEmail(lang); await sendEmail(clean, subject, html, { unsubscribe: true }).catch(() => {}); }
 
   return res.json({ ok: true });
 }
