@@ -1,3 +1,4 @@
+import { getRules } from '../lib/rules';
 import { es } from '../lib/es';
 import LegalPage from '../components/LegalPage';
 import LegalBody from '../components/LegalBody';
@@ -10,7 +11,7 @@ import { getLegal } from '../lib/legal';
 export default function Confidentialite() {
   const s = useSettings();
   const wa = waNumber(s);
-  const { lang } = useLang();
+  const { lang, P } = useLang();
   const [ov, setOv] = useState(null);
   useEffect(() => { getLegal('confidentialite').then(setOv); }, []);
 
@@ -51,7 +52,12 @@ Le site utilise des cookies de mesure d'audience anonymes. Vous pouvez les refus
 
   return (
     <LegalPage title={title} updated="Juin 2026">
-      <LegalBody bodyFr={bodyFr} />
+      <LegalBody bodyFr={P(bodyFr)} />
     </LegalPage>
   );
+}
+
+// 29/12 : page refaite toutes les 5 minutes (et tout de suite après un réglage changé) : elle gardait l'adresse, le numéro et les conditions du dernier envoi du site.
+export async function getStaticProps() {
+  return { props: { rules: await getRules() }, revalidate: 300 };
 }

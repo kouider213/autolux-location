@@ -93,7 +93,8 @@ export default function App({ Component, pageProps }) {
   }, [router.pathname]);
 
   const sharePath = (router.asPath || '/').split(/[?#]/)[0], share = ag ? null : pageShare(sharePath);   // 27/12 : chaque page a son propre aperçu quand on la partage
-  const rules = siteRules(pageProps.rules), G = (x) => (rules ? ruleText(x, rules, null, ag) : x);   // conditions changées ou autre ville → les résumés Google suivent
+  const rules = siteRules(pageProps.rules?.cars ? pageProps.rules : undefined),   // pages importation : « rules » = règles de douane, pas les conditions de location
+     G = (x) => (rules ? ruleText(x, rules, router.pathname === '/cars/[id]' ? pageProps.car?.id : null, ag) : x);   // conditions changées ou autre ville → les résumés Google suivent
     return (
           <>
             <Head>
@@ -144,7 +145,7 @@ export default function App({ Component, pageProps }) {
               <title>Fik Conciergerie Oran — Voiture, Immobilier, Import & Séjour clé en main</title>
       </Head>
         <Analytics />
-        <LangProvider pageLang={pageProps.pageLang} initialRules={rules} agencyId={pageProps.agencyId}>
+        <LangProvider pageLang={pageProps.pageLang} initialRules={rules} agencyId={pageProps.agencyId} carId={router.pathname === '/cars/[id]' ? pageProps.car?.id : undefined}>
           {!router.pathname.startsWith('/admin') && <AnnouncementBanner />}
           {router.pathname.startsWith('/admin') ? <Component {...pageProps} /> : <>
             <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[999] focus:bg-gold-500 focus:text-black focus:font-bold focus:rounded-xl focus:px-5 focus:py-3"><SkipText /></a>

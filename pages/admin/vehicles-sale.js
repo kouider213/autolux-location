@@ -6,6 +6,7 @@ import { Tag, Plus, Edit2, Trash2, Camera, ImageIcon, Loader2, X, ChevronLeft, C
 import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import { must, replaceRows } from '../../lib/adminSave';
 import { uploadImageFile } from '../../lib/photoUpload';
 
 const FUELS        = ['essence', 'diesel', 'hybride', 'électrique'];
@@ -137,28 +138,23 @@ export default function AdminVehiclesSalePage() {
       const { data, error: e } = await supabase.from('vehicles_for_sale').insert([payload]).select('id').single();
       error = e; vId = data?.id;
     }
-    if (error) { toast.error('Erreur sauvegarde'); setSaving(false); return; }
+    if (error) { toast.error('Pas enregistré : ' + error.message); setSaving(false); return; }
 
-    if (vId) {
-      await supabase.from('vehicle_sale_photos').delete().eq('vehicle_id', vId);
-      if (photos.length > 0) {
-        await supabase.from('vehicle_sale_photos').insert(
-          photos.map((ph, i) => ({ vehicle_id: vId, url: ph.url, position: i }))
-        );
-      }
-    }
+    // Photos : les nouvelles d'abord, les anciennes enlevées seulement après (une coupure ne vide plus l'annonce)
+    try { if (vId) await replaceRows('vehicle_sale_photos', photos.map((ph, i) => ({ vehicle_id: vId, url: ph.url, position: i })), ['vehicle_id', vId]); }
+    catch (e) { toast.error('Annonce enregistrée, mais pas les photos : ' + e.message + '. Rouvre-la et réessaie.'); setShowForm(false); load(); setSaving(false); refreshSite(); return; }
     toast.success(editV ? 'Véhicule modifié' : 'Véhicule ajouté');
     setShowForm(false); load(); setSaving(false); refreshSite();
   };
 
   const handleDelete = async (v) => {
     if (!(await askDelete(`Supprimer ${v.brand} ${v.model} ?`))) return;
-    await supabase.from('vehicles_for_sale').delete().eq('id', v.id);
-    toast.success('Supprimé'); load(); refreshSite();
+    try { await must(supabase.from('vehicles_for_sale').delete().eq('id', v.id)); toast.success('Supprimé'); } catch (e) { toast.error('Pas supprimé : ' + e.message); }
+    load(); refreshSite();
   };
 
   const toggleFeatured = async (v) => {
-    await supabase.from('vehicles_for_sale').update({ featured: !v.featured }).eq('id', v.id);
+    try { await must(supabase.from('vehicles_for_sale').update({ featured: !v.featured }).eq('id', v.id)); } catch (e) { toast.error('Pas changé : ' + e.message); }
     load(); refreshSite();
   };
 

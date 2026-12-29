@@ -14,7 +14,9 @@ async function read() {
   at = Date.now();
   return org;
 }
-const loadOrg = () => (Date.now() - at < 30_000 ? org : (busy ||= read().catch(() => org).finally(() => { busy = null; })));
+// 29/12 : une page refaite après un réglage changé relit TOUJOURS la base (la mémoire de 30 s lui redonnait l'ancien numéro, gardé ensuite 5 minutes).
+// La mémoire ne sert qu'aux pages servies à chaque visite (fiche voiture…).
+const loadOrg = (fresh) => (!fresh && Date.now() - at < 30_000 ? org : (busy ||= read().catch(() => org).finally(() => { busy = null; })));
 
 export default function Document({ org: o = BASE, __NEXT_DATA__: nd }) {
   const lang = nd?.props?.pageProps?.pageLang || 'fr';
@@ -75,4 +77,4 @@ export default function Document({ org: o = BASE, __NEXT_DATA__: nd }) {
   );
 }
 
-Document.getInitialProps = async (ctx) => { const o = await loadOrg(); return { ...(await Doc.getInitialProps(ctx)), org: o }; };
+Document.getInitialProps = async (ctx) => { const o = await loadOrg(!ctx.req || ctx.req.headers?.['x-prerender-revalidate']); return { ...(await Doc.getInitialProps(ctx)), org: o }; };

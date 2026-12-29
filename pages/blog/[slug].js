@@ -13,7 +13,7 @@ import { getPublishedPosts, getPostBySlug, pickTitle, pickBody, pickExcerpt } fr
 const BASE = 'https://fikconciergerie.com';
 
 export default function BlogPost({ post }) {
-  const { t, lang } = useLang();
+  const { t, lang, P } = useLang();
   const WHATSAPP = waNumber(useSettings());
 
   if (!post) {
@@ -31,7 +31,7 @@ export default function BlogPost({ post }) {
   }
 
   // Traduction auto FR→AR/EN (le blog n'a que FR + AR en base ; EN et AR manquant = auto)
-  const [title, body, excerpt] = useTranslated([pickTitle(post, lang), pickBody(post, lang), pickExcerpt(post, lang)]);
+  const [title, body, excerpt] = useTranslated([pickTitle(post, lang), pickBody(post, lang), pickExcerpt(post, lang)]).map((x) => P(x));   // 29/12 : un article suit aussi les conditions du moment
   const isHtml = /<\/?(h2|h3|p|ul|ol|li|strong|em|br)\b/i.test(body || '');
   const paragraphs = body.split(/\n{2,}/).filter(Boolean);
 

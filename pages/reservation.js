@@ -98,7 +98,7 @@ function buildWhatsAppUrl(form, car, days, total, bookingId, lang = 'fr', wa = W
 }
 
 export default function ReservationPage({ cars: initialCars }) {
-  const { lang, t, rules, agency, setAgency, P } = useLang();
+  const { lang, t, rules, agency, setAgency, setCar, P } = useLang();
   const settings = useSettings();
   const wa = waNumber(settings);
   const router = useRouter();
@@ -221,6 +221,7 @@ export default function ReservationPage({ cars: initialCars }) {
   // La page suit la ville de la voiture choisie : adresse, aéroport, WhatsApp, conditions
   const agencyId = selectedCar ? cityIdOf(rules, selectedCar.id) : city;
   useEffect(() => { setAgency(agencyId && agencyId !== 'oran' ? agencyId : null); return () => setAgency(null); }, [agencyId]);
+  useEffect(() => { setCar(form.carId || null); return () => setCar(null); }, [form.carId]);   // 29/12 : ses propres conditions dans tous les textes
   form.home = rules?.home;   // adresse de l'agence changée → même nom partout (choix, e-mail, WhatsApp)
   form.agency = agency;   // lu par lib/extras (nom du lieu de remise)
   const days = (() => {

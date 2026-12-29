@@ -20,11 +20,11 @@ const SECTION_STYLE = {
   owner:  { titleKey: 'cd.sec_owner',  dot: 'bg-gold-500',    bullet: 'bg-gold-500/60' },
 };
 
-export default function ConditionsPage() {
+export default function ConditionsPage({ cond0 }) {
   const { t, lang, rules, agency, setAgency, P } = useLang();
   const cities = citiesOf(rules);
   useEffect(() => { let v = null; try { v = new URLSearchParams(window.location.search).get('ville'); } catch {} if (v && v !== ORAN) setAgency(v); return () => setAgency(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [cond, setCond] = useState(DEFAULT_CONDITIONS);
+  const [cond, setCond] = useState(cond0 || DEFAULT_CONDITIONS);
 
   useEffect(() => { getConditions().then(setCond); }, []);
 
@@ -143,5 +143,6 @@ export default function ConditionsPage() {
 }
 
 export async function getStaticProps() {
-  return { props: { rules: await getRules() }, revalidate: 300 };
+  const [rules, cond0] = await Promise.all([getRules(), getConditions()]);   // 29/12 : les vraies conditions dans la page dès le départ
+  return { props: { rules, cond0: JSON.parse(JSON.stringify(cond0)) }, revalidate: 300 };
 }

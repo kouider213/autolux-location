@@ -417,8 +417,8 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
     <>
       <Head>
         {!settings.hero_media_url && <link rel="preload" as="image" type="image/webp" imageSrcSet="/hero-home-900.webp 900w, /hero-home.webp 1448w" imageSizes="100vw" fetchPriority="high" />}
-        <title>{{ ar: 'كراء سيارات في وهران بدون كفالة | Fik Conciergerie', en: 'Car rental in Oran, no deposit | Fik Conciergerie' }[lang] || es(lang, P('Location voiture Oran sans caution | Fik Conciergerie'))}</title>
-        <meta name="description" content={{ ar: 'كراء السيارات في وهران بدون كفالة مع التسليم في المطار. بيع السيارات والعقار والاستيراد وباقات الإقامة: فريق واحد طوال أيام الأسبوع.', en: 'Car rental in Oran with no deposit and airport pick-up. Car sales, property, car import and stay packages: one team, 7 days a week.' }[lang] || P("Location de voiture à Oran sans caution, remise à l'aéroport. Vente de voitures, immobilier, importation et packs séjour : une seule équipe, 7j/7.")} />
+        <title>{P({ ar: 'كراء سيارات في وهران بدون كفالة | Fik Conciergerie', en: 'Car rental in Oran, no deposit | Fik Conciergerie' }[lang] || es(lang, 'Location voiture Oran sans caution | Fik Conciergerie'))}</title>
+        <meta name="description" content={P({ ar: 'كراء السيارات في وهران بدون كفالة مع التسليم في المطار. بيع السيارات والعقار والاستيراد وباقات الإقامة: فريق واحد طوال أيام الأسبوع.', en: 'Car rental in Oran with no deposit and airport pick-up. Car sales, property, car import and stay packages: one team, 7 days a week.' }[lang] || ("Location de voiture à Oran sans caution, remise à l'aéroport. Vente de voitures, immobilier, importation et packs séjour : une seule équipe, 7j/7."))} />
         {reviewStats?.count > 0 && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             '@context': 'https://schema.org',

@@ -260,7 +260,7 @@ export default function CarDetail({ car: served, photos: initialPhotos, others =
               {car.description && (
                 <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
                   <h2 className="text-gold-500 font-semibold text-sm mb-3 font-body tracking-wide uppercase">{t("d.about")}</h2>
-                  <p className="text-white/65 leading-relaxed text-sm font-body whitespace-pre-line">{(descTr || car.description).trim()}</p>
+                  <p className="text-white/65 leading-relaxed text-sm font-body whitespace-pre-line">{P(descTr || car.description).trim()}</p>
                 </div>
               )}
 

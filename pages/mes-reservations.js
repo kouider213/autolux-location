@@ -1,3 +1,4 @@
+import { getRules } from '../lib/rules';
 import { es } from '../lib/es';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -218,4 +219,9 @@ export default function MesReservations() {
       </div>
     </>
   );
+}
+
+// 29/12 : page refaite toutes les 5 minutes (et tout de suite après un réglage changé) : elle gardait l'adresse, le numéro et les conditions du dernier envoi du site.
+export async function getStaticProps() {
+  return { props: { rules: await getRules() }, revalidate: 300 };
 }

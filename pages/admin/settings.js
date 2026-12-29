@@ -119,7 +119,8 @@ export default function AdminSettingsPage() {
   const resetHero = async () => {
     setForm(s => ({ ...s, hero_media_url: '' }));
     try {
-      await supabase.from('site_settings').update({ hero_media_url: '' }).eq('id', 1);
+      const { error } = await supabase.from('site_settings').update({ hero_media_url: '' }).eq('id', 1);
+      if (error) throw error;
       toast.success('Hero réinitialisé (photo auto)');
     } catch (err) { toast.error('Erreur: ' + err.message); }
   };

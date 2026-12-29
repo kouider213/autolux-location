@@ -5,6 +5,7 @@ import { Wallet, Plus, TrendingUp, TrendingDown, Download, Trash2, Loader2, File
 import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import { must } from '../../lib/adminSave';
 
 const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none transition-colors";
 const CATS = ['location', 'vente', 'immo', 'pack', 'carburant', 'entretien', 'salaire', 'taxe', 'autre'];
@@ -52,7 +53,7 @@ export default function AdminComptaPage() {
 
   const remove = async (id) => {
     if (!(await askDelete('Supprimer ce mouvement ?'))) return;
-    await supabase.from('cash_entries').delete().eq('id', id);
+    try { await must(supabase.from('cash_entries').delete().eq('id', id)); } catch (e) { toast.error('Pas supprimé : ' + e.message); return; }
     setEntries(e => e.filter(x => x.id !== id));
   };
 

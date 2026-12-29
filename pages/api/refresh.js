@@ -5,6 +5,7 @@ import { requireAdmin } from '../../lib/adminAuth';
 import { getRules } from '../../lib/rules';
 import { cityHref } from '../../lib/agencies';
 import { CAR_TYPES, typeHref } from '../../lib/carTypes';
+import { IMPORT_PAGES } from '../../lib/importPages';
 import { getPublishedPosts } from '../../lib/blog';
 
 const RENT = ['/location-voiture-oran', '/location-voiture-aeroport-oran', '/location-voiture-ramadan-aid-oran', '/ar/kira-sayarat-wahran', '/en/car-rental-oran', '/ar/kira-sayarat-matar-wahran', '/en/car-rental-oran-airport'];
@@ -12,7 +13,8 @@ const cars = async () => ['/', '/cars', '/reservation', ...RENT, ...CAR_TYPES.ma
 const PAGES = {
   sale: () => ['/vente-voitures', '/'], property: () => ['/immo', '/'], pack: () => ['/packs', '/'], car: cars, review: () => ['/reviews', '/'],
   blog: async () => ['/blog', ...((await getPublishedPosts()) || []).map((p) => `/blog/${p.slug}`)],
-  settings: async () => [...(await cars()), '/conditions', '/cgv'],
+  // 29/12 : adresse, numéro, conditions : TOUTES les pages les montrent (bas de page, fiche Google)
+  settings: async () => [...(await cars()), ...((await getPublishedPosts()) || []).map((p) => `/blog/${p.slug}`), '/conditions', '/cgv', '/vente-voitures', '/immo', '/packs', '/reviews', '/blog', '/faq', '/contact', '/a-propos', '/mentions-legales', '/confidentialite', '/proprietaires', '/entreprises', '/commande-vehicule', '/conciergerie-oran', '/immobilier-oran', '/vente-voiture-oran', '/vente-voiture-occasion-oran', '/mes-reservations', '/favoris', '/comparer', ...IMPORT_PAGES.flatMap((p) => [p.fr, p.ar, p.en]).filter((x) => typeof x === 'string' && x.startsWith('/'))],
 };
 
 export default async function handler(req, res) {

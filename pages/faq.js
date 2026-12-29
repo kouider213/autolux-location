@@ -1,3 +1,4 @@
+import { getRules } from '../lib/rules';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -9,10 +10,10 @@ import { useTranslated } from '../lib/autoTranslate';
 import { useSettings, waNumber } from '../lib/settings';
 import { getFaq, DEFAULT_FAQ } from '../lib/faq';
 
-export default function FaqPage() {
+export default function FaqPage({ faq0 }) {
   const { t, lang, P } = useLang();
   const WHATSAPP = waNumber(useSettings());
-  const [faq, setFaq] = useState(DEFAULT_FAQ);
+  const [faq, setFaq] = useState(faq0 || DEFAULT_FAQ);
   const [open, setOpen] = useState(0);
 
   useEffect(() => { getFaq().then(setFaq); }, []);
@@ -101,4 +102,11 @@ export default function FaqPage() {
       </div>
     </>
   );
+}
+
+// 29/12 : page refaite toutes les 5 minutes (et tout de suite après un réglage changé) : elle gardait l'adresse, le numéro et les conditions du dernier envoi du site.
+export async function getStaticProps() {
+  // Les vraies questions sont écrites dans la page : Google les lit, et le visiteur ne voit plus l'ancienne liste une seconde.
+  const [rules, faq0] = await Promise.all([getRules(), getFaq()]);
+  return { props: { rules, faq0: JSON.parse(JSON.stringify(faq0)) }, revalidate: 300 };
 }

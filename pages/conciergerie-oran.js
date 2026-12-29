@@ -1,3 +1,4 @@
+import { getRules } from '../lib/rules';
 import SeoLanding from '../components/SeoLanding';
 
 export default function ConciergerieOran() {
@@ -31,4 +32,9 @@ export default function ConciergerieOran() {
       ctaSecondary={{ wa: "Bonjour Fik Conciergerie, je souhaite en savoir plus sur vos services à Oran." }}
     />
   );
+}
+
+// 29/12 : page refaite toutes les 5 minutes (et tout de suite après un réglage changé) : elle gardait l'adresse, le numéro et les conditions du dernier envoi du site.
+export async function getStaticProps() {
+  return { props: { rules: await getRules() }, revalidate: 300 };
 }

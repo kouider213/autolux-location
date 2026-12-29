@@ -5,6 +5,7 @@ import { Mail, Send, Users, Loader2, TestTube2, Trash2, Image as ImageIcon, Vide
 import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import { must } from '../../lib/adminSave';
 import { adminFetch } from '../../lib/adminFetch';
 
 const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none transition-colors";
@@ -168,7 +169,7 @@ export default function AdminNewsletterPage() {
 
   const removeSub = async (id) => {
     if (!(await askDelete('Supprimer cet abonné ?'))) return;
-    await supabase.from('newsletter_subscribers').delete().eq('id', id);
+    try { await must(supabase.from('newsletter_subscribers').delete().eq('id', id)); } catch (e) { toast.error('Pas supprimé : ' + e.message); return; }
     setSubs(s => s.filter(x => x.id !== id));
   };
 

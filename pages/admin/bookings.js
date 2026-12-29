@@ -7,6 +7,7 @@ import AdminLayout from '../../components/AdminLayout';
 import InspectionTool from '../../components/InspectionTool';
 import TranslateToFr from '../../components/TranslateToFr';
 import { supabase } from '../../lib/supabase';
+import { must } from '../../lib/adminSave';
 import { generateContract } from '../../lib/pdf';
 import { waDigits } from '../../lib/format';
 import { stageMsg } from '../../lib/bookingMsg';
@@ -142,7 +143,7 @@ export default function BookingsPage() {
 
   const setRentedBy = async (bookingId, rentedBy) => {
     if (!supabase) return;
-    await supabase.from('bookings').update({ rented_by: rentedBy }).eq('id', bookingId);
+    try { await must(supabase.from('bookings').update({ rented_by: rentedBy }).eq('id', bookingId)); } catch (e) { toast.error('Pas changé : ' + e.message); return; }
     setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, rented_by: rentedBy } : b));
     if (selected?.id === bookingId) setSelected(prev => ({ ...prev, rented_by: rentedBy }));
     toast.success(`Géré par ${rentedBy}`);
@@ -194,11 +195,12 @@ export default function BookingsPage() {
       });
       const d = await r.json();
       setBusy('');
-      if (!r.ok) { toast.error('Erreur : ' + (d.error || 'impossible')); return; }
+      if (!r.ok) { toast.error('Erreur : ' + (d.error || 'impossible')); return false; }
       setSelected(prev => ({ ...prev, ...patch }));
       setBookings(prev => prev.map(b => b.id === selected.id ? { ...b, ...patch } : b));
       if (okMsg) toast.success(okMsg);
-    } catch (e) { setBusy(''); toast.error('Erreur réseau'); }
+      return true;
+    } catch (e) { setBusy(''); toast.error('Erreur réseau'); return false; }
   };
 
   const saveEdits = async () => {
@@ -241,6 +243,9 @@ export default function BookingsPage() {
     const total   = Number(selected.final_price || 0);
     const newPaid = Math.max(0, Math.round(Number(value)));
     setBusy('pay');
+    // Le total d'abord ; le mouvement n'est noté que si le total est bien enregistré (sinon il serait compté deux fois au 2e essai)
+    const pStatus = total > 0 && newPaid >= total ? 'PAID' : newPaid > 0 ? 'PARTIAL' : 'PENDING';
+    if (!(await patchBooking({ paid_amount: newPaid, payment_status: pStatus }))) return;
     // Trace le mouvement dans payments (non bloquant — l'essentiel = maj du paid_amount)
     if (traceAmount && supabase) {
       try {
@@ -252,8 +257,6 @@ export default function BookingsPage() {
         });
       } catch { /* RLS / non bloquant */ }
     }
-    const pStatus = total > 0 && newPaid >= total ? 'PAID' : newPaid > 0 ? 'PARTIAL' : 'PENDING';
-    await patchBooking({ paid_amount: newPaid, payment_status: pStatus });
     setPaidEdit(String(newPaid));
     setBusy('');
     toast.success('Paiement mis à jour');

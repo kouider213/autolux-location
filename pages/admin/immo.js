@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { askDelete } from '../../components/AdminDialog';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
+import { must, replaceRows } from '../../lib/adminSave';
 import { uploadImageFile } from '../../lib/photoUpload';
 import { Plus, Edit2, Trash2, X, Image as ImageIcon, Building2, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -154,12 +155,9 @@ export default function AdminImmoPage() {
         propId = data.id;
       }
 
-      await supabase.from('property_photos').delete().eq('property_id', propId);
-      if (photos.length > 0) {
-        await supabase.from('property_photos').insert(
-          photos.map((ph, i) => ({ property_id: propId, url: ph.url, position: i }))
-        );
-      }
+      // Photos : les nouvelles d'abord, les anciennes enlevées seulement après (une coupure ne vide plus l'annonce)
+      try { await replaceRows('property_photos', photos.map((ph, i) => ({ property_id: propId, url: ph.url, position: i })), ['property_id', propId]); }
+      catch (e) { toast.error('Bien enregistré, mais pas les photos : ' + e.message + '. Rouvre-le et réessaie.'); setShowForm(false); loadProperties(); refreshSite(); return; }
 
       toast.success(editProp ? 'Bien modifié' : 'Bien ajouté');
       setShowForm(false);
@@ -173,13 +171,12 @@ export default function AdminImmoPage() {
 
   const handleDelete = async (p) => {
     if (!(await askDelete(`Supprimer "${p.title}" ?`))) return;
-    await supabase.from('properties').delete().eq('id', p.id);
-    toast.success('Bien supprimé');
+    try { await must(supabase.from('properties').delete().eq('id', p.id)); toast.success('Bien supprimé'); } catch (e) { toast.error('Pas supprimé : ' + e.message); }
     loadProperties(); refreshSite();
   };
 
   const toggleFeatured = async (p) => {
-    await supabase.from('properties').update({ featured: !p.featured }).eq('id', p.id);
+    try { await must(supabase.from('properties').update({ featured: !p.featured }).eq('id', p.id)); } catch (e) { toast.error('Pas changé : ' + e.message); }
     loadProperties(); refreshSite();
   };
 
