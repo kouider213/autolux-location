@@ -247,12 +247,13 @@ export default function BookingsPage() {
     // Trace le mouvement dans payments (non bloquant — l'essentiel = maj du paid_amount)
     if (traceAmount && supabase) {
       try {
-        await supabase.from('payments').insert({
+        const { error } = await supabase.from('payments').insert({
           booking_id: selected.id, amount: Math.abs(traceAmount), method: 'cash',
           status: traceAmount > 0 ? 'confirmed' : 'refunded',
           is_deposit: kind === 'acompte', paid_at: new Date().toISOString(),
           notes: traceAmount < 0 ? 'Correction (diminution)' : null,
         });
+        if (error) console.error('[paiement] mouvement pas noté', error.message);
       } catch { /* RLS / non bloquant */ }
     }
     setPaidEdit(String(newPaid));

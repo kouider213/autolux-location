@@ -1,6 +1,7 @@
 // Espace client léger : retrouve les réservations par téléphone, email OU numéro de réservation.
 // Pas de compte/mot de passe → on ne renvoie JAMAIS passeport, date de naissance, email ni téléphone (20/12).
 import { supabaseAdmin } from '../../lib/supabase';
+import { paidOf } from '../../lib/paid';
 import { listStays } from '../../lib/stayStore';
 import { digits, sameName, tooMany } from '../../lib/lookup';
 
@@ -17,7 +18,7 @@ export default async function handler(req, res) {
 
   const { data, error } = await admin
     .from('bookings')
-    .select('id, car_id, client_name, client_phone, client_email, start_date, end_date, status, final_price, paid_amount, currency, cars(name, image_url)')
+    .select('id, car_id, client_name, client_phone, client_email, start_date, end_date, status, final_price, paid_amount, payment_status, currency, cars(name, image_url)')
     .order('start_date', { ascending: false })
     .limit(800);
   if (error) { console.error('[my-bookings]', error.message); return res.status(500).json({ error: 'indisponible' }); }
@@ -31,7 +32,7 @@ export default async function handler(req, res) {
       id: b.id, ref: String(b.id).slice(0, 8).toUpperCase(), client_name: b.client_name,
       car: b.cars?.name || '—', image: b.cars?.image_url || null, car_id: b.car_id,
       start: b.start_date, end: b.end_date, status: b.status,
-      total: b.final_price, paid: b.paid_amount, currency: b.currency || 'EUR',
+      total: b.final_price, paid: paidOf(b), currency: b.currency || 'EUR',
     })),
   });
 }

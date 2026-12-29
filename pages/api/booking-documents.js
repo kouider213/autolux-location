@@ -4,10 +4,11 @@
 //   payments · vehicle_states · contract_signatures
 import { supabaseAdmin } from '../../lib/supabase';
 import { isAdminRequest } from '../../lib/adminAuth';
+import { paidOf } from '../../lib/paid';
 
 export default async function handler(req, res) {
-  const id = req.query.id;
-  if (!id) return res.status(400).json({ error: 'id manquant' });
+  const id = String(req.query.id || '');
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) return res.status(400).json({ error: 'id manquant' });
 
   const admin = supabaseAdmin();
   if (!admin) return res.status(200).json({ ok: false, degraded: true });
@@ -15,7 +16,7 @@ export default async function handler(req, res) {
   // 1. Réservation (pour relier par booking_id OU client_name+car_name en secours)
   const { data: booking } = await admin
     .from('bookings')
-    .select('id, client_name, final_price, currency, car_id, cars(name)')
+    .select('id, client_name, final_price, paid_amount, payment_status, currency, car_id, cars(name)')
     .eq('id', id)
     .single();
   if (!booking) return res.status(404).json({ error: 'réservation introuvable' });
@@ -28,8 +29,8 @@ export default async function handler(req, res) {
     .select('amount, status, is_deposit, paid_at, method')
     .eq('booking_id', id);
   const confirmed = (pays || []).filter(p => p.status === 'confirmed');
-  const totalPaid = confirmed.reduce((s, p) => s + Number(p.amount || 0), 0);
-  const depositPaid = confirmed.filter(p => p.is_deposit).reduce((s, p) => s + Number(p.amount || 0), 0);
+  const totalPaid = paidOf(booking, pays || []);
+  const depositPaid = Math.min(totalPaid, confirmed.filter(p => p.is_deposit).reduce((s, p) => s + Number(p.amount || 0), 0));
   const finalPrice = Number(booking.final_price || 0);
   const remaining = finalPrice > 0 ? Math.max(0, finalPrice - totalPaid) : null;
 

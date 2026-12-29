@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import toast from 'react-hot-toast';
 import { Wallet, Plus, TrendingUp, TrendingDown, Download, Trash2, Loader2, FileSpreadsheet } from 'lucide-react';
 import { askDelete } from '../../components/AdminDialog';
+import { paidOf } from '../../lib/paid';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 import { must } from '../../lib/adminSave';
@@ -10,6 +11,11 @@ import { must } from '../../lib/adminSave';
 const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none transition-colors";
 const CATS = ['location', 'vente', 'immo', 'pack', 'carburant', 'entretien', 'salaire', 'taxe', 'autre'];
 const fmt = (n) => Number(n || 0).toLocaleString('fr-FR');
+// Euros et dinars ne s'additionnent jamais (avant le 29/12, 100 € + 5 000 DA = « 5 100 DA »)
+const both = (o) => [o.EUR ? `${fmt(o.EUR)} €` : '', o.DZD ? `${fmt(o.DZD)} DA` : ''].filter(Boolean).join(' · ') || '0';
+const sumBy = (rows, val, cur) => rows.reduce((o, x) => { o[cur(x) === 'EUR' ? 'EUR' : 'DZD'] += Number(val(x) || 0); return o; }, { EUR: 0, DZD: 0 });
+const KEPT = ['ACCEPTED', 'CONFIRMED', 'ACTIVE', 'COMPLETED'];   // une demande refusée, annulée ou en attente n'est pas du chiffre d'affaires
+const bCur = (b) => (b.currency || b.cars?.currency) === 'DZD' ? 'DZD' : 'EUR';
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
 export default function AdminComptaPage() {
@@ -22,10 +28,11 @@ export default function AdminComptaPage() {
 
   const load = async () => {
     setLoading(true);
-    const [{ data: ce }, { data: bk }] = await Promise.all([
+    const [{ data: ce, error: e1 }, { data: bk, error: e2 }] = await Promise.all([
       supabase.from('cash_entries').select('*').order('entry_date', { ascending: false }),
-      supabase.from('bookings').select('id, client_name, car_id, start_date, end_date, final_price, paid_amount, payment_status, status, cars(name)').order('start_date', { ascending: false }),
+      supabase.from('bookings').select('id, client_name, car_id, start_date, end_date, final_price, paid_amount, payment_status, status, currency, cars(name, currency)').order('start_date', { ascending: false }),
     ]);
+    if (e1 || e2) toast.error('Une partie des chiffres n’a pas pu être lue. Rechargez la page.');
     setEntries(ce || []);
     setBookings(bk || []);
     setLoading(false);
@@ -33,9 +40,9 @@ export default function AdminComptaPage() {
   useEffect(() => { load(); }, []);
 
   const monthEntries = useMemo(() => entries.filter(e => (e.entry_date || '').startsWith(month)), [entries, month]);
-  const income = monthEntries.filter(e => e.kind === 'income').reduce((s, e) => s + Number(e.amount || 0), 0);
-  const expense = monthEntries.filter(e => e.kind === 'expense').reduce((s, e) => s + Number(e.amount || 0), 0);
-  const balance = income - expense;
+  const income = sumBy(monthEntries.filter(e => e.kind === 'income'), e => e.amount, e => e.currency);
+  const expense = sumBy(monthEntries.filter(e => e.kind === 'expense'), e => e.amount, e => e.currency);
+  const balance = { EUR: income.EUR - expense.EUR, DZD: income.DZD - expense.DZD };
 
   const add = async () => {
     if (!form.amount || Number(form.amount) <= 0) { toast.error('Montant requis'); return; }
@@ -58,7 +65,7 @@ export default function AdminComptaPage() {
   };
 
   const csv = (rows, name) => {
-    const txt = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+    const txt = rows.map(r => r.map(c => `"${String(c ?? '').replace(/^[=+@-](?!\d)/, "'$&").replace(/"/g, '""')}"`).join(';')).join('\n');
     const url = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = name; a.click();
     URL.revokeObjectURL(url);
@@ -72,16 +79,12 @@ export default function AdminComptaPage() {
   };
 
   const exportComptable = () => {
-    const mb = bookings.filter(b => (b.start_date || '').startsWith(month));
-    const rows = [['Date début', 'Date fin', 'Client', 'Véhicule', 'Statut', 'Total', 'Payé', 'Reste', 'Paiement'],
-      ...mb.map(b => {
-        const total = Number(b.final_price || 0), paid = Number(b.paid_amount || 0);
-        return [b.start_date, b.end_date, b.client_name, b.cars?.name || '', b.status, total, paid, total - paid, b.payment_status || ''];
-      })];
-    const totalCA = mb.reduce((s, b) => s + Number(b.final_price || 0), 0);
-    const totalPaid = mb.reduce((s, b) => s + Number(b.paid_amount || 0), 0);
-    rows.push([], ['TOTAUX', '', '', '', '', totalCA, totalPaid, totalCA - totalPaid, '']);
-    rows.push(['CAISSE — Entrées', '', '', '', '', income], ['CAISSE — Sorties', '', '', '', '', expense], ['CAISSE — Solde', '', '', '', '', balance]);
+    const mb = bookings.filter(b => KEPT.includes(b.status) && (b.start_date || '').startsWith(month)), unit = { EUR: '€', DZD: 'DA' };
+    const rows = [['Date début', 'Date fin', 'Client', 'Véhicule', 'Statut', 'Total', 'Payé', 'Reste', 'Monnaie', 'Paiement'],
+      ...mb.map(b => { const total = Number(b.final_price || 0), paid = paidOf(b); return [b.start_date, b.end_date, b.client_name, b.cars?.name || '', b.status, total, paid, Math.max(0, total - paid), unit[bCur(b)], b.payment_status || '']; }), []];
+    const ca = sumBy(mb, b => b.final_price, bCur), pd = sumBy(mb, paidOf, bCur);
+    for (const c of ['EUR', 'DZD']) if (ca[c] || pd[c]) rows.push(['TOTAL LOCATIONS', '', '', '', '', ca[c], pd[c], Math.max(0, ca[c] - pd[c]), unit[c]]);
+    for (const c of ['EUR', 'DZD']) if (income[c] || expense[c]) rows.push(['CAISSE Entrées', '', '', '', '', income[c], '', '', unit[c]], ['CAISSE Sorties', '', '', '', '', expense[c], '', '', unit[c]], ['CAISSE Solde', '', '', '', '', balance[c], '', '', unit[c]]);
     csv(rows, `comptabilite-${month}.csv`);
   };
 
@@ -105,15 +108,15 @@ export default function AdminComptaPage() {
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-[#141414] border border-white/[0.07] rounded-2xl p-4">
             <div className="flex items-center gap-2 text-emerald-400 mb-1"><TrendingUp size={15} /><span className="text-xs font-semibold">Entrées</span></div>
-            <p className="text-white font-black text-xl tabular-nums">{fmt(income)} <span className="text-white/30 text-sm">DA</span></p>
+            <p className="text-white font-black text-base sm:text-xl tabular-nums break-words">{both(income)}</p>
           </div>
           <div className="bg-[#141414] border border-white/[0.07] rounded-2xl p-4">
             <div className="flex items-center gap-2 text-red-400 mb-1"><TrendingDown size={15} /><span className="text-xs font-semibold">Sorties</span></div>
-            <p className="text-white font-black text-xl tabular-nums">{fmt(expense)} <span className="text-white/30 text-sm">DA</span></p>
+            <p className="text-white font-black text-base sm:text-xl tabular-nums break-words">{both(expense)}</p>
           </div>
           <div className="bg-[#141414] border border-white/[0.07] rounded-2xl p-4">
             <div className="flex items-center gap-2 text-gold-400 mb-1"><Wallet size={15} /><span className="text-xs font-semibold">Solde</span></div>
-            <p className={`font-black text-xl tabular-nums ${balance >= 0 ? 'text-gold-400' : 'text-red-400'}`}>{fmt(balance)} <span className="text-white/30 text-sm">DA</span></p>
+            <p className={`font-black text-base sm:text-xl tabular-nums break-words ${balance.EUR >= 0 && balance.DZD >= 0 ? 'text-gold-400' : 'text-red-400'}`}>{both(balance)}</p>
           </div>
         </div>
 
@@ -175,7 +178,7 @@ export default function AdminComptaPage() {
                     <span className={`font-bold text-sm tabular-nums ${e.kind === 'income' ? 'text-emerald-400' : 'text-red-400'}`}>
                       {e.kind === 'income' ? '+' : '−'}{fmt(e.amount)} {e.currency === 'EUR' ? '€' : 'DA'}
                     </span>
-                    <button onClick={() => remove(e.id)} className="text-white/20 hover:text-red-400"><Trash2 size={14} /></button>
+                    <button onClick={() => remove(e.id)} aria-label={`Supprimer ${e.label || 'ce mouvement'}`} className="w-11 h-11 -my-2 flex items-center justify-center rounded-lg text-white/35 hover:text-red-400 hover:bg-red-500/10"><Trash2 size={15} /></button>
                   </div>
                 </div>
               ))}
