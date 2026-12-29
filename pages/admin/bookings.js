@@ -72,15 +72,12 @@ export default function BookingsPage() {
   }, [router.query.id, bookings]); // eslint-disable-line react-hooks/exhaustive-deps
   const [editPrice, setEditPrice]     = useState('');
   const [actionLoading, setActionLoading] = useState(false);
-  const [profile, setProfile]         = useState(null);
+  const [people, setPeople]           = useState([]);   // noms donnés par le serveur une fois connecté : jamais écrits dans le fichier public
 
   useEffect(() => {
     loadBookings();
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) supabase.from('profiles').select('*').eq('id', session.user.id).single()
-        .then(({ data }) => setProfile(data));
-    });
+    adminFetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'me' }) }).then((r) => r.json()).then((d) => setPeople(d.me?.people || [])).catch(() => {});
     const sub = supabase.channel('bookings-admin')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, loadBookings)
       .subscribe();
@@ -378,10 +375,6 @@ export default function BookingsPage() {
               {filtered.map(b => {
                 const days   = calcDays(b);
                 const total  = Number(b.final_price || 0);
-                const pC     = Number(b.cars?.resale_price || 0);
-                const pH     = Number(b.cars?.base_price   || 0);
-                const profit = (pC - pH) * days;
-                const isKouider = profile?.role === 'kouider';
 
                 return (
                   <div key={b.id}
@@ -404,7 +397,7 @@ export default function BookingsPage() {
                       <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
                         <StatusBadge status={b.status} />
                         {b.rented_by && (
-                          <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${b.rented_by === 'Kouider' ? 'bg-gold-500/10 text-gold-500' : 'bg-blue-500/10 text-blue-400'}`}>
+                          <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${b.rented_by === people[0] ? 'bg-gold-500/10 text-gold-500' : 'bg-blue-500/10 text-blue-400'}`}>
                             {b.rented_by}
                           </span>
                         )}
@@ -431,18 +424,6 @@ export default function BookingsPage() {
                           <p className="text-white/25 text-[10px]">Total client</p>
                           <p className="text-gold-400 font-bold text-base">{total > 0 ? `${total}€` : '—'}</p>
                         </div>
-                        {isKouider && profit > 0 && (
-                          <div>
-                            <p className="text-white/25 text-[10px]">Ton bénéfice</p>
-                            <p className="text-emerald-400 font-semibold text-sm">+{profit.toFixed(0)}€</p>
-                          </div>
-                        )}
-                        {isKouider && pH > 0 && (
-                          <div>
-                            <p className="text-white/25 text-[10px]">Part Houari</p>
-                            <p className="text-blue-400 text-sm">{(pH * days).toFixed(0)}€</p>
-                          </div>
-                        )}
                       </div>
                       <ChevronRight size={16} className="text-white/20" />
                     </div>
@@ -567,28 +548,6 @@ export default function BookingsPage() {
                       </div>
                     )}
 
-                    {profile?.role === 'kouider' && (() => {
-                      const days = calcDays(selected);
-                      const pC   = Number(selected.cars?.resale_price || 0);
-                      const pH   = Number(selected.cars?.base_price   || 0);
-                      const ben  = (pC - pH) * days;
-                      return (
-                        <div className="space-y-2 pt-2 border-t border-white/[0.06]">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-white/40">Prix client/jour</span>
-                            <span className="text-gold-400 font-semibold">{pC}€/j</span>
-                          </div>
-                          <div className="flex justify-between text-sm">
-                            <span className="text-white/40">Part Houari/jour</span>
-                            <span className="text-blue-400">−{pH}€/j × {days}j = {(pH*days).toFixed(0)}€</span>
-                          </div>
-                          <div className="flex justify-between text-sm font-bold pt-1 border-t border-white/[0.06]">
-                            <span className="text-emerald-400">Ton bénéfice</span>
-                            <span className="text-emerald-400 text-base">+{ben.toFixed(0)}€</span>
-                          </div>
-                        </div>
-                      );
-                    })()}
                   </div>
                 </div>
 
@@ -760,13 +719,13 @@ export default function BookingsPage() {
                 <div>
                   <p className="text-white/25 text-[10px] uppercase tracking-widest font-medium mb-3">Géré par</p>
                   <div className="grid grid-cols-3 gap-2">
-                    {['Kouider', 'Houari', null].map((person) => (
+                    {[...people, null].map((person) => (
                       <button key={String(person)}
                         onClick={() => setRentedBy(selected.id, person)}
                         className={`py-2.5 rounded-xl text-sm font-semibold border transition-all ${
                           selected.rented_by === person
-                            ? person === 'Kouider' ? 'bg-gold-500/20 border-gold-500/40 text-gold-400'
-                            : person === 'Houari' ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
+                            ? person === people[0] ? 'bg-gold-500/20 border-gold-500/40 text-gold-400'
+                            : person ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
                             : 'bg-white/10 border-white/20 text-white/50'
                             : 'bg-white/[0.03] border-white/[0.06] text-white/30 hover:text-white/60'
                         }`}>

@@ -11,7 +11,8 @@ export default function LoginPage() {
   const [password, setPassword]     = useState('');
   const [showPwd, setShowPwd]       = useState(false);
   const [loading, setLoading]       = useState(false);
-  const [forgot, setForgot]         = useState(false);
+  const [forgot, setForgot]         = useState('');     // '' | 'mail' (mot de passe oublié) | 'lost' (plus d'accès à la boîte mail, ou tout oublié)
+  const [sent, setSent]             = useState('');
   const nextPath = () => { const n = String(router.query.next || ''); return n.startsWith('/admin') ? n : '/admin'; };
   // Déjà connecté (session gardée) → directement à la page demandée
   useEffect(() => { if (!router.isReady) return; supabase?.auth.getSession().then(({ data }) => { if (data?.session) router.replace(nextPath()); }); }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -34,11 +35,11 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      if (!identifier.trim()) { toast.error('Entrez votre email ou nom d\'utilisateur'); setLoading(false); return; }
-      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier, forgot: true }) });
-      if (r.ok) toast.success('Si ce compte existe, un lien de réinitialisation vient de partir par email'); else toast.error('Erreur, réessayez');
+      if (forgot === 'mail' && !identifier.trim()) { toast.error('Entrez votre email ou nom d\'utilisateur'); setLoading(false); return; }
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier, forgot }) });
+      if (r.ok) setSent(forgot); else toast.error(r.status === 429 ? 'Trop d’essais. Réessayez dans 10 minutes.' : 'Erreur, réessayez');
     } catch { toast.error('Erreur, réessayez'); }
-    setForgot(false); setLoading(false);
+    setLoading(false);
   };
 
   return (
@@ -79,21 +80,27 @@ export default function LoginPage() {
               className="relative bg-[#141414] border border-white/[0.06] rounded-2xl p-8 space-y-5"
             >
               <div className="mb-2">
-                <h2 className="text-white font-semibold text-lg">{forgot ? 'Mot de passe oublié' : 'Connexion'}</h2>
-                <p className="text-white/30 text-sm mt-0.5">{forgot ? 'On t\'envoie un lien par email' : 'Accès réservé aux administrateurs'}</p>
+                <h2 className="text-white font-semibold text-lg">{forgot === 'lost' ? 'Récupérer mon accès' : forgot ? 'Mot de passe oublié' : 'Connexion'}</h2>
+                <p className="text-white/30 text-sm mt-0.5">{forgot === 'lost' ? 'Un lien et votre e-mail de connexion partent sur le Telegram du responsable, et sur l’e-mail de secours s’il existe.' : forgot ? 'Vous recevez un lien par e-mail pour en choisir un nouveau.' : 'Accès réservé aux administrateurs'}</p>
               </div>
 
+              {sent ? (
+                <div role="status" className="text-center py-3 space-y-2">
+                  <p className="text-white font-semibold">{sent === 'lost' ? 'Demande envoyée' : 'Regardez vos e-mails'}</p>
+                  <p className="text-white/55 text-sm leading-relaxed">{sent === 'lost' ? 'Si le compte existe, ouvrez Telegram ou votre e-mail de secours et appuyez sur le bouton.' : 'Si ce compte existe, un lien vient de partir. Regardez aussi dans les courriers indésirables.'}</p>
+                </div>
+              ) : (<>
               {/* Identifiant (email ou nom d'utilisateur) */}
               <div>
-                <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Email ou nom d'utilisateur</label>
+                <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Email ou nom d'utilisateur{forgot === 'lost' ? ' (si vous vous en souvenez)' : ''}</label>
                 <div className="relative">
                   <User size={15} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
-                  <input aria-label="kouider ou email@..."
+                  <input aria-label="E-mail ou nom d'utilisateur" autoComplete="username"
                     type="text"
                     value={identifier}
                     onChange={e => setIdentifier(e.target.value)}
-                    placeholder="kouider ou email@..."
-                    required
+                    placeholder="Nom ou adresse e-mail"
+                    required={forgot !== 'lost'}
                     autoCapitalize="none"
                     className="w-full bg-white/[0.05] border border-white/10 focus:border-gold-500/50 rounded-xl ps-10 pe-4 py-3.5 text-white text-sm placeholder:text-white/20 outline-none transition-colors"
                   />
@@ -106,7 +113,7 @@ export default function LoginPage() {
                 <label className="block text-white/50 text-xs font-semibold tracking-widest uppercase mb-2">Mot de passe</label>
                 <div className="relative">
                   <Lock size={15} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
-                  <input aria-label="••••••••"
+                  <input aria-label="Mot de passe" autoComplete="current-password"
                     type={showPwd ? 'text' : 'password'}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
@@ -117,8 +124,8 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPwd(v => !v)}
-                    className="absolute end-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors"
-                    tabIndex={-1}
+                    aria-label={showPwd ? 'Cacher le mot de passe' : 'Voir le mot de passe'}
+                    className="absolute end-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-white/40 hover:text-white/70 transition-colors"
                   >
                     {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
@@ -147,10 +154,19 @@ export default function LoginPage() {
                 )}
               </button>
 
-              <button type="button" onClick={() => setForgot(f => !f)}
-                className="block w-full text-center text-white/35 hover:text-gold-400 text-xs transition-colors">
-                {forgot ? '← Retour à la connexion' : 'Mot de passe oublié ?'}
-              </button>
+              </>)}
+              <div className="space-y-1">
+                {forgot !== 'lost' && (
+                  <button type="button" onClick={() => { setSent(''); setForgot(forgot === 'mail' ? 'lost' : 'mail'); }}
+                    className="block w-full min-h-[40px] text-center text-white/50 hover:text-gold-400 text-sm transition-colors">
+                    {forgot === 'mail' ? 'Je n’ai plus accès à ma boîte mail' : 'Mot de passe ou e-mail oublié ?'}
+                  </button>
+                )}
+                {forgot && (
+                  <button type="button" onClick={() => { setSent(''); setForgot(''); }}
+                    className="block w-full min-h-[40px] text-center text-white/50 hover:text-gold-400 text-sm transition-colors">← Retour à la connexion</button>
+                )}
+              </div>
             </form>
           </div>
 

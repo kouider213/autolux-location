@@ -1,3 +1,4 @@
+import { record } from '../../lib/siteHistory';
 import { requireAdmin } from '../../lib/adminAuth';
 // Enregistre/upsert le contenu d'une page légale (clé service, contourne RLS).
 import { supabaseAdmin } from '../../lib/supabase';
@@ -29,5 +30,6 @@ export default async function handler(req, res) {
   };
   const { error } = await admin.from('legal_pages').upsert(row, { onConflict: 'slug' });
   if (error) return res.status(500).json({ error: error.message });
+  await record('settings', req.headers['x-internal-token'] ? 'Dzaryx' : 'Admin').catch(() => {});
   return res.status(200).json({ ok: true });
 }

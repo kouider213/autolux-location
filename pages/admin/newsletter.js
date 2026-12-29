@@ -17,7 +17,8 @@ export default function AdminNewsletterPage() {
   const [body, setBody] = useState('');
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState(null); // { ok, msg }
-  const [testEmail, setTestEmail] = useState('doubakouider@gmail.com');
+  const [testEmail, setTestEmail] = useState('');
+  useEffect(() => { supabase?.auth.getUser().then(({ data }) => setTestEmail((v) => v || data?.user?.email || '')); }, []);
   const [confirmAll, setConfirmAll] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(false);

@@ -213,13 +213,13 @@ export default function AdminDashboard() {
     return rentalDays(b.start_date, b.end_date) || 1;
   };
 
-  const getPrixHouariJour = (b) => {
+  const getOwnerDay = (b) => {
     if (b.owner_price_per_day && Number(b.owner_price_per_day) > 0) return Number(b.owner_price_per_day);
     return Number(b.cars?.base_price || 0);
   };
 
-  const getPartHouari = (b) => {
-    const brute = getPrixHouariJour(b) * getNbDays(b);
+  const getOwnerPart = (b) => {
+    const brute = getOwnerDay(b) * getNbDays(b);
     const fp    = Number(b.final_price || 0);
     return brute > fp ? fp : brute;
   };
@@ -229,15 +229,15 @@ export default function AdminDashboard() {
     const o = pcfg.items[b.id];
     if (o && o.da != null && o.da !== '') return Number(o.da) / (Number(pcfg.rate) || 275);
     if (o && o.eur != null && o.eur !== '') return Number(o.eur);
-    return Number(b.final_price || 0) - getPartHouari(b);
+    return Number(b.final_price || 0) - getOwnerPart(b);
   };
   const isCollected = (b) => { const o = pcfg.items[b.id]; return o && typeof o.collected === 'boolean' ? o.collected : String(b.start_date || '') < pcfg.cutoff; };
   const totalRevenue  = accepted.reduce((s, b) => s + Number(b.final_price || 0), 0);
-  const houariRevenue = accepted.reduce((s, b) => s + getPartHouari(b), 0);
-  const kouiderProfit = accepted.reduce((s, b) => s + profitOf(b), 0);
+  const ownerRevenue = accepted.reduce((s, b) => s + getOwnerPart(b), 0);
+  const myProfit = accepted.reduce((s, b) => s + profitOf(b), 0);
   const toCollect     = accepted.filter(b => !isCollected(b)).sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)));
   const toCollectSum  = toCollect.reduce((s, b) => s + profitOf(b), 0);
-  const collectedSum  = kouiderProfit - toCollectSum;
+  const collectedSum  = myProfit - toCollectSum;
 
   const saveProfit = async (patch) => {
     if (!profitOk) { toast.error('Les bénéfices n\'ont pas pu être lus. Recharge la page avant de modifier.'); return; }
@@ -332,33 +332,33 @@ export default function AdminDashboard() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FinanceCard
-                  title="Kouider — Bénéfice" accentColor="gold"
+                  title="Mon bénéfice" accentColor="gold"
                   rows={[
                     { label: 'CA total clients',    value: fmt(totalRevenue) },
-                    { label: 'Payé à Houari',       value: `−${fmt(houariRevenue)}` },
-                    { label: 'Bénéfice net (réel)', value: `+${fmt(kouiderProfit)}` },
+                    { label: 'Payé au propriétaire',       value: `−${fmt(ownerRevenue)}` },
+                    { label: 'Bénéfice net (réel)', value: `+${fmt(myProfit)}` },
                     { label: 'Déjà récupéré',       value: fmt(collectedSum) },
                     { label: 'À récupérer',         value: fmt(toCollectSum), highlight: true },
                     { label: 'Locations gérées',    value: accepted.length },
                   ]}
-                  accent={{ label: 'À récupérer (Kouider)', value: `${fmt(toCollectSum)} · ${fmtDA(toCollectSum * pcfg.rate)}` }}
+                  accent={{ label: 'À récupérer', value: `${fmt(toCollectSum)} · ${fmtDA(toCollectSum * pcfg.rate)}` }}
                 />
                 <FinanceCard
-                  title="Houari — Propriétaire" accentColor="blue"
+                  title="Propriétaire" accentColor="blue"
                   rows={[
-                    { label: 'Part propriétaire',   value: fmt(houariRevenue), highlight: true },
+                    { label: 'Part propriétaire',   value: fmt(ownerRevenue), highlight: true },
                     { label: 'Locations',           value: accepted.length },
                     { label: 'En attente',          value: pending.length },
-                    { label: '% du CA',             value: `${totalRevenue > 0 ? Math.round((houariRevenue / totalRevenue) * 100) : 0}%` },
+                    { label: '% du CA',             value: `${totalRevenue > 0 ? Math.round((ownerRevenue / totalRevenue) * 100) : 0}%` },
                   ]}
-                  accent={{ label: 'Revenu total Houari', value: fmt(houariRevenue) }}
+                  accent={{ label: 'Revenu du propriétaire', value: fmt(ownerRevenue) }}
                 />
                 <FinanceCard
                   title="Total combiné" accentColor="emerald"
                   rows={[
                     { label: 'CA total',            value: fmt(totalRevenue), highlight: true },
-                    { label: 'Bénéfice Kouider',    value: fmt(kouiderProfit) },
-                    { label: 'Part Houari',         value: fmt(houariRevenue) },
+                    { label: 'Mon bénéfice',    value: fmt(myProfit) },
+                    { label: 'Part propriétaire',         value: fmt(ownerRevenue) },
                     { label: 'Réservations',        value: accepted.length },
                   ]}
                   accent={{ label: "Chiffre d'affaires", value: fmt(totalRevenue) }}
@@ -376,8 +376,8 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
                   <p className="text-white/40 text-[10px] uppercase tracking-widest">Gagné depuis le début</p>
-                  <p className="font-display font-black text-xl text-white tabular-nums mt-1">{fmt(kouiderProfit)}</p>
-                  <p className="text-white/35 text-[11px] tabular-nums">{fmtDA(kouiderProfit * pcfg.rate)} · {accepted.length} loc.</p>
+                  <p className="font-display font-black text-xl text-white tabular-nums mt-1">{fmt(myProfit)}</p>
+                  <p className="text-white/35 text-[11px] tabular-nums">{fmtDA(myProfit * pcfg.rate)} · {accepted.length} loc.</p>
                 </div>
                 <div className="rounded-xl border border-gold-500/30 bg-gold-500/10 p-3 text-center">
                   <p className="text-gold-400/80 text-[10px] uppercase tracking-widest">À récupérer</p>

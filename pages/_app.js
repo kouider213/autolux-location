@@ -153,8 +153,8 @@ export default function App({ Component, pageProps }) {
             <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[999] focus:bg-gold-500 focus:text-black focus:font-bold focus:rounded-xl focus:px-5 focus:py-3"><SkipText /></a>
             <main id="contenu"><Component {...pageProps} /></main>
           </>}
-          {!router.pathname.startsWith('/admin') && <CookieBanner />}
-          {!router.pathname.startsWith('/admin') && <FloatingWhatsApp />}
+          {!/^\/(admin|login|reset-password)/.test(router.pathname) && <CookieBanner />}
+          {!/^\/(admin|login|reset-password)/.test(router.pathname) && <FloatingWhatsApp />}
         </LangProvider>
         <Toaster
           position="top-right"

@@ -6,7 +6,7 @@ import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 
 const inputCls = "w-full bg-white/[0.04] border border-white/[0.07] focus:border-gold-500/40 rounded-xl px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none transition-colors";
-const ROLES = ['admin', 'houari', 'kouider'];
+const ROLES = ['admin'];
 
 export default function AdminEquipePage() {
   const [allowed, setAllowed] = useState(null); // null=loading, true/false
@@ -38,7 +38,7 @@ export default function AdminEquipePage() {
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data?.user) { setAllowed(false); setLoading(false); return; }
       const { data: p } = await supabase.from('profiles').select('is_super, role').eq('id', data.user.id).single();
-      if (p?.is_super || p?.role === 'kouider') load(); else { setAllowed(false); setLoading(false); }
+      if (p?.is_super) load(); else { setAllowed(false); setLoading(false); }
     });
   }, []);
 
@@ -97,7 +97,7 @@ export default function AdminEquipePage() {
               {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
             </select>
             <input value={nf.email} onChange={e => setNf(f => ({ ...f, email: e.target.value }))} placeholder="Email" className={inputCls} />
-            <input value={nf.password} onChange={e => setNf(f => ({ ...f, password: e.target.value }))} placeholder="Mot de passe (6+)" className={inputCls} />
+            <input value={nf.password} onChange={e => setNf(f => ({ ...f, password: e.target.value }))} placeholder="Mot de passe (8 caractères ou plus)" className={inputCls} />
             <button onClick={create} disabled={creating} className="flex items-center justify-center gap-2 text-sm font-bold bg-gold-500 text-noir-950 rounded-xl px-5 py-2.5 disabled:opacity-50">
               {creating ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}Créer
             </button>
@@ -126,7 +126,7 @@ function AdminRow({ u, onResetPwd, onChangeEmail, onDelete, onSave }) {
   const [busy, setBusy] = useState(false);
 
   const doPwd = async () => {
-    if (pwd.length < 6) { toast.error('6 caractères minimum'); return; }
+    if (pwd.length < 8) { toast.error('8 caractères minimum'); return; }
     setBusy(true); const ok = await onResetPwd(u.id, pwd); setBusy(false);
     if (ok) { setPwd(''); setPanel(null); }
   };
@@ -158,7 +158,7 @@ function AdminRow({ u, onResetPwd, onChangeEmail, onDelete, onSave }) {
       {/* Panneau mot de passe */}
       {panel === 'pwd' && (
         <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/[0.05] flex-wrap">
-          <input type="text" value={pwd} onChange={e => setPwd(e.target.value)} placeholder="Nouveau mot de passe (6+)" className="flex-1 min-w-[180px] bg-white/[0.04] border border-white/[0.07] rounded-lg px-3 py-2 text-white text-sm outline-none" />
+          <input type="text" value={pwd} onChange={e => setPwd(e.target.value)} placeholder="Nouveau mot de passe (8 caractères ou plus)" className="flex-1 min-w-[180px] bg-white/[0.04] border border-white/[0.07] rounded-lg px-3 py-2 text-white text-sm outline-none" />
           <button onClick={doPwd} disabled={busy} className="text-xs font-bold bg-gold-500 text-noir-950 rounded-lg px-4 py-2 disabled:opacity-50">{busy ? '…' : 'Définir'}</button>
           <button onClick={() => setPanel(null)} className="text-white/40 hover:text-white text-xs px-2">Annuler</button>
         </div>

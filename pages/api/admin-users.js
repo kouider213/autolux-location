@@ -2,6 +2,7 @@
 // Actions: list | create | reset-password | update-email | update-role | delete.
 // Les mots de passe ne sont JAMAIS lisibles (chiffrés) — on peut seulement en définir un nouveau.
 import { createClient } from '@supabase/supabase-js';
+import { badPassword } from '../../lib/accountServer';
 import { supabaseAdmin } from '../../lib/supabase';
 
 export default async function handler(req, res) {
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
 
   // 2) Vérifie qu'il est admin suprême
   const { data: me } = await admin.from('profiles').select('is_super, role').eq('id', u.user.id).single();
-  if (!me?.is_super && me?.role !== 'kouider') return res.status(403).json({ error: 'réservé à l\'admin suprême' });
+  if (!me?.is_super) return res.status(403).json({ error: 'réservé à l\'admin suprême' });
 
   const { action, payload = {} } = req.body || {};
 
@@ -38,6 +39,7 @@ export default async function handler(req, res) {
     if (action === 'create') {
       const { email, password, name, role = 'admin', username } = payload;
       if (!email || !password || !name) return res.status(400).json({ error: 'email + mot de passe + nom requis' });
+      const bad = badPassword(password, email, username); if (bad) return res.status(400).json({ error: bad });
       const { data: created, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
       if (error) return res.status(400).json({ error: error.message });
       const { error: pe } = await admin.from('profiles').insert({ id: created.user.id, name, role, username: username || null, is_super: false });
@@ -47,7 +49,7 @@ export default async function handler(req, res) {
 
     if (action === 'reset-password') {
       const { id, password } = payload;
-      if (!id || !password || password.length < 6) return res.status(400).json({ error: 'mot de passe (6+ caractères) requis' });
+      const bad = badPassword(password); if (!id || bad) return res.status(400).json({ error: bad || 'compte manquant' });
       const { error } = await admin.auth.admin.updateUserById(id, { password });
       if (error) return res.status(400).json({ error: error.message });
       return res.status(200).json({ ok: true });

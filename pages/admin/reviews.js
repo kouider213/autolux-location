@@ -36,7 +36,7 @@ export default function AdminReviewsPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!(await askDelete('Supprimer cet avis définitivement ?'))) return;
+    if (!(await askDelete('Supprimer cet avis ?'))) return;
     const { error } = await supabase.from('reviews').delete().eq('id', id);
     if (error) { toast.error('Pas supprimé : ' + error.message); return; }
     toast.success('Avis supprimé'); loadReviews();

@@ -5,7 +5,8 @@ let show = null;
 const ask = (o) => new Promise((done) => { if (show) show({ ...o, done }); else done(o.kind === 'text' ? null : false); });
 /** Première ligne = le titre, le reste = le détail. `danger` : bouton rouge. */
 export const askOk = (text, { ok = 'Confirmer', danger = false } = {}) => ask({ kind: 'ok', text, ok, danger });
-export const askDelete = (text) => askOk(text, { ok: 'Supprimer', danger: true });
+// Tout ce qui passe par la corbeille le dit (abonnés et effacement final : non).
+export const askDelete = (text) => askOk(/abonné|pour toujours/.test(text) ? text : `${text}\nGardé 30 jours dans Corbeille & historique.`, { ok: 'Supprimer', danger: true });
 /** Renvoie le texte tapé, ou null si annulé. */
 export const askText = (text, value = '', { ok = 'Enregistrer', numeric = false } = {}) => ask({ kind: 'text', text, value: String(value ?? ''), ok, numeric });
 

@@ -34,7 +34,7 @@ export default function AdminSettingsPage() {
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data?.user) return;
       const { data: p } = await supabase.from('profiles').select('is_super, role').eq('id', data.user.id).single();
-      setIsSuper(!!p?.is_super || p?.role === 'kouider');
+      setIsSuper(!!p?.is_super);
     });
   }, []);
 
@@ -210,7 +210,7 @@ export default function AdminSettingsPage() {
             <section className="bg-[#141414] border border-white/[0.07] rounded-2xl p-6">
               <h2 className="text-white font-bold text-sm mb-5 flex items-center gap-2"><MessageCircle size={15} className="text-gold-400" /> Contact</h2>
               {!isSuper && (
-                <p className="text-amber-400/70 text-[11px] mb-3 flex items-center gap-1.5">🔒 Seul l'administrateur suprême (Kouider) peut modifier les numéros WhatsApp.</p>
+                <p className="text-amber-400/70 text-[11px] mb-3 flex items-center gap-1.5">🔒 Seul l'administrateur principal peut modifier les numéros WhatsApp.</p>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="WhatsApp principal (sans +, sans espaces)" icon={MessageCircle} hint="Numéro utilisé PARTOUT sur le site (boutons, emails). Le changer ici le remplace partout. Ex: 213699112233"><input value={form.whatsapp} onChange={up('whatsapp')} disabled={!isSuper} inputMode="numeric" className={`${inputCls} disabled:opacity-50`} /></Field>

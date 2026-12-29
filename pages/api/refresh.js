@@ -2,6 +2,7 @@
 // au lieu d'attendre 30 secondes ET une première visite. Réservé à l'admin et à Dzaryx.
 // 28/12 : toutes les pages qui montrent des voitures (location, aéroport, SUV, 9 places, arabe, anglais, villes), avis, blog et réglages.
 import { requireAdmin } from '../../lib/adminAuth';
+import { record } from '../../lib/siteHistory';
 import { getRules } from '../../lib/rules';
 import { cityHref } from '../../lib/agencies';
 import { CAR_TYPES, typeHref } from '../../lib/carTypes';
@@ -22,6 +23,7 @@ export default async function handler(req, res) {
   if (!(await requireAdmin(req, res))) return undefined;
   const kind = req.body?.kind;
   if (!Object.hasOwn(PAGES, kind || '')) return res.status(400).json({ error: 'kind' });
+  await record(kind, req.headers['x-internal-token'] ? 'Dzaryx' : 'Admin').catch(() => {});   // corbeille et historique
   const pages = [...new Set(await PAGES[kind]())];
   const done = await Promise.all(pages.map((p) => res.revalidate(p).then(() => p).catch(() => null)));
   return res.status(200).json({ ok: done.every(Boolean), pages: done.filter(Boolean) });

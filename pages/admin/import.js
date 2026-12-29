@@ -159,7 +159,7 @@ function OrderCard({ order, open, onToggle, onSaved, onDeleted }) {
   };
 
   const del = async () => {
-    if (!(await askDelete(`Supprimer définitivement la commande ${order.order_ref} ?`))) return;
+    if (!(await askDelete(`Supprimer la commande ${order.order_ref} ?`))) return;
     const { error } = await supabase.from('import_orders').delete().eq('id', order.id);
     if (error) { toast.error(error.message); return; }
     toast.success('Commande supprimée');

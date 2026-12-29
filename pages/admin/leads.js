@@ -56,7 +56,7 @@ export default function AdminLeadsPage() {
   };
 
   const remove = async (id) => {
-    if (!(await askDelete('Supprimer cette demande ?\nElle disparaît pour de bon.'))) return;
+    if (!(await askDelete('Supprimer cette demande ?'))) return;
     const { error } = await supabase.from('client_leads').delete().eq('id', id);
     if (error) { toast.error('Pas supprimée : ' + error.message); return; }
     setLeads(ls => ls.filter(l => l.id !== id));

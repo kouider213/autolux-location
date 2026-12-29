@@ -2,6 +2,7 @@
 // Cherche les réservations confirmées qui démarrent DEMAIN et envoie un email,
 // puis marque reminder_sent_at pour ne pas renvoyer.
 import { supabaseAdmin } from '../../../lib/supabase';
+import { record } from '../../../lib/siteHistory';
 import { clientLang } from '../../../lib/format';
 import { forAgency, sendEmail, bookingReminderEmail, reviewRequestEmail } from '../../../lib/email';
 
@@ -15,6 +16,8 @@ export default async function handler(req, res) {
 
   const admin = supabaseAdmin();
   if (!admin) return res.status(500).json({ error: 'config serveur manquante' });
+
+  await record(null, 'Contrôle du jour').catch(() => {});   // rien ne manque à l'historique, même si un appel s'est perdu
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
