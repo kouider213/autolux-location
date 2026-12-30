@@ -130,7 +130,7 @@ function AnimCounter({ to, suffix }) {
   useEffect(() => {
     setV(to);
     const el = ref.current;
-    if (!el || !(to >= 10) || !('IntersectionObserver' in window)) return;   // 29/12 : « 7/7 » et « 1 h » passaient par « 6/7 » et « 0 h » → les petits nombres ne s'animent pas
+    if (!el || !(to >= 100) || !('IntersectionObserver' in window)) return;   // 29/12 : « 7/7 » et « 1 h » passaient par « 6/7 » et « 0 h » → les petits nombres ne s'animent pas ; 30/12 : ni « 15 véhicules » au lieu de 16
     let raf;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -354,8 +354,9 @@ function ShowcaseCarousel({ items, render }) {
 
 /* ── Main ── */
 import GoogleReviews from '../components/GoogleReviews';
+import { googleReviews } from '../lib/googleReviews';
 
-export default function Home({ cars: initialCars, reviews: initialReviews, vehiclesSale: initialSale, properties: initialProps, packs: initialPacks, reviewStats }) {
+export default function Home({ cars: initialCars, reviews: initialReviews, vehiclesSale: initialSale, properties: initialProps, packs: initialPacks, reviewStats, google = null }) {
   const { t, lang, rules, P } = useLang();
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
@@ -942,7 +943,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
                   </div>
                 ))}
               </div>
-              <GoogleReviews max={3} className="mt-12" />
+              <GoogleReviews initial={google} max={3} className="mt-12" />
               <div className="text-center mt-10">
                 <Link prefetch={false} href="/reviews" className="btn-ghost text-sm text-white/35 hover:text-white font-body">
                   {t('home.rev_all')} <ArrowRight size={13} />
@@ -1006,8 +1007,8 @@ export async function getStaticProps() {
     try { const r = await supabase.from('vehicles_for_sale').select(`${PUBLIC_SALE}, vehicle_sale_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }); vehiclesSale = r.data || []; } catch {}
     try { const r = await supabase.from('properties').select(`${PUBLIC_PROP}, property_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }); properties = r.data || []; } catch {}
     try { const r = await supabase.from('packs').select('*, pack_photos(url, position), car:cars(available), property:properties(status)').order('featured', { ascending: false }).order('position', { ascending: true }); packs = r.data || []; } catch {}
-    const rules = await getRules();
-    return { props: { ...(rules.agencies ? { rules } : {}), cars: visibleCars(cars||[], rules), reviews: reviews||[], vehiclesSale, properties, packs, reviewStats }, revalidate: 10 };
+    const [rules, google] = await Promise.all([getRules(), googleReviews()]);
+    return { props: { google, ...(rules.agencies ? { rules } : {}), cars: visibleCars(cars||[], rules), reviews: reviews||[], vehiclesSale, properties, packs, reviewStats }, revalidate: 10 };
   } catch (err) {
     console.error('Error fetching home data:', err);
     return { props: { cars: [], reviews: [], vehiclesSale: [], properties: [], packs: [], reviewStats: { count: 0, avg: 5 } }, revalidate: 10 };

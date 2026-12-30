@@ -10,8 +10,9 @@ import { supabase } from '../lib/db';
 import { useLang } from '../lib/i18n';
 import { GOOGLE_REVIEW_URL } from '../lib/google';
 import GoogleReviews from '../components/GoogleReviews';
+import { googleReviews } from '../lib/googleReviews';
 
-export default function ReviewsPage({ reviews: initialReviews }) {
+export default function ReviewsPage({ reviews: initialReviews, google = null }) {
   const { t, lang } = useLang();
   const googleLabel = lang === 'ar' ? 'اترك تقييماً على Google' : lang === 'en' ? 'Leave a Google review' : es(lang, 'Laisser un avis Google');
   const [reviews, setReviews]   = useState(initialReviews || []);
@@ -108,7 +109,7 @@ export default function ReviewsPage({ reviews: initialReviews }) {
         <div className="pb-24 px-5">
           <div className="max-w-6xl mx-auto">
 
-            <GoogleReviews max={9} className="mb-12" />
+            <GoogleReviews initial={google} max={9} className="mb-12" />
 
             {/* Reviews : mosaïque (colonnes de hauteurs libres) */}
             {reviews.length === 0 ? (
@@ -274,7 +275,7 @@ export async function getStaticProps() {
   try {
     if (!supabase) return { props: { reviews: [] }, revalidate: 30 };
     const { data: reviews } = await supabase.from('reviews').select('id, client_name, rating, comment, approved, verified, created_at').eq('approved', true).order('created_at', { ascending: false });
-    return { props: { reviews: reviews || [] }, revalidate: 30 };
+    return { props: { reviews: reviews || [], google: await googleReviews() }, revalidate: 30 };
   } catch {
     return { props: { reviews: [] }, revalidate: 30 };
   }
