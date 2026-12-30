@@ -164,7 +164,7 @@ export default function AdminPacksPage() {
 
   const up = (f) => (e) => setForm(s => ({ ...s, [f]: e.target.value }));
   const cur = (c) => c === 'DZD' ? 'DA' : '€';
-  const priceTxt = (p) => (!p.price || p.price_type === 'sur_devis') ? 'Sur devis' : `${Number(p.price).toLocaleString()} ${cur(p.currency)}`;
+  const priceTxt = (p) => (!p.price || p.price_type === 'sur_devis') ? 'Sur devis' : `${Number(p.price).toLocaleString('fr-FR')} ${cur(p.currency)}`;
 
   return (
     <>

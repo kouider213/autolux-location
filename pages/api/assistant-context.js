@@ -102,12 +102,12 @@ export default async function handler(req, res) {
   }
   if (sale.length) {
     L.push('## VOITURES À VENDRE');
-    sale.forEach(v => L.push(`- ${v.brand} ${v.model}${v.year ? ' (' + v.year + ')' : ''} — ${v.price ? v.price.toLocaleString() + ' ' + cur(v.currency) + alt(v.id, v.price, v.currency) : 'prix sur demande'} · ${v.fuel || ''} ${v.mileage != null ? v.mileage + ' km' : ''}`.replace(/\s+/g, ' ').trim()));
+    sale.forEach(v => L.push(`- ${v.brand} ${v.model}${v.year ? ' (' + v.year + ')' : ''} — ${v.price ? v.price.toLocaleString('fr-FR') + ' ' + cur(v.currency) + alt(v.id, v.price, v.currency) : 'prix sur demande'} · ${v.fuel || ''} ${v.mileage != null ? v.mileage + ' km' : ''}`.replace(/\s+/g, ' ').trim()));
     L.push('');
   }
   if (immo.length) {
     L.push('## BIENS IMMOBILIERS');
-    immo.forEach(p => L.push(`- ${p.title} — ${(p.transaction === 'vente' ? 'À vendre' : 'À louer')} ${p.price ? p.price.toLocaleString() + ' ' + cur(p.currency) + (p.transaction === 'vente' ? '' : p.price_type === 'jour' ? '/jour' : '/mois') + alt(p.id, p.price, p.currency) : 'prix sur demande'} · ${[p.district, p.city].filter(Boolean).join(', ')} ${p.bedrooms ? p.bedrooms + ' ch' : ''} ${p.surface ? p.surface + ' m²' : ''}`.replace(/\s+/g, ' ').trim()));
+    immo.forEach(p => L.push(`- ${p.title} — ${(p.transaction === 'vente' ? 'À vendre' : 'À louer')} ${p.price ? p.price.toLocaleString('fr-FR') + ' ' + cur(p.currency) + (p.transaction === 'vente' ? '' : p.price_type === 'jour' ? '/jour' : '/mois') + alt(p.id, p.price, p.currency) : 'prix sur demande'} · ${[p.district, p.city].filter(Boolean).join(', ')} ${p.bedrooms ? p.bedrooms + ' ch' : ''} ${p.surface ? p.surface + ' m²' : ''}`.replace(/\s+/g, ' ').trim()));
     L.push('');
   }
 

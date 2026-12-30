@@ -219,10 +219,10 @@ export default function AdminVehiclesSalePage() {
                       <div className="flex items-start justify-between mb-3">
                         <div>
                           <h3 className="text-white font-bold text-sm leading-tight">{v.brand} {v.model}</h3>
-                          <span className="text-white/30 text-[10px]">{[v.year, v.mileage ? `${Number(v.mileage).toLocaleString()} km` : null, v.city].filter(Boolean).join(' · ')}</span>
+                          <span className="text-white/30 text-[10px]">{[v.year, v.mileage ? `${Number(v.mileage).toLocaleString('fr-FR')} km` : null, v.city].filter(Boolean).join(' · ')}</span>
                         </div>
                         <div className="text-right">
-                          <p className="text-gold-400 font-black text-base tabular-nums leading-tight">{v.price ? `${Number(v.price).toLocaleString()} ${cur(v.currency)}` : '—'}</p>
+                          <p className="text-gold-400 font-black text-base tabular-nums leading-tight">{v.price ? `${Number(v.price).toLocaleString('fr-FR')} ${cur(v.currency)}` : '—'}</p>
                         </div>
                       </div>
                       <div className="flex gap-1.5">

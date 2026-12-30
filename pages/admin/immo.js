@@ -231,7 +231,7 @@ export default function AdminImmoPage() {
                       <h3 className="text-white font-semibold text-sm mb-1 truncate">{p.title}</h3>
                       <p className="text-white/35 text-xs mb-3 capitalize">{p.type} · {p.district || p.city}</p>
                       <div className="flex items-center justify-between mb-3">
-                        {p.price ? <span className="text-gold-400 font-black text-base">{Number(p.price).toLocaleString()} {cur(p.currency)}</span> : <span className="text-white/25 text-xs">Sur demande</span>}
+                        {p.price ? <span className="text-gold-400 font-black text-base">{Number(p.price).toLocaleString('fr-FR')} {cur(p.currency)}</span> : <span className="text-white/25 text-xs">Sur demande</span>}
                         <div className="flex items-center gap-1 text-white/30 text-xs">{p.surface && <span>{p.surface}m²</span>}{p.rooms && <span>· {p.rooms}p</span>}</div>
                       </div>
                       <div className="flex gap-2">
