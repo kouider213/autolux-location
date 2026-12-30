@@ -440,6 +440,28 @@ html.ck .ck-banner { display: none; }
 .blog-content a { color:#e2b614; text-decoration:underline; }
 .blog-content strong { color:#fff; }
 .blog-content[dir="rtl"] ul, .blog-content[dir="rtl"] ol { margin:0 1.2rem 1rem 0; }
+.blog-content h2 { scroll-margin-top:90px; font-size:1.5rem; line-height:1.25; margin-top:2.4rem; }
+.blog-content figure { margin:1.6rem 0; }
+.blog-content figure img { width:100%; height:auto; border-radius:16px; display:block; }
+.blog-content figcaption { color:rgb(255 255 255 / .5); font-size:.875rem; line-height:1.5; margin-top:.55rem; }
+.blog-content figcaption a { color:inherit; }
+.blog-content blockquote { background:rgb(226 182 20 / .07); border:1px solid rgb(226 182 20 / .22); border-radius:16px; padding:1.1rem 1.25rem; margin:1.5rem 0; }
+.blog-content blockquote > :last-child { margin-bottom:0; }
+.blog-content blockquote p:first-child { margin-bottom:.4rem; }
+.blog-content blockquote strong { color:#f0d060; }
+.blog-table { overflow-x:auto; margin:1.2rem 0 1.5rem; }
+.blog-content table { width:100%; border-collapse:collapse; font-size:1rem; line-height:1.45; }
+.blog-content th { text-align:start; color:#fff; font-weight:600; padding:.6rem .8rem .6rem 0; border-bottom:1px solid rgb(226 182 20 / .4); }
+.blog-content td { padding:.7rem .8rem .7rem 0; border-bottom:1px solid rgb(255 255 255 / .08); vertical-align:top; }
+.blog-content td:first-child { color:#fff; }
+.blog-toc { border:1px solid rgb(255 255 255 / .1); border-radius:16px; padding:0 1.25rem; }
+.blog-toc summary, .blog-faq summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:52px; padding:.7rem 0; color:#fff; font-weight:600; cursor:pointer; list-style:none; }
+.blog-toc summary::-webkit-details-marker, .blog-faq summary::-webkit-details-marker { display:none; }
+.blog-toc svg, .blog-faq svg { flex:none; color:#e2b614; }
+.blog-toc ol { padding:0 0 .9rem; }
+.blog-toc a { display:block; padding:.45rem 0; color:rgb(255 255 255 / .65); }
+.blog-toc a:hover { color:#f0d060; }
+.blog-faq { border-bottom:1px solid rgb(255 255 255 / .1); }
 
 /* Ligne de filtres qui défile au doigt sans barre visible */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }

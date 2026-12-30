@@ -1,17 +1,19 @@
-import { es } from '../lib/es';
+import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
-import { Newspaper, ArrowRight, Calendar } from 'lucide-react';
+import { Newspaper, ArrowRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useLang } from '../lib/i18n';
 import { useTranslated } from '../lib/autoTranslate';
 import { getPublishedPosts, pickTitle, pickExcerpt } from '../lib/blog';
 import { thumb } from '../lib/img';
+import { dateOf, KIND_NAMES, kindOf, minutesOf, say, W } from '../lib/blogHtml';
 
 export default function BlogPage({ posts }) {
   const { t, lang, P } = useLang();
-  const list = posts || [];
+  const list = posts || [], [kind, setKind] = useState('');
+  const kinds = Object.keys(KIND_NAMES).filter((k) => list.some((p) => p.kind === k)), shown = list.map((p, i) => ({ p, i })).filter(({ p }) => !kind || p.kind === kind);
   // Traduction auto des titres/extraits (source = FR si pas de version dans la langue)
   const srcTitles   = list.map(p => pickTitle(p, lang));
   const srcExcerpts = list.map(p => pickExcerpt(p, lang));
@@ -48,11 +50,22 @@ export default function BlogPage({ posts }) {
                 <p className="text-white/40">{t('blog.empty')}</p>
               </div>
             ) : (
+              <>
+              {kinds.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 mb-8 sm:justify-center">
+                  {['', ...kinds].map((k) => (
+                    <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
+                      className={`shrink-0 min-h-[44px] px-5 rounded-full text-sm font-semibold border transition-colors ${kind === k ? 'bg-gold-500 border-gold-500 text-black' : 'border-white/15 text-white/70 hover:border-gold-500/40'}`}>
+                      {say(k ? KIND_NAMES[k] : W.all, lang)}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {list.map((p, i) => (
+                {shown.map(({ p, i }, n) => (
                   <Link key={p.id} href={`/blog/${p.slug}`}
-                    className="group bg-[#141414] border border-white/[0.06] rounded-2xl overflow-hidden hover:border-gold-500/25 hover:-translate-y-1.5 transition-all duration-300">
-                    <div className="relative overflow-hidden" style={{ aspectRatio: '16/10' }}>
+                    className={`group bg-[#141414] border border-white/[0.06] rounded-2xl overflow-hidden hover:border-gold-500/25 hover:-translate-y-1.5 transition-all duration-300${n === 0 && !kind ? ' sm:col-span-2' : ''}`}>
+                    <div className="relative overflow-hidden" style={{ aspectRatio: n === 0 && !kind ? '16/9' : '16/10' }}>
                       {p.cover_url ? (
                         <img src={thumb(p.cover_url, 700)} alt={trTitles[i] || pickTitle(p, lang)} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
@@ -60,7 +73,7 @@ export default function BlogPage({ posts }) {
                       )}
                     </div>
                     <div className="p-5">
-                      {p.created_at && <span className="flex items-center gap-1.5 text-white/30 text-xs mb-2"><Calendar size={11} /> {new Date(p.created_at).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'en' ? 'en-GB' : es(lang, 'fr-FR'))}</span>}
+                      <p className="text-white/45 text-xs mb-2"><span className="text-gold-400 font-semibold">{say(KIND_NAMES[p.kind], lang)}</span>{p.created_at ? ` · ${dateOf(p.created_at, lang)}` : ''} · {p.minutes} {say(W.min, lang)}</p>
                       <h2 className="text-white font-bold text-base leading-snug mb-2 line-clamp-2">{P(trTitles[i] || pickTitle(p, lang))}</h2>
                       <p className="text-white/40 text-sm leading-relaxed line-clamp-3">{P(trExcerpts[i] || pickExcerpt(p, lang))}</p>
                       <span className="mt-3 inline-flex items-center gap-1 text-gold-400 text-sm font-medium">{t('blog.read')} <ArrowRight size={13} /></span>
@@ -68,6 +81,7 @@ export default function BlogPage({ posts }) {
                   </Link>
                 ))}
               </div>
+              </>
             )}
           </div>
         </div>
@@ -79,5 +93,5 @@ export default function BlogPage({ posts }) {
 
 export async function getStaticProps() {
   const posts = await getPublishedPosts();
-  return { props: { posts }, revalidate: 30 };
+  return { props: { posts: posts.map(({ body_fr, body_ar, ...p }) => ({ ...p, kind: kindOf(p), minutes: minutesOf(body_fr || body_ar) })) }, revalidate: 30 };
 }
