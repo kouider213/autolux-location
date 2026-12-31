@@ -12,6 +12,8 @@ import Footer from '../components/Footer';
 import { carsForAge, condFor, condIsOrigin, condLines, condOf, getRules, minAgeFor, passportFor, ruleText } from '../lib/rules';
 import { hasGearbox, isCar, isWater } from '../lib/vehicleKinds';
 import { agencyFor, citiesOf, daysTxt, cityIdOf, cityName, visibleCars } from '../lib/agencies';
+import ShareSim from '../components/ShareSim';
+import { readSim } from '../lib/shareSim';
 import CityChips from '../components/CityChips';
 import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
@@ -134,7 +136,10 @@ export default function ReservationPage({ cars: initialCars }) {
     babySeat: false, babyAges: [''],
     pickup: 'agence', dropoff: 'agence', flight: '', arrival: '',
     driver2: false, driver2Name: '', driver2Age: '', wifi: false, sim: false, simPlan: '', simBudget: '', fuel: false,
+    shared: false,   // ouverte depuis le lien d'un proche (lib/shareSim.js)
   });
+  const [openTo, setOpenTo] = useState(null);   // mois affiché à l'ouverture quand les dates viennent d'un lien
+  const [lost, setLost] = useState('');         // lien reçu trop tard : 'car' (voiture retirée) ou 'dates' (dates passées)
 
   // Refresh cars
   useEffect(() => {
@@ -157,7 +162,7 @@ export default function ReservationPage({ cars: initialCars }) {
       const s = d.startDate && new Date(`${d.startDate}T00:00:00`), e = d.endDate && new Date(`${d.endDate}T00:00:00`);
       const okDates = s && e && s >= now && e > s;
       setForm(f => ({ ...f, ...d, startDate: okDates ? d.startDate : '', endDate: okDates ? d.endDate : '', carId: preselectedId ? f.carId : d.carId || f.carId }));
-      if (okDates) setDateRange([s, e]);
+      if (okDates) { setDateRange([s, e]); setOpenTo(s); }
       if (d.carId && !preselectedId) setPicking(false);
     } catch { /* navigation privée */ }
   }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -183,7 +188,7 @@ export default function ReservationPage({ cars: initialCars }) {
     const { name, phone, email, age, passport, birth, from, to } = router.query;
     // 27/12 : dates choisies sur la fiche voiture (components/TripPrice.js)
     if ([from, to].every((x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''))) && from >= toYMD(new Date()) && to > from) {
-      setForm(f => ({ ...f, startDate: from, endDate: to })); setDateRange([new Date(`${from}T00:00:00`), new Date(`${to}T00:00:00`)]);
+      setForm(f => ({ ...f, startDate: from, endDate: to })); setDateRange([new Date(`${from}T00:00:00`), new Date(`${to}T00:00:00`)]); setOpenTo(new Date(`${from}T00:00:00`));
     }
     if (name || phone || email || age || passport || birth) {
       setForm(f => ({
@@ -195,6 +200,21 @@ export default function ReservationPage({ cars: initialCars }) {
       }));
     }
   }, [router.isReady]);
+
+  // 31/12 : simulation envoyée par un proche → voiture, dates et options reprises telles quelles, puis l'adresse redevient /reservation
+  // (sinon un rechargement effacerait ce que la personne vient de changer)
+  const simRead = useRef(false);
+  useEffect(() => {
+    if (!router.isReady || !router.query.partage || !cars.length || simRead.current) return;
+    simRead.current = true;
+    const sim = readSim(router.query), car = cars.find(c => c.id === sim.carId), late = !sim.startDate || sim.startDate < toYMD(new Date());
+    const water = car && !isCar(car), s = late ? null : new Date(`${sim.startDate}T00:00:00`);
+    setForm(f => ({ ...f, ...sim, carId: car ? car.id : '', shared: true, ...(late ? { startDate: '', endDate: '' } : {}), ...(water ? { pickup: 'agence', dropoff: 'agence', babySeat: false, babyAges: [''] } : {}) }));
+    setDateRange(late ? [null, null] : [s, new Date(`${sim.endDate}T00:00:00`)]);
+    setOpenTo(s); setPicking(!car); setLost(!car ? 'car' : late ? 'dates' : '');
+    const { car: _c, from: _f, to: _t, partage: _p, prise: _a, retour: _r, bebe: _b, ...rest } = router.query;
+    router.replace({ pathname: '/reservation', query: rest }, undefined, { shallow: true, scroll: false });
+  }, [router.isReady, router.query, cars]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fetch booked dates when car changes
   useEffect(() => {
@@ -299,6 +319,10 @@ export default function ReservationPage({ cars: initialCars }) {
     if (days <= 0)      { setErr1(E.neg); return false; }
     if (days < MIN_DAYS) { setErr1(L3(lang, `Durée minimum de location : ${dTxt(MIN_DAYS, 'fr')}. Choisissez une date de retour plus tard.`, `Minimum rental: ${dTxt(MIN_DAYS, 'en')}. Please choose a later return date.`, `أقل مدة للكراء: ${dTxt(MIN_DAYS, 'ar')}. اختر تاريخ عودة لاحقاً.`, `Duración mínima del alquiler: ${dTxt(MIN_DAYS, 'es')}. Elija una fecha de devolución posterior.`)); return false; }
     if (rangeHasConflict()) { setErr1(E.conf); return false; }
+    if (form.babySeat && form.babyAges.some(a => a === '')) {
+      setErr1(L3(lang, 'Indiquez l\'âge de chaque enfant pour le siège bébé.', 'Select the age of each child for the baby seat.', 'حدّد عمر كل طفل لمقعد الطفل.'));
+      return false;
+    }
     setErr1(''); return true;
   };
 
@@ -323,10 +347,6 @@ export default function ReservationPage({ cars: initialCars }) {
     if (ageNum < minAge)   { setErr2(E.ageMin); return false; }
     if (!idPhoto) {
       setErr2(L3(lang, 'Ajoutez la photo de votre passeport ou carte d\'identité (la date de naissance doit être lisible).', 'Add a photo of your passport or ID card (the date of birth must be readable).', 'أضف صورة جواز السفر أو بطاقة التعريف (يجب أن يكون تاريخ الميلاد واضحاً).'));
-      return false;
-    }
-    if (form.babySeat && form.babyAges.some(a => a === '')) {
-      setErr2(L3(lang, 'Indiquez l\'âge de chaque enfant pour le siège bébé.', 'Select the age of each child for the baby seat.', 'حدّد عمر كل طفل لمقعد الطفل.'));
       return false;
     }
     if (form.pickup === 'aeroport' && !form.flight.trim()) {
@@ -355,6 +375,7 @@ export default function ReservationPage({ cars: initialCars }) {
     if (lang === 'es') extrasFr.unshift('🗣️ Langue du client : espagnol');
     // 26/11 : « Recommandé par » (nom ou code) → visible dans la notif Telegram + notes ; la personne devient client prioritaire
     if (form.referral && form.referral.trim()) extrasFr.push(`⭐ Recommandé par : ${form.referral.trim().slice(0, 60)}`);
+    if (form.shared) extrasFr.push('🔗 Simulation préparée et envoyée par un proche');
     const costFr = extrasCost(form, extras, days, 'fr');
     if (costFr.items.some(i => i.amount)) extrasFr.push(`💶 Options : ${costFr.items.filter(i => i.amount !== 0).map(i => `${i.label} ${i.amount === null ? 'sur demande' : fmt(i.amount) + ' €'}`).join(' ; ')}`);
     const fullNotes = [...extrasFr, form.notes || null].filter(Boolean).join('\n') || null;
@@ -541,8 +562,10 @@ export default function ReservationPage({ cars: initialCars }) {
     scrollErr();
   };
   const selectCar = (id) => {
-    setDateRange([null, null]); setErr1('');
-    setForm(f => ({ ...f, carId: id, startDate: '', endDate: '' }));
+    setErr1(''); setLost(l => (l === 'car' ? '' : l));
+    // Simulation reçue d'un proche : changer de voiture garde ses dates (le calendrier dit si elles sont prises)
+    if (form.shared && form.startDate && form.endDate) { setOpenTo(new Date(`${form.startDate}T00:00:00`)); setForm(f => ({ ...f, carId: id })); }
+    else { setDateRange([null, null]); setForm(f => ({ ...f, carId: id, startDate: '', endDate: '' })); }
     setPicking(false);
     setTimeout(() => document.getElementById('res-dates')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   };
@@ -624,6 +647,18 @@ export default function ReservationPage({ cars: initialCars }) {
                 {/* ══ ÉTAPE 1 ══ */}
                 {step === 1 && (
                   <div className="space-y-10">
+                    {form.shared && (
+                      <div className="rounded-2xl border border-gold-500/25 bg-gold-500/[0.05] p-4" role="status">
+                        <p className="text-white font-semibold text-sm">{L3(lang, 'Un proche vous a préparé cette réservation', 'Someone prepared this booking for you', 'حضّر لك أحد الأقارب هذا الحجز', 'Alguien le ha preparado esta reserva')}</p>
+                        <p className="text-white/60 text-sm leading-relaxed mt-1">{L3(lang, 'Changez la voiture ou les dates, ajoutez vos options, puis appuyez sur Continuer pour envoyer votre demande.', 'Change the car or the dates, add your options, then press Continue to send your request.', 'غيّر السيارة أو التواريخ، أضف خياراتك، ثم اضغط على متابعة لإرسال طلبك.', 'Cambie el coche o las fechas, añada sus opciones y pulse Continuar para enviar su solicitud.')}</p>
+                        {(lost === 'car' || (lost === 'dates' && !form.startDate) || (selectedCar && !loadingCal && rangeHasConflict())) && (
+                          <p className="text-amber-300/90 text-sm leading-relaxed mt-2">{lost === 'car'
+                            ? L3(lang, 'La voiture choisie n\'est plus proposée : choisissez-en une autre.', 'The chosen car is no longer offered: please pick another one.', 'السيارة المختارة لم تعد معروضة: اختر سيارة أخرى.', 'El coche elegido ya no se ofrece: elija otro.')
+                            : !form.startDate ? L3(lang, 'Les dates du lien sont passées : choisissez de nouvelles dates.', 'The dates in the link have passed: please pick new ones.', 'تواريخ الرابط انقضت: اختر تواريخ جديدة.', 'Las fechas del enlace ya han pasado: elija otras.')
+                            : L3(lang, 'Cette voiture est déjà prise à ces dates : changez les dates ou la voiture.', 'This car is already booked on these dates: change the dates or the car.', 'هذه السيارة محجوزة في هذه التواريخ: غيّر التواريخ أو السيارة.', 'Este coche ya está reservado en esas fechas: cambie las fechas o el coche.')}</p>
+                        )}
+                      </div>
+                    )}
                     <section>
                       <SecTitle n="01" right={!showGrid && (
                         <button onClick={() => setPicking(true)} className="text-gold-400 text-sm font-medium hover:text-gold-300 inline-flex items-center gap-1">
@@ -721,6 +756,7 @@ export default function ReservationPage({ cars: initialCars }) {
                             minDate={today}
                             locale={dloc}
                             inline
+                            openToDate={openTo || undefined}
                             monthsShown={wide ? 2 : 1}
                             calendarStartDay={1}
                           />
@@ -754,6 +790,77 @@ export default function ReservationPage({ cars: initialCars }) {
                       </section>
                     )}
 
+                    {/* Options : dans la simulation depuis le 31/12, pour un total complet avant de continuer ou de partager */}
+                    {selectedCar && !picking && days > 0 && (
+                      <section id="res-options" className="scroll-mt-28 space-y-4">
+                        <SecTitle n="03">{L3(lang, 'Vos options', 'Your options', 'خياراتك', 'Sus opciones')}</SecTitle>
+                    {/* ── Prise & retour du véhicule */}
+                    <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-4">
+                      <p className="text-white/90 text-sm font-semibold">📍 {L('Prise & retour du véhicule', 'Vehicle pick-up & return', 'استلام وإرجاع السيارة')}</p>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        {[['pickup', L('Prise du véhicule', 'Pick-up', 'الاستلام')], ['dropoff', L('Retour du véhicule', 'Return', 'الإرجاع')]].map(([k, lbl]) => (
+                          <div key={k}>
+                            <label className="label-dark">{lbl}</label>
+                            <select value={form[k]} onChange={set(k)} className="input-dark">
+                              {PLACES.filter(p => p !== 'aeroport' || !selectedCar || isCar(selectedCar)).map(p => <option key={p} value={p}>{placeLabel(p, lang, agency, rules?.home)}</option>)}
+                            </select>
+                            {form[k] === 'agence' && settings.address && (
+                              <a href={settings.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer"
+                                className="mt-1.5 inline-flex items-start gap-1 text-white/55 hover:text-gold-400 text-[11px] leading-snug underline-offset-2 hover:underline">
+                                <MapPin size={12} className="mt-px flex-shrink-0 text-gold-400/80" /><span dir="auto">{showAddress(settings.address, lang)}</span>
+                              </a>
+                            )}
+                            {form[k] === 'aeroport' && <p className="text-gold-400/70 text-[11px] mt-1.5">{priceTag(cond.airport_fee > 0 ? cond.airport_fee : extras.delivery_airport, L(' / trajet', ' / trip', ' / رحلة'))}</p>}
+                          </div>
+                        ))}
+                      </div>
+                      {selectedCar && !isCar(selectedCar) && <p className="text-white/60 text-xs">{L('Le lieu de départ exact vous est confirmé sur WhatsApp.', 'The exact departure point is confirmed on WhatsApp.', 'يُؤكَّد لك مكان الانطلاق بالضبط عبر واتساب.')}</p>}
+                    </div>
+
+                    {/* ── Options : 2e conducteur, Wi-Fi, carte SIM et plein au retour retirés le 13/11 (Kouider) — reste le siège bébé */}
+                    {(!selectedCar || isCar(selectedCar)) && <OptRow checked={form.babySeat} onChange={v => setForm(f => ({ ...f, babySeat: v }))} icon="👶"
+                      title={L('Siège bébé / enfant', 'Baby / child seat', 'مقعد رضيع / طفل')}
+                      desc={L('Indiquez l\'âge de l\'enfant, nous vous apportons le siège adapté avec le véhicule.', 'Tell us the child\'s age and we bring the right seat with the car.', 'حدّد عمر الطفل وسنحضر لك المقعد المناسب مع السيارة.')}
+                      price={L('Offert', 'Free', 'مجاني')}>
+                        <div className="mt-4 space-y-3">
+                          {form.babyAges.map((a, i) => (
+                            <div key={i} className="grid grid-cols-[1fr_auto] sm:grid-cols-[200px_1fr_auto] gap-x-3 gap-y-1.5 items-center">
+                              <select value={a} className="input-dark"
+                                aria-label={L(`Âge de l'enfant ${i + 1}`, `Child ${i + 1} age`, `عمر الطفل ${i + 1}`)}
+                                onChange={e => setForm(f => ({ ...f, babyAges: f.babyAges.map((x, j) => (j === i ? e.target.value : x)) }))}>
+                                <option value="">{L(`Âge de l'enfant${form.babyAges.length > 1 ? ' ' + (i + 1) : ''}`, `Child${form.babyAges.length > 1 ? ' ' + (i + 1) : ''} age`, `عمر الطفل${form.babyAges.length > 1 ? ' ' + (i + 1) : ''}`)}</option>
+                                {CHILD_AGES.map(m => <option key={m} value={m}>{childAgeLabel(m, lang)}</option>)}
+                              </select>
+                              <span className="order-3 sm:order-none col-span-2 sm:col-span-1 text-xs text-gold-400/80">
+                                {a !== '' && <>→ {seatForAge(Number(a), lang)}</>}
+                                {a !== '' && seatShort(seatKind(Number(a))) && (
+                                  <span className="block text-amber-400/90 mt-0.5">{L('Plus assez de ce siège en stock sur ces dates — nous vous recontactons pour une solution.', 'Not enough of this seat in stock on these dates — we will contact you with a solution.', 'لا يتوفر عدد كافٍ من هذا المقعد في هذه التواريخ — سنتصل بك لإيجاد حل.')}</span>
+                                )}
+                              </span>
+                              {form.babyAges.length > 1 ? (
+                                <button type="button" className="text-white/35 hover:text-red-400 text-xs px-2 py-2"
+                                  onClick={() => setForm(f => ({ ...f, babyAges: f.babyAges.filter((_, j) => j !== i) }))}>
+                                  {L('Retirer', 'Remove', 'حذف')}
+                                </button>
+                              ) : <span />}
+                            </div>
+                          ))}
+                          {form.babyAges.length < 3 && (
+                            <button type="button" className="text-gold-400 hover:text-gold-300 text-xs font-medium"
+                              onClick={() => setForm(f => ({ ...f, babyAges: [...f.babyAges, ''] }))}>
+                              + {L('Un autre enfant', 'Another child', 'طفل آخر')}
+                            </button>
+                          )}
+                        </div>
+                    </OptRow>}
+                      </section>
+                    )}
+
+                    {/* 31/12 : simulation faite pour un proche → lien à lui envoyer */}
+                    {selectedCar && !picking && days >= MIN_DAYS && !rangeHasConflict() && !(form.babySeat && form.babyAges.some(a => a === '')) && (
+                      <ShareSim form={form} car={selectedCar} days={days} lang={lang} total={`${fmt(total)} ${sym(selectedCar.currency)}${cost.pending ? L3(lang, ' (+ options sur demande)', ' (+ options on request)', ' (+ خيارات حسب الطلب)', ' (+ opciones a consultar)') : ''}`} />
+                    )}
+
                     {err1 && (
                       <div id="res-err" className="flex items-center gap-2 bg-red-500/[0.07] border border-red-500/20 rounded-xl p-3">
                         <AlertCircle size={14} className="text-red-400 flex-shrink-0" />
@@ -779,7 +886,7 @@ export default function ReservationPage({ cars: initialCars }) {
                       </button>
                       <div>
                         <h2 className="flex items-center gap-3 text-white font-semibold text-lg leading-tight">
-                          <span className="font-display text-2xl text-gold-gradient leading-none">03</span>{t('res.s2t')}
+                          <span className="font-display text-2xl text-gold-gradient leading-none">04</span>{t('res.s2t')}
                         </h2>
                         <p className="text-white/30 text-xs mt-0.5">{t('res.required')}</p>
                       </div>
@@ -888,27 +995,12 @@ export default function ReservationPage({ cars: initialCars }) {
                          '📸 ستُطلب منك صورة الرخصة في خطوة العقد — احرص على أن تكون الوثائق سارية (غير منتهية).')}
                     </p>
 
-                    {/* ── Prise & retour du véhicule */}
+                    {/* Lieux et options choisis à l'étape 1 : rappel + vol demandé ici, à celui qui réserve */}
                     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-4">
-                      <p className="text-white/90 text-sm font-semibold">📍 {L('Prise & retour du véhicule', 'Vehicle pick-up & return', 'استلام وإرجاع السيارة')}</p>
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        {[['pickup', L('Prise du véhicule', 'Pick-up', 'الاستلام')], ['dropoff', L('Retour du véhicule', 'Return', 'الإرجاع')]].map(([k, lbl]) => (
-                          <div key={k}>
-                            <label className="label-dark">{lbl}</label>
-                            <select value={form[k]} onChange={set(k)} className="input-dark">
-                              {PLACES.filter(p => p !== 'aeroport' || !selectedCar || isCar(selectedCar)).map(p => <option key={p} value={p}>{placeLabel(p, lang, agency, rules?.home)}</option>)}
-                            </select>
-                            {form[k] === 'agence' && settings.address && (
-                              <a href={settings.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer"
-                                className="mt-1.5 inline-flex items-start gap-1 text-white/55 hover:text-gold-400 text-[11px] leading-snug underline-offset-2 hover:underline">
-                                <MapPin size={12} className="mt-px flex-shrink-0 text-gold-400/80" /><span dir="auto">{showAddress(settings.address, lang)}</span>
-                              </a>
-                            )}
-                            {form[k] === 'aeroport' && <p className="text-gold-400/70 text-[11px] mt-1.5">{priceTag(cond.airport_fee > 0 ? cond.airport_fee : extras.delivery_airport, L(' / trajet', ' / trip', ' / رحلة'))}</p>}
-                          </div>
-                        ))}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="text-white/70 text-sm leading-relaxed space-y-0.5">{extrasLines({ ...form, flight: '' }, lang).map(x => <p key={x}>{x}</p>)}</div>
+                        <button type="button" onClick={() => { setStep(1); setTimeout(() => document.getElementById('res-options')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }} className="text-gold-400 text-sm font-medium hover:text-gold-300 flex-shrink-0">{L3(lang, 'Modifier', 'Edit', 'تعديل', 'Modificar')}</button>
                       </div>
-                      {selectedCar && !isCar(selectedCar) && <p className="text-white/60 text-xs">{L('Le lieu de départ exact vous est confirmé sur WhatsApp.', 'The exact departure point is confirmed on WhatsApp.', 'يُؤكَّد لك مكان الانطلاق بالضبط عبر واتساب.')}</p>}
                       {form.pickup === 'aeroport' && (
                         <div className="grid grid-cols-2 gap-4">
                           <div>
@@ -924,42 +1016,6 @@ export default function ReservationPage({ cars: initialCars }) {
                       )}
                     </div>
 
-                    {/* ── Options : 2e conducteur, Wi-Fi, carte SIM et plein au retour retirés le 13/11 (Kouider) — reste le siège bébé */}
-                    {(!selectedCar || isCar(selectedCar)) && <OptRow checked={form.babySeat} onChange={v => setForm(f => ({ ...f, babySeat: v }))} icon="👶"
-                      title={L('Siège bébé / enfant', 'Baby / child seat', 'مقعد رضيع / طفل')}
-                      desc={L('Indiquez l\'âge de l\'enfant, nous vous apportons le siège adapté avec le véhicule.', 'Tell us the child\'s age and we bring the right seat with the car.', 'حدّد عمر الطفل وسنحضر لك المقعد المناسب مع السيارة.')}
-                      price={L('Offert', 'Free', 'مجاني')}>
-                        <div className="mt-4 space-y-3">
-                          {form.babyAges.map((a, i) => (
-                            <div key={i} className="grid grid-cols-[1fr_auto] sm:grid-cols-[200px_1fr_auto] gap-x-3 gap-y-1.5 items-center">
-                              <select value={a} className="input-dark"
-                                aria-label={L(`Âge de l'enfant ${i + 1}`, `Child ${i + 1} age`, `عمر الطفل ${i + 1}`)}
-                                onChange={e => setForm(f => ({ ...f, babyAges: f.babyAges.map((x, j) => (j === i ? e.target.value : x)) }))}>
-                                <option value="">{L(`Âge de l'enfant${form.babyAges.length > 1 ? ' ' + (i + 1) : ''}`, `Child${form.babyAges.length > 1 ? ' ' + (i + 1) : ''} age`, `عمر الطفل${form.babyAges.length > 1 ? ' ' + (i + 1) : ''}`)}</option>
-                                {CHILD_AGES.map(m => <option key={m} value={m}>{childAgeLabel(m, lang)}</option>)}
-                              </select>
-                              <span className="order-3 sm:order-none col-span-2 sm:col-span-1 text-xs text-gold-400/80">
-                                {a !== '' && <>→ {seatForAge(Number(a), lang)}</>}
-                                {a !== '' && seatShort(seatKind(Number(a))) && (
-                                  <span className="block text-amber-400/90 mt-0.5">{L('Plus assez de ce siège en stock sur ces dates — nous vous recontactons pour une solution.', 'Not enough of this seat in stock on these dates — we will contact you with a solution.', 'لا يتوفر عدد كافٍ من هذا المقعد في هذه التواريخ — سنتصل بك لإيجاد حل.')}</span>
-                                )}
-                              </span>
-                              {form.babyAges.length > 1 ? (
-                                <button type="button" className="text-white/35 hover:text-red-400 text-xs px-2 py-2"
-                                  onClick={() => setForm(f => ({ ...f, babyAges: f.babyAges.filter((_, j) => j !== i) }))}>
-                                  {L('Retirer', 'Remove', 'حذف')}
-                                </button>
-                              ) : <span />}
-                            </div>
-                          ))}
-                          {form.babyAges.length < 3 && (
-                            <button type="button" className="text-gold-400 hover:text-gold-300 text-xs font-medium"
-                              onClick={() => setForm(f => ({ ...f, babyAges: [...f.babyAges, ''] }))}>
-                              + {L('Un autre enfant', 'Another child', 'طفل آخر')}
-                            </button>
-                          )}
-                        </div>
-                    </OptRow>}
 
                     <div className="grid md:grid-cols-[1fr_220px] gap-4">
                       <div>
@@ -1062,6 +1118,7 @@ export default function ReservationPage({ cars: initialCars }) {
                 <p className="text-white/40 text-[11px] truncate">{selectedCar?.name} · {days} {plural(days, t('res.days'))}</p>
                 <p className="font-display text-2xl font-bold text-gold-gradient leading-tight">{fmt(total)} {sym(selectedCar?.currency)}</p>
                 <AltPrice id={selectedCar?.id} amount={total} currency={selectedCar?.currency} className="block text-white/65 text-xs" />
+                {cost.pending && <p className="text-white/55 text-[11px]">{L('+ options sur demande', '+ options on request', '+ خيارات حسب الطلب')}</p>}
               </>
             ) : (
               <p className="text-white/55 text-sm truncate">
