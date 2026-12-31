@@ -17,7 +17,7 @@ import { readSim } from '../lib/shareSim';
 import CityChips from '../components/CityChips';
 import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
-import { localizeValue, plural, useLang } from '../lib/i18n';
+import { localizeValue, useLang } from '../lib/i18n';
 import { showAddress, useSettings, waNumber } from '../lib/settings';
 import { trackEvent } from '../lib/tracker';
 import { niceDate, rentalDays, toYMD } from '../lib/date';
@@ -328,6 +328,9 @@ export default function ReservationPage({ cars: initialCars }) {
 
   // Validation step 2
   const [err2, setErr2] = useState('');
+  const [errAt, setErrAt] = useState('');   // champ à corriger : le message s'affiche juste dessous, et on y va
+  useEffect(() => { if (errAt) { setErr2(''); setErrAt(''); } }, [form.name, form.phone, form.birth, form.flight, idPhoto]); // eslint-disable-line react-hooks/exhaustive-deps
+  const errUnder = (f) => (err2 && errAt === f ? <p id="res-err" role="alert" className="flex items-start gap-1.5 text-red-400 text-sm mt-2"><AlertCircle size={14} className="flex-shrink-0 mt-0.5" />{err2}</p> : null);
   const ageNum = Number(form.age);
   const minAge = minAgeFor(rules, form.carId);
   const ageTooYoung = form.age && ageNum < minAge;
@@ -340,19 +343,21 @@ export default function ReservationPage({ cars: initialCars }) {
       : es(lang, ar
       ? { name: 'أدخل اسمك الكامل.', phone: 'أدخل رقم هاتفك.', age: 'أدخل تاريخ ميلادك.', ageInv: 'عمر غير صحيح.', ageMin: `السن الأدنى المطلوب لهذه السيارة ${minAge} سنة (شرط التأمين).` }
       : { name: 'Entrez votre nom complet.', phone: 'Entrez votre numéro de téléphone.', age: 'Entrez votre date de naissance.', ageInv: 'Âge invalide.', ageMin: `Âge minimum ${minAge} ans requis pour cette voiture (exigence assurance).` });
-    if (!form.name.trim()) { setErr2(E.name); return false; }
-    if (!form.phone.trim()){ setErr2(E.phone); return false; }
-    if (!form.age)         { setErr2(E.age); return false; }
-    if (isNaN(ageNum) || ageNum <= 0) { setErr2(E.ageInv); return false; }
-    if (ageNum < minAge)   { setErr2(E.ageMin); return false; }
+    if (!form.name.trim()) { setErr2(E.name); setErrAt('name'); return false; }
+    if (!form.phone.trim()){ setErr2(E.phone); setErrAt('phone'); return false; }
+    if (!form.age)         { setErr2(E.age); setErrAt('birth'); return false; }
+    if (isNaN(ageNum) || ageNum <= 0) { setErr2(E.ageInv); setErrAt('birth'); return false; }
+    if (ageNum < minAge)   { setErr2(E.ageMin); setErrAt('birth'); return false; }
     if (!idPhoto) {
+      setErrAt('id');
       setErr2(L3(lang, 'Ajoutez la photo de votre passeport ou carte d\'identité (la date de naissance doit être lisible).', 'Add a photo of your passport or ID card (the date of birth must be readable).', 'أضف صورة جواز السفر أو بطاقة التعريف (يجب أن يكون تاريخ الميلاد واضحاً).'));
       return false;
     }
     if (form.pickup === 'aeroport' && !form.flight.trim()) {
+      setErrAt('flight');
       setErr2(L3(lang, 'Indiquez votre numéro de vol pour la prise à l\'aéroport.', 'Enter your flight number for the airport pick-up.', 'أدخل رقم رحلتك للاستلام من المطار.')); return false;
     }
-    setErr2(''); return true;
+    setErr2(''); setErrAt(''); return true;
   };
 
   // 21/11 panier abandonné : nom + téléphone remplis à l'étape 2 → demande gardée (Dzaryx propose une relance à Kouider)
@@ -604,8 +609,8 @@ export default function ReservationPage({ cars: initialCars }) {
             <div className="text-center mb-7 md:mb-9">
               <span className="section-badge mb-4 inline-block">{t('res.badge')}</span>
               <h1 className="font-display text-4xl md:text-6xl font-bold text-white mb-3 tracking-tight">{t('res.title')}</h1>
-              <p className="text-white/45 text-sm md:text-base">{t('res.subtitle')}</p>
-              <div className="flex flex-wrap items-center justify-center gap-2 mt-5">
+              <p className="text-white/45 text-sm md:text-base">{step === 2 ? L3(lang, 'Dernière étape : vos informations', 'Last step: your details', 'الخطوة الأخيرة: معلوماتك', 'Último paso: sus datos') : t('res.subtitle')}</p>
+              <div className={`${step === 2 ? 'hidden md:flex' : 'flex'} flex-wrap items-center justify-center gap-2 mt-5`}>
                 {[
                   L('Sans caution', 'No deposit', 'بدون كفالة'),
                   L('7j/7', '7/7', '7/7'),
@@ -721,6 +726,7 @@ export default function ReservationPage({ cars: initialCars }) {
                             </div>
                             <p className="mt-3 text-gold-400 font-bold text-xl">{fmt(selectedCar.resale_price)} {sym(selectedCar.currency)}<span className="text-white/35 text-sm font-normal">{t('res.perday')}</span></p>
                             <AltPrice id={selectedCar.id} amount={selectedCar.resale_price} currency={selectedCar.currency} className="block text-white/65 text-sm" />
+                            {minAge > 0 && <p className="mt-3 flex items-start gap-2 text-white/65 text-sm"><Info size={15} className="text-gold-400 flex-shrink-0 mt-0.5" />{L3(lang, `Conducteur : ${minAge} ans minimum pour cette voiture`, `Driver: minimum age ${minAge} for this car`, `السائق: ${minAge} سنة على الأقل لهذه السيارة`, `Conductor: ${minAge} años como mínimo para este coche`)}</p>}
                           </div>
                         </div>
                       )}
@@ -764,7 +770,7 @@ export default function ReservationPage({ cars: initialCars }) {
 
                         {form.startDate && (
                           <div className="mt-4 grid grid-cols-3 gap-2">
-                            {[[t('res.depart'), nice(form.startDate)], [t('res.retour'), form.endDate ? nice(form.endDate) : '—'], [t('res.duree'), days > 0 ? `${days} ${plural(days, t('res.days'))}` : '—']].map(([l, v]) => (
+                            {[[t('res.depart'), nice(form.startDate)], [t('res.retour'), form.endDate ? nice(form.endDate) : '—'], [t('res.duree'), days > 0 ? daysTxt(days, lang) : '—']].map(([l, v]) => (
                               <div key={l} className="glass rounded-xl px-3 py-2.5 text-center">
                                 <p className="text-white/35 text-[11px] mb-0.5">{l}</p>
                                 <p className="text-white font-semibold text-sm">{v}</p>
@@ -801,7 +807,7 @@ export default function ReservationPage({ cars: initialCars }) {
                         {[['pickup', L('Prise du véhicule', 'Pick-up', 'الاستلام')], ['dropoff', L('Retour du véhicule', 'Return', 'الإرجاع')]].map(([k, lbl]) => (
                           <div key={k}>
                             <label className="label-dark">{lbl}</label>
-                            <select value={form[k]} onChange={set(k)} className="input-dark">
+                            <select aria-label={lbl} value={form[k]} onChange={set(k)} className="input-dark">
                               {PLACES.filter(p => p !== 'aeroport' || !selectedCar || isCar(selectedCar)).map(p => <option key={p} value={p}>{placeLabel(p, lang, agency, rules?.home)}</option>)}
                             </select>
                             {form[k] === 'agence' && settings.address && (
@@ -909,8 +915,9 @@ export default function ReservationPage({ cars: initialCars }) {
                         <div className="relative">
                           <User size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
                           <input aria-label={t('res.ph_name')} type="text" value={form.name} onChange={set('name')}
-                            placeholder={t('res.ph_name')} className="input-dark" style={lang === 'ar' ? { paddingRight: '2.75rem' } : { paddingLeft: '2.75rem' }} autoComplete="name" />
+                            placeholder={t('res.ph_name')} className="input-dark" style={lang === 'ar' ? { paddingRight: '2.75rem' } : { paddingLeft: '2.75rem' }} autoComplete="name" aria-invalid={errAt === 'name'} />
                         </div>
+                        {errUnder('name')}
                       </div>
                       <div className="grid md:grid-cols-2 gap-3">
                         <div>
@@ -918,8 +925,9 @@ export default function ReservationPage({ cars: initialCars }) {
                           <div className="relative">
                             <Phone size={14} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
                             <input aria-label={t('res.ph_phone')} type="tel" value={form.phone} onChange={set('phone')}
-                              placeholder={t('res.ph_phone')} className="input-dark" style={lang === 'ar' ? { paddingRight: '2.75rem' } : { paddingLeft: '2.75rem' }} autoComplete="tel" />
+                              placeholder={t('res.ph_phone')} className="input-dark" style={lang === 'ar' ? { paddingRight: '2.75rem' } : { paddingLeft: '2.75rem' }} autoComplete="tel" aria-invalid={errAt === 'phone'} />
                           </div>
+                          {errUnder('phone')}
                           {/* 24/11 : un client a cru qu'il fallait un numéro algérien (exemple « +213 6XX ») → tous pays acceptés */}
                           <p className="text-white/40 text-xs mt-1.5">
                             {/^\s*0/.test(form.phone)
@@ -931,6 +939,7 @@ export default function ReservationPage({ cars: initialCars }) {
                           <label className="label-dark">{L('Date de naissance *', 'Date of birth *', 'تاريخ الميلاد *')}</label>
                           <BirthFields value={form.birth} onChange={setBirth} lang={lang} label={L('Date de naissance', 'Date of birth', 'تاريخ الميلاد')} />
                           {form.age && <p className="text-white/40 text-[11px] mt-1.5">{L(`${form.age} ans`, `${form.age} years old`, `${form.age} سنة`)}</p>}
+                          {errUnder('birth')}
                         </div>
                       </div>
                     </div>
@@ -988,6 +997,7 @@ export default function ReservationPage({ cars: initialCars }) {
                         <input type="file" accept="image/*" className="hidden" onChange={pickId} />
                       </label>
                       {idPhoto && <p className="text-green-400/80 text-xs mt-2">✓ {L('Photo ajoutée', 'Photo added', 'تمت إضافة الصورة')}</p>}
+                      {errUnder('id')}
                     </div>
                     <p className="text-white/35 text-xs leading-relaxed -mt-1">
                       {L('📸 La photo du permis vous sera demandée à l\'étape du contrat — assurez-vous que vos documents sont valides (non périmés).',
@@ -998,14 +1008,15 @@ export default function ReservationPage({ cars: initialCars }) {
                     {/* Lieux et options choisis à l'étape 1 : rappel + vol demandé ici, à celui qui réserve */}
                     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-4">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="text-white/70 text-sm leading-relaxed space-y-0.5">{extrasLines({ ...form, flight: '' }, lang).map(x => <p key={x}>{x}</p>)}</div>
+                        <div className="text-white/70 text-sm leading-relaxed space-y-0.5"><p>🚗 <bdi>{selectedCar?.name}</bdi></p><p>📅 {nice(form.startDate)} {lang === 'ar' ? '←' : '→'} {nice(form.endDate)} ({daysTxt(days, lang)})</p>{extrasLines({ ...form, flight: '' }, lang).map(x => <p key={x}>{x}</p>)}</div>
                         <button type="button" onClick={() => { setStep(1); setTimeout(() => document.getElementById('res-options')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }} className="text-gold-400 text-sm font-medium hover:text-gold-300 flex-shrink-0">{L3(lang, 'Modifier', 'Edit', 'تعديل', 'Modificar')}</button>
                       </div>
                       {form.pickup === 'aeroport' && (
                         <div className="grid grid-cols-2 gap-4">
                           <div>
                             <label className="label-dark">{L('N° de vol', 'Flight number', 'رقم الرحلة')}</label>
-                            <input aria-label="AH 1234" value={form.flight} onChange={e => setForm(f => ({ ...f, flight: e.target.value.toUpperCase() }))} placeholder="AH 1234" className="input-dark" />
+                            <input aria-label="AH 1234" value={form.flight} onChange={e => setForm(f => ({ ...f, flight: e.target.value.toUpperCase() }))} placeholder="AH 1234" className="input-dark" aria-invalid={errAt === 'flight'} />
+                            {errUnder('flight')}
                           </div>
                           <div>
                             <label className="label-dark">{L('Heure d\'arrivée', 'Arrival time', 'وقت الوصول')}</label>
@@ -1038,7 +1049,7 @@ export default function ReservationPage({ cars: initialCars }) {
                       </div>
                     )}
 
-                    {err2 && (
+                    {err2 && !errAt && (
                       <div id="res-err" className="flex items-center gap-2 bg-red-500/[0.07] border border-red-500/20 rounded-xl p-3">
                         <AlertCircle size={14} className="text-red-400 flex-shrink-0" />
                         <p className="text-red-400/80 text-sm">{err2}</p>
@@ -1073,7 +1084,7 @@ export default function ReservationPage({ cars: initialCars }) {
                     {[
                       [t('res.depart'), form.startDate ? nice(form.startDate) : '—'],
                       [t('res.retour'), form.endDate ? nice(form.endDate) : '—'],
-                      [t('res.duree'),  days > 0 ? `${days} ${plural(days, t('res.days'))}` : '—'],
+                      [t('res.duree'),  days > 0 ? daysTxt(days, lang) : '—'],
                       [L('Prix / jour', 'Price / day', 'السعر / يوم'), selectedCar ? `${fmt(selectedCar.resale_price)} ${sym(selectedCar.currency)}` : '—'],
                       ...cost.items.map(i => [i.label, i.amount === null ? L('sur demande', 'on request', 'حسب الطلب') : i.amount === 0 ? L('Offert', 'Free', 'مجاني') : `${fmt(i.amount)} €`]),
                     ].map(([l, v]) => (
@@ -1115,7 +1126,7 @@ export default function ReservationPage({ cars: initialCars }) {
           <div className="flex-1 min-w-0">
             {total > 0 ? (
               <>
-                <p className="text-white/40 text-[11px] truncate">{selectedCar?.name} · {days} {plural(days, t('res.days'))}</p>
+                <p className="text-white/40 text-[11px] truncate"><bdi>{selectedCar?.name}</bdi> · {daysTxt(days, lang)}</p>
                 <p className="font-display text-2xl font-bold text-gold-gradient leading-tight">{fmt(total)} {sym(selectedCar?.currency)}</p>
                 <AltPrice id={selectedCar?.id} amount={total} currency={selectedCar?.currency} className="block text-white/65 text-xs" />
                 {cost.pending && <p className="text-white/55 text-[11px]">{L('+ options sur demande', '+ options on request', '+ خيارات حسب الطلب')}</p>}

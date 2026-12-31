@@ -302,6 +302,8 @@ html.ck .ck-banner { display: none; }
   @apply absolute rounded-full pointer-events-none blur-3xl opacity-20;
 }
 
+.input-dark[aria-invalid="true"] { border-color: rgba(248,113,113,0.7) !important; }
+
 /* ── React DatePicker dark theme ── */
 .react-datepicker {
   background: #1a1a1a !important;
@@ -325,6 +327,11 @@ html.ck .ck-banner { display: none; }
   font-size: 15px !important;
   font-weight: 600 !important;
 }
+/* Flèches des mois : grandes à toucher, à la hauteur du titre ; en arabe le mois suivant est à gauche */
+.react-datepicker__navigation { top: 4px !important; width: 44px !important; height: 44px !important; }
+.react-datepicker__navigation-icon { top: 0 !important; }
+[dir="rtl"] .react-datepicker__navigation--previous { left: auto !important; right: 2px !important; scale: -1 1; }
+[dir="rtl"] .react-datepicker__navigation--next { right: auto !important; left: 2px !important; scale: -1 1; }
 .react-datepicker__navigation-icon::before {
   border-color: rgba(255,255,255,0.4) !important;
 }

@@ -35,7 +35,7 @@ export default function FloatingWhatsApp() {
       rel="noopener noreferrer"
       aria-label="WhatsApp"
       className={`fab-wa fixed z-[60] ${liftRes ? 'bottom-24 lg:bottom-6' : lift ? 'bottom-24 md:bottom-6' : 'bottom-5 md:bottom-6'} right-4 md:right-6 w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#25D366] text-[#062a14] flex items-center justify-center shadow-[0_6px_24px_rgba(37,211,102,0.45)] hover:scale-105 active:scale-95 transition-all duration-300 ${away ? 'opacity-0 translate-y-6 pointer-events-none' : ''}`}
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}   // sous l'icône, la marge de l'iPhone déformait le rond
     >
       <span className="absolute inline-flex h-full w-full rounded-full bg-[#25D366] opacity-40 animate-ping" style={{ animationIterationCount: 3 }} />
       <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" className="relative">
