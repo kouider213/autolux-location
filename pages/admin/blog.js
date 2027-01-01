@@ -148,7 +148,7 @@ export default function AdminBlogPage() {
               <div className="flex gap-2">
                 <input value={topic} onChange={e => setTopic(e.target.value)} disabled={!!genState}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); generate(); } }}
-                  className={inputCls} placeholder="Sujet : ex. « Importer sa voiture en Algérie en 2026 »" />
+                  className={inputCls} placeholder={`Sujet : ex. « Importer sa voiture en Algérie en ${new Date().getFullYear()} »`} />
                 <button type="button" onClick={generate} disabled={!!genState}
                   className="btn-gold px-4 py-2.5 text-sm font-bold whitespace-nowrap flex items-center gap-1.5 disabled:opacity-50">
                   {genState ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}

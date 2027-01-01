@@ -79,9 +79,13 @@ export default function SuiviPage() {
   if (notFound) return (
     <div className="grain min-h-screen bg-[#0e0e0e] flex flex-col items-center justify-center px-5 text-center">
       <p className="text-6xl font-black text-white/10 mb-4">404</p>
-      <p className="text-white font-semibold mb-2">{L('Réservation introuvable', 'الحجز غير موجود', 'Booking not found')}</p>
+      <Head><title>{`${L('Réservation introuvable', 'الحجز غير موجود', 'Booking not found')} — Fik Conciergerie`}</title></Head>
+      <h1 className="text-white font-semibold mb-2">{L('Réservation introuvable', 'الحجز غير موجود', 'Booking not found')}</h1>
       <p className="text-white/55 text-sm mb-8">{L('Vérifiez le lien reçu par WhatsApp.', 'تحقّق من الرابط المُستلَم عبر واتساب.', 'Check the link received via WhatsApp.')}</p>
-      <Link href="/" className="btn-gold px-6 py-3"><Home size={15} />{L('Accueil', 'الرئيسية', 'Home')}</Link>
+      <div className="flex flex-col sm:flex-row gap-3">
+        <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(L('Bonjour, mon lien de réservation ne s\'ouvre pas.', 'مرحباً، رابط حجزي لا يفتح.', 'Hello, my booking link does not open.'))}`} target="_blank" rel="noopener noreferrer" className="btn-gold px-6 py-3"><MessageCircle size={15} />WhatsApp</a>
+        <Link href="/" className="btn-outline px-6 py-3"><Home size={15} />{L('Accueil', 'الرئيسية', 'Home')}</Link>
+      </div>
     </div>
   );
 

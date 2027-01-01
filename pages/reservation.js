@@ -761,6 +761,10 @@ export default function ReservationPage({ cars: initialCars }) {
                             dayClassName={getDayClass}
                             minDate={today}
                             locale={dloc}
+                            previousMonthButtonLabel={L('Mois précédent', 'Previous month', 'الشهر السابق')}
+                            nextMonthButtonLabel={L('Mois suivant', 'Next month', 'الشهر التالي')}
+                            previousMonthAriaLabel={L('Mois précédent', 'Previous month', 'الشهر السابق')}
+                            nextMonthAriaLabel={L('Mois suivant', 'Next month', 'الشهر التالي')}
                             inline
                             openToDate={openTo || undefined}
                             monthsShown={wide ? 2 : 1}

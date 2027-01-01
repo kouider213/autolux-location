@@ -68,6 +68,8 @@ import { supabase } from '../lib/db';
 import { PUBLIC_CAR } from '../lib/publicCar';
 import { getRules, streetOf } from '../lib/rules';
 import { visibleCars } from '../lib/agencies';
+import FeteStrip from '../components/FeteStrip';
+import { feteProche } from '../lib/fetes';
 import DateBar from '../components/DateBar';
 import { useTrip } from '../components/TripPrice';
 import { condFor, depositStat } from '../lib/rules';
@@ -356,7 +358,7 @@ function ShowcaseCarousel({ items, render }) {
 import GoogleReviews from '../components/GoogleReviews';
 import { googleReviews } from '../lib/googleReviews';
 
-export default function Home({ cars: initialCars, reviews: initialReviews, vehiclesSale: initialSale, properties: initialProps, packs: initialPacks, reviewStats, google = null }) {
+export default function Home({ cars: initialCars, reviews: initialReviews, vehiclesSale: initialSale, properties: initialProps, packs: initialPacks, reviewStats, google = null, fete = null }) {
   const { t, lang, rules, P } = useLang();
   const settings = useSettings();
   const WHATSAPP = waNumber(settings);
@@ -590,7 +592,7 @@ export default function Home({ cars: initialCars, reviews: initialReviews, vehic
         </div>
 
         {/* 27/12 : chaque promesse des pubs a son bouton dès l'accueil */}
-        <div className="px-5 py-8 md:py-10 bg-[#0c0b08]"><div className="max-w-6xl mx-auto"><DateBar trip={trip} lang={lang} home /></div></div>
+        <div className="px-5 py-8 md:py-10 bg-[#0c0b08]"><div className="max-w-6xl mx-auto"><DateBar trip={trip} lang={lang} home /><FeteStrip fete={fete} lang={lang} /></div></div>
         <HomeChoices />
 
         {/* ══ VÉHICULES INTERACTIFS ══ — juste sous l'accueil (24/10 : sur 16 visiteurs, aucun n'ouvrait une voiture quand elles venaient en 4e) */}
@@ -1008,7 +1010,7 @@ export async function getStaticProps() {
     try { const r = await supabase.from('properties').select(`${PUBLIC_PROP}, property_photos(url, position)`).order('featured', { ascending: false }).order('created_at', { ascending: false }); properties = r.data || []; } catch {}
     try { const r = await supabase.from('packs').select('*, pack_photos(url, position), car:cars(available), property:properties(status)').order('featured', { ascending: false }).order('position', { ascending: true }); packs = r.data || []; } catch {}
     const [rules, google] = await Promise.all([getRules(), googleReviews()]);
-    return { props: { google, ...(rules.agencies ? { rules } : {}), cars: visibleCars(cars||[], rules), reviews: reviews||[], vehiclesSale, properties, packs, reviewStats }, revalidate: 10 };
+    return { props: { google, fete: feteProche(), ...(rules.agencies ? { rules } : {}), cars: visibleCars(cars||[], rules), reviews: reviews||[], vehiclesSale, properties, packs, reviewStats }, revalidate: 10 };
   } catch (err) {
     console.error('Error fetching home data:', err);
     return { props: { cars: [], reviews: [], vehiclesSale: [], properties: [], packs: [], reviewStats: { count: 0, avg: 5 } }, revalidate: 10 };
