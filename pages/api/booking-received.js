@@ -3,7 +3,7 @@
 import { sendEmail, forAgency, bookingReceivedEmail } from '../../lib/email';
 import { notifyTelegram, buildNotif, waLink, tgCall, TG_CHAT } from '../../lib/telegramNotify';
 import { supabaseAdmin } from '../../lib/supabase';
-import { rentalDays } from '../../lib/date';
+import { rentalDays, niceDate } from '../../lib/date';
 import { agencyFor } from '../../lib/agencies';
 import { getRules } from '../../lib/rules';
 import { tooMany } from '../../lib/lookup';
@@ -46,7 +46,7 @@ export default async function handler(req, res) {
   const notif = await notifyTelegram(buildNotif({
     icon: '🚗', type: 'Nouvelle RÉSERVATION',
     name: client_name, phone: client_phone, email: client_email, lang,
-    lines: [car_name ? `🚘 ${car_name}` : '', cityLine, (start_date || end_date) ? `📅 ${start_date || '?'} → ${end_date || '?'}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, ...extras, b ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
+    lines: [car_name ? `🚘 ${car_name}` : '', cityLine, (start_date || end_date) ? `📅 Du ${niceDate(start_date, 'fr')} au ${niceDate(end_date, 'fr')}${start_date && end_date ? ` (${rentalDays(start_date, end_date)} jours)` : ''}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, ...extras, b ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
     adminPath: booking_id ? `/admin/bookings?id=${encodeURIComponent(booking_id)}` : '/admin/bookings',
   }), booking_id ? [
     [{ text: '✅ Accepter', data: `bk:acc:${booking_id}` }, { text: '❌ Refuser', data: `bk:rej:${booking_id}` }],
