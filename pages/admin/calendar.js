@@ -1,6 +1,8 @@
 import Head from 'next/head';
 import { useEffect, useState, useCallback } from 'react';
 import { niceRange } from '../../lib/date';
+import { awaitsDeposit } from '../../lib/hold';
+import { getRules } from '../../lib/rules';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 
@@ -11,9 +13,10 @@ const STATUS_COLOR = {
   ACCEPTED: 'bg-emerald-500',
   CONFIRMED: 'bg-emerald-500',
   PENDING:  'bg-amber-400',
+  DEPOSIT:  'bg-amber-600',
   REJECTED: 'bg-red-500',
 };
-const STATUS_LABEL = { ACCEPTED: 'Acceptée', CONFIRMED: 'Acceptée', PENDING: 'En attente', REJECTED: 'Refusée' };
+const STATUS_LABEL = { ACCEPTED: 'Acceptée', CONFIRMED: 'Acceptée', PENDING: 'En attente', DEPOSIT: 'Acompte attendu', REJECTED: 'Refusée' };
 
 function toLocalDateStr(date) {
   const y = date.getFullYear();
@@ -36,12 +39,13 @@ export default function CalendarPage() {
     const lastDay  = new Date(year, month + 1, 0);
     const { data } = await supabase
       .from('bookings')
-      .select('id, client_name, client_phone, start_date, end_date, nb_days, final_price, status, cars(name)')
+      .select('id, client_name, client_phone, start_date, end_date, nb_days, final_price, status, car_id, paid_amount, payment_status, rented_by, currency, cars(name)')
       .lte('start_date', toLocalDateStr(lastDay))
       .gte('end_date',   toLocalDateStr(firstDay))
       .neq('status', 'REJECTED')
       .order('start_date');
-    setBookings(data || []);
+    const rules = await getRules(supabase).catch(() => undefined);
+    setBookings((data || []).map(b => (awaitsDeposit(b, rules) ? { ...b, status: 'DEPOSIT' } : b)));
     setLoading(false);
   }, [year, month]);
 
@@ -86,6 +90,7 @@ export default function CalendarPage() {
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="flex items-center gap-1.5 text-white/50"><span className="w-3 h-3 rounded-full bg-emerald-500"/>Acceptée</span>
               <span className="flex items-center gap-1.5 text-white/50"><span className="w-3 h-3 rounded-full bg-amber-400"/>En attente</span>
+              <span className="flex items-center gap-1.5 text-white/50"><span className="w-3 h-3 rounded-full bg-amber-600"/>Acompte attendu</span>
               <button onClick={goToday} className="px-3.5 py-2.5 rounded-lg border border-white/10 text-white/50 hover:text-white hover:border-gold-500/40 transition-colors">Aujourd'hui</button>
             </div>
           </div>
@@ -177,8 +182,8 @@ export default function CalendarPage() {
                         <span className={'text-xs font-medium px-2 py-0.5 rounded-full ' + (['ACCEPTED','CONFIRMED'].includes(b.status) ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-400/20 text-amber-400')}>
                           {STATUS_LABEL[b.status]}
                         </span>
-                        {b.final_price > 0 && b.nb_days && (
-                          <span className="text-gold-500 font-bold text-sm">{(Number(b.final_price) * (b.nb_days || 1)).toFixed(0)} €</span>
+                        {b.final_price > 0 && (
+                          <span className="text-gold-500 font-bold text-sm">{Math.round(Number(b.final_price)).toLocaleString('fr-FR')} {b.currency === 'DZD' ? 'DA' : '€'}</span>
                         )}
                       </div>
                     </div>

@@ -6,6 +6,8 @@ import {
   Phone, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { niceRange } from '../../lib/date';
+import { awaitsDeposit, isHeld } from '../../lib/hold';
+import { getRules } from '../../lib/rules';
 import AdminLayout from '../../components/AdminLayout';
 import { supabase } from '../../lib/supabase';
 
@@ -18,6 +20,7 @@ const dayDiff = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);
 
 const STATUS_BAR = {
   PENDING:   'bg-amber-500/70 border-amber-400',
+  DEPOSIT:   'bg-amber-500/40 border-amber-400 border-dashed',
   ACCEPTED:  'bg-emerald-500/70 border-emerald-400',
   CONFIRMED: 'bg-emerald-500/70 border-emerald-400',
   ACTIVE:    'bg-blue-500/70 border-blue-400',
@@ -27,6 +30,8 @@ export default function PlanningPage() {
   const [cars, setCars]         = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading]   = useState(true);
+  const [rules, setRules]       = useState(undefined);
+  useEffect(() => { if (supabase) getRules(supabase).then(setRules).catch(() => {}); }, []);
   const [offset, setOffset]     = useState(0);     // décalage fenêtre (semaines)
 
   useEffect(() => {
@@ -34,7 +39,7 @@ export default function PlanningPage() {
     (async () => {
       const [{ data: c }, { data: b }] = await Promise.all([
         supabase.from('cars').select('*').order('name'),
-        supabase.from('bookings').select('id, car_id, client_name, client_phone, start_date, end_date, status, final_price, paid_amount, payment_status, currency').in('status', ACTIVE),
+        supabase.from('bookings').select('id, car_id, client_name, client_phone, start_date, end_date, status, final_price, paid_amount, payment_status, rented_by, currency').in('status', ACTIVE),
       ]);
       setCars(c || []); setBookings(b || []);
       setLoading(false);
@@ -64,7 +69,7 @@ export default function PlanningPage() {
     }
     // Double-booking : 2 résas même voiture qui se chevauchent
     const byCar = {};
-    for (const b of bookings) (byCar[b.car_id] ||= []).push(b);
+    for (const b of bookings) if (isHeld(b, rules)) (byCar[b.car_id] ||= []).push(b);   // sans acompte, la voiture n'est pas bloquée : pas un conflit
     for (const list of Object.values(byCar)) {
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
         const a = list[i], c = list[j];
@@ -72,7 +77,7 @@ export default function PlanningPage() {
       }
     }
     return { departs, retours, impayes, conflits };
-  }, [bookings, today, tomorrow]);
+  }, [bookings, today, tomorrow, rules]);
 
   // ── Alertes maintenance (échéances ≤30j ou dépassées) ──────────
   const maintenance = useMemo(() => {
@@ -222,7 +227,7 @@ export default function PlanningPage() {
                       return (
                         <Link key={b.id} href="/admin/bookings"
                           title={`${b.client_name} · ${niceRange(b.start_date, b.end_date)} · ${b.status}`}
-                          className={`absolute top-1.5 h-8 rounded-md border-l-2 ${STATUS_BAR[b.status] || 'bg-white/30 border-white/40'} flex items-center px-1.5 overflow-hidden`}
+                          className={`absolute top-1.5 h-8 rounded-md border-l-2 ${STATUS_BAR[awaitsDeposit(b, rules) ? 'DEPOSIT' : b.status] || 'bg-white/30 border-white/40'} flex items-center px-1.5 overflow-hidden`}
                           style={{ left: `${left}%`, width: `${width}%` }}>
                           <span className="text-[10px] text-white font-medium truncate drop-shadow">{b.client_name}</span>
                         </Link>

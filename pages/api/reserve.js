@@ -4,6 +4,7 @@ import { condFor, getRules, minAgeFor } from '../../lib/rules';
 import { visibleCars } from '../../lib/agencies';
 import { rentalDays } from '../../lib/date';
 import { tooMany } from '../../lib/lookup';
+import { othersOn } from '../../lib/hold';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/;
 const txt = (v, n) => { const s = String(v ?? '').trim().slice(0, n); return s || null; };
@@ -23,8 +24,9 @@ export default async function handler(req, res) {
   const { data: car } = await admin.from('cars').select('id, base_price, resale_price, currency, available').eq('id', b.car_id).single();
   if (!car || car.available === false || !visibleCars([car], rules).length)   // 29/12 : véhicule retiré du site = plus réservable, même par un vieux lien
     return res.status(404).json({ error: 'Véhicule introuvable' });
-  const { data: clash } = await admin.from('bookings').select('id').eq('car_id', car.id).in('status', ['CONFIRMED', 'ACTIVE', 'ACCEPTED']).lte('start_date', end).gte('end_date', start).limit(1);
-  if (clash?.length) return res.status(409).json({ error: 'clash' });
+  // Acceptée sans acompte = la voiture n'est pas bloquée : la demande passe, Kouider est prévenu (booking-received)
+  const { held } = await othersOn(admin, rules, { car_id: car.id, start_date: start, end_date: end }).catch(() => ({ held: [] }));
+  if (held.length) return res.status(409).json({ error: 'clash' });
   const { data, error } = await admin.from('bookings').insert([{
     car_id: car.id, client_name: txt(b.client_name, 80), client_phone: txt(b.client_phone, 30), client_age: age,
     client_email: txt(b.client_email, 120), client_passport: txt(b.client_passport, 40), client_lang: ['fr', 'ar', 'en'].includes(b.client_lang) ? b.client_lang : 'fr',
@@ -33,7 +35,8 @@ export default async function handler(req, res) {
     rented_by: 'Kouider', payment_status: 'UNPAID', paid_amount: 0,
   }]).select('id').single();
   if (error) {
-    if (/VEHICLE_NOT_AVAILABLE/.test(error.message || '')) return res.status(409).json({ error: 'clash' });
+    // Le verrou de la base compte aussi les locations sans acompte : la demande n'est pas perdue, le formulaire l'envoie sur Telegram (« à ajouter à la main »)
+    if (/VEHICLE_NOT_AVAILABLE/.test(error.message || '')) return res.status(500).json({ error: 'verrou' });
     console.error('[reserve]', error.message);
     return res.status(500).json({ error: 'enregistrement' });
   }

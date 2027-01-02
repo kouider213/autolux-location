@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import { supabaseAdmin } from '../../lib/supabase';
 import { getRules } from '../../lib/rules';
 import { confirmFor } from '../../lib/confirmMsg';
+import { awaitsDeposit, depositOf, othersOn } from '../../lib/hold';
 import { clientLang } from '../../lib/format';
 import { tgCall, TG_CHAT, waLink } from '../../lib/telegramNotify';
 import { STATUS_FR, decideStay } from '../../lib/stayStore';
@@ -39,13 +40,41 @@ function sorryText(b, kind) {
 }
 const hhmm = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' });
 
-async function done(cq, line, keepUrls = true, waUrls = null) {
+async function done(cq, line, keepUrls = true, waUrls = null, extra = []) {   // extra = boutons qui restent à faire (« acompte reçu »)
   const msg = cq.message;
   let urls = keepUrls ? (msg.reply_markup?.inline_keyboard || []).map(r => r.filter(b => b.url)).filter(r => r.length) : [];
   // 22/11 : après un refus, « 💬 WhatsApp client » ouvre WhatsApp avec le message poli « véhicule indisponible » déjà écrit
   if (waUrls?.confirm) urls = urls.map(r => r.map(b => /wa\.me\//.test(b.url) ? { text: '💬 WhatsApp : message prêt', url: waUrls.confirm } : b));
   else if (waUrls) urls = [[{ text: '🚗 « Autre véhicule »', url: waUrls.autre }, { text: '📅 « Complet, autres dates »', url: waUrls.complet }], ...urls.map(r => r.filter(b => !/wa\.me\//.test(b.url))).filter(r => r.length)];
+  urls = [...extra, ...urls];
   await tgCall('editMessageText', { chat_id: msg.chat.id, message_id: msg.message_id, text: `${msg.text}\n\n${line}`, disable_web_page_preview: true, ...(urls.length ? { reply_markup: { inline_keyboard: urls } } : {}) });
+}
+
+const depBtn = (id, dep, cur) => ({ text: `💶 Acompte reçu (${dep} ${cur})`, callback_data: `bk:dep:${id}` });
+/** 02/01/2027 : « 💶 Acompte reçu » → on redemande (un appui par erreur bloquerait la voiture), puis l'acompte est noté et la voiture bloquée. */
+async function deposit(req, res, admin, cq, b, act) {
+  const ok = () => res.status(200).json({ ok: true }), say = (text, show_alert = false) => tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: text.slice(0, 190), show_alert });
+  const rules = await getRules(admin), dep = depositOf(b, rules), cur = b.currency === 'DZD' ? 'DA' : '€', msg = cq.message;
+  const urls = (msg.reply_markup?.inline_keyboard || []).map((r) => r.filter((x) => x.url)).filter((r) => r.length);
+  const keys = (rows) => tgCall('editMessageReplyMarkup', { chat_id: msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [...rows, ...urls] } });
+  if (!awaitsDeposit(b, rules) || !dep) { await say(Number(b.paid_amount) > 0 ? `Déjà noté : ${b.paid_amount} ${cur} reçus` : 'Cette réservation n’attend plus d’acompte', true); await keys([]); return ok(); }
+  if (act === 'dno') { await say('Rien n’est changé'); await keys([[depBtn(b.id, dep, cur)]]); return ok(); }
+  const { held, waiting } = await othersOn(admin, rules, b);
+  if (held.length) { await say(`⚠️ La voiture est déjà bloquée pour ${held[0].client_name} sur ces dates. Rien n’est noté : propose une autre voiture.`, true); return ok(); }
+  if (act === 'dep') { await say(`Tu as bien reçu ${dep} ${cur} ?`); await keys([[{ text: `✅ Oui, ${dep} ${cur} reçus`, callback_data: `bk:dok:${b.id}` }, { text: '↩️ Non', callback_data: `bk:dno:${b.id}` }]]); return ok(); }
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' }), full = dep >= Number(b.final_price || 0), pay = { paid_amount: dep, payment_status: full ? 'PAID' : 'PARTIAL', acompte_amount: dep, acompte_date: today, last_payment_date: today };
+  // paid_amount encore à zéro dans la condition : deux appuis rapides ne comptent jamais deux fois
+  const { data: saved, error } = await admin.from('bookings').update(pay).eq('id', b.id).or('paid_amount.is.null,paid_amount.eq.0').select('id');
+  if (error) throw error;
+  if (!saved?.length) { await say('Déjà noté'); await keys([]); return ok(); }
+  const { error: logKo } = await admin.from('payment_logs').insert({ booking_id: b.id, amount: dep, payment_date: today, payment_method: 'virement', note: '[acompte] bouton Telegram' });
+  if (logKo) console.error('[acompte] mouvement pas noté', logKo.message);
+  const told = fetch(`${selfUrl(req)}/api/notify-dzaryx`, { method: 'POST', headers: selfHeaders(), body: JSON.stringify({ type: 'booking_status', data: { id: b.id, status: 'DEPOSIT_PAID', car_name: b.cars?.name, client_name: b.client_name, via: 'bouton Telegram' } }), signal: AbortSignal.timeout(6000) }).catch(() => {});
+  await say('✅ Acompte noté, voiture bloquée');
+  const wa = waLink(b.client_phone), rest = Math.max(0, Number(b.final_price || 0) - dep);
+  await done(cq, `🔒 VOITURE BLOQUÉE à ${hhmm()} : acompte de ${dep} ${cur} reçu${rest ? `, reste ${rest} ${cur} à la remise des clés` : ''}.${waiting.length ? `\n⚠️ ${waiting.map((x) => x.client_name).join(', ')} ${waiting.length > 1 ? 'étaient acceptés' : 'était accepté'} sur la même voiture sans acompte : propose-lui un autre véhicule.` : ''}${wa ? ' WhatsApp de confirmation prêt : appuie 👇' : ''}`, true, wa ? { confirm: `${wa}?text=${encodeURIComponent(confirmFor({ ...b, ...pay }, Math.round(Number(b.final_price || 0)), rules))}` } : null);
+  await told;
+  return ok();
 }
 
 export default async function handler(req, res) {
@@ -70,14 +99,16 @@ export default async function handler(req, res) {
   const admin = supabaseAdmin();
   try {
     if (kind === 'bk') {
-      const { data: b } = await admin.from('bookings').select('id, car_id, status, client_name, client_phone, client_lang, start_date, end_date, nb_days, final_price, client_price_per_day, currency, notes, cars(name)').eq('id', id).single();
+      const { data: b } = await admin.from('bookings').select('id, car_id, status, client_name, client_phone, client_lang, start_date, end_date, nb_days, final_price, client_price_per_day, currency, notes, paid_amount, payment_status, rented_by, cars(name)').eq('id', id).single();
       if (!b) { await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: 'Réservation introuvable' }); return res.status(200).json({ ok: true }); }
+      if (['dep', 'dno', 'dok'].includes(act)) return deposit(req, res, admin, cq, b, act);
       if (b.status !== 'PENDING') { await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: `Déjà traitée (${b.status})` }); await done(cq, `ℹ️ Déjà traitée : ${b.status}`); return res.status(200).json({ ok: true }); }
       const accept = act === 'acc';
       const r = await fetch(`${SITE}/api/update-booking-status`, { method: 'POST', headers: internal(), body: JSON.stringify({ bookingId: id, status: accept ? 'ACCEPTED' : 'REJECTED' }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: `Erreur : ${d.error || r.status}`, show_alert: true }); return res.status(200).json({ ok: true }); }
       let cal = '';
+      const rules = await getRules(admin), dep = accept && awaitsDeposit({ ...b, status: 'CONFIRMED' }, rules) ? depositOf(b, rules) || 0 : null, cur = b.currency === 'DZD' ? 'DA' : '€';
       const mail = d.emailed ? ' · e-mail envoyé au client' : d.emailed === false ? ' · ⚠️ l’e-mail au client n’est pas parti' : ' · pas d’e-mail (le client n’en a pas laissé)';
       if (accept) {
         const c = await fetch(`${SITE}/api/calendar-event`, { method: 'POST', headers: internal(), body: JSON.stringify({ clientName: b.client_name, clientPhone: b.client_phone || '', carName: b.cars?.name || '—', startDate: b.start_date, endDate: b.end_date, nbDays: b.nb_days || 1, finalPrice: b.final_price, notes: b.notes || '' }) }).then(x => x.json()).catch(() => ({}));
@@ -85,9 +116,9 @@ export default async function handler(req, res) {
       }
       // Dzaryx est prévenu (il connaît le nouveau statut pour la suite : WhatsApp de confirmation, bouclier…)
       const told = fetch(`${selfUrl(req)}/api/notify-dzaryx`, { method: 'POST', headers: selfHeaders(), body: JSON.stringify({ type: 'booking_status', data: { id, status: accept ? 'CONFIRMED' : 'REJECTED', car_name: b.cars?.name, client_name: b.client_name, via: 'bouton Telegram' } }), signal: AbortSignal.timeout(6000) }).catch(() => {});
-      await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: accept ? '✅ Acceptée' : '❌ Refusée' });
-      const wa = accept ? (waLink(b.client_phone) ? { confirm: `${waLink(b.client_phone)}?text=${encodeURIComponent(confirmFor(b, Math.round(Number(d.finalPrice ?? b.final_price ?? 0)), await getRules(admin)))}` } : null) : waLink(b.client_phone) ? { autre: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'autre'))}`, complet: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'complet'))}` } : null;
-      await done(cq, accept ? `✅ ACCEPTÉE à ${hhmm()}${mail}${cal}.${wa ? ' WhatsApp de confirmation prêt : appuie 👇' : ' Pense au WhatsApp de confirmation.'}` : `❌ REFUSÉE à ${hhmm()}${mail}.${wa ? ' Choisis le message WhatsApp 👇 : 🚗 autre véhicule ou 📅 complet à ces dates' : ''}`, true, wa);
+      await tgCall('answerCallbackQuery', { callback_query_id: cq.id, text: accept ? (dep === null ? '✅ Acceptée' : '✅ Acceptée, voiture bloquée dès l’acompte') : '❌ Refusée' });
+      const wa = accept ? (waLink(b.client_phone) ? { confirm: `${waLink(b.client_phone)}?text=${encodeURIComponent(confirmFor(b, Math.round(Number(d.finalPrice ?? b.final_price ?? 0)), rules))}` } : null) : waLink(b.client_phone) ? { autre: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'autre'))}`, complet: `${waLink(b.client_phone)}?text=${encodeURIComponent(sorryText(b, 'complet'))}` } : null;
+      await done(cq, accept ? `✅ ACCEPTÉE à ${hhmm()}${mail}${cal}.${dep === null ? '' : ` 🟡 Voiture PAS encore bloquée : elle l’est dès que tu notes l’acompte${dep ? ` (${dep} ${cur})` : ''}.`}${wa ? ' WhatsApp de confirmation prêt : appuie 👇' : ' Pense au WhatsApp de confirmation.'}` : `❌ REFUSÉE à ${hhmm()}${mail}.${wa ? ' Choisis le message WhatsApp 👇 : 🚗 autre véhicule ou 📅 complet à ces dates' : ''}`, true, wa, dep ? [[depBtn(id, dep, cur)]] : []);
       await told;
     } else if (kind === 'im') {
       // 27/12 : demande de logement. L'accord bloque les dates sur le site ; dates prises entre-temps → refusé tout seul, rien n'est changé.

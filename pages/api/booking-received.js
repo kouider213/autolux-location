@@ -7,6 +7,7 @@ import { rentalDays, niceDate } from '../../lib/date';
 import { agencyFor } from '../../lib/agencies';
 import { getRules } from '../../lib/rules';
 import { tooMany } from '../../lib/lookup';
+import { othersOn } from '../../lib/hold';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i, cut = (v, n) => String(v ?? '').trim().slice(0, n);
 
@@ -28,7 +29,7 @@ export default async function handler(req, res) {
 
   // 22/11 Kouider : « il doit me dire mon bénéfice » → calculé depuis la résa en base (règle unique :
   // (prix client/j − prix propriétaire/j) × jours de 24 h ; prix propriétaire inconnu → on le dit, jamais inventé)
-  let profitLine = b ? '' : '⚠️ La base n’a pas enregistré cette demande : à ajouter à la main.', cityLine = '';
+  let profitLine = b ? '' : '⚠️ La base n’a pas enregistré cette demande : à ajouter à la main.', cityLine = '', rivalLine = '';
   const carId = b?.car_id || null;
   if (b) {
     try {
@@ -42,11 +43,18 @@ export default async function handler(req, res) {
     } catch { /* non bloquant */ }
   }
 
+  // Une autre demande acceptée sur la même voiture, sans acompte : il le sait avant d'accepter
+  if (b && admin) try {
+    const { held, waiting } = await othersOn(admin, await getRules(admin), b);
+    if (held.length) rivalLine = `⛔ Voiture déjà bloquée pour ${held[0].client_name} sur ces dates.`;
+    else if (waiting.length) rivalLine = `⚠️ ${waiting.map((x) => x.client_name).join(', ')} : déjà accepté sur cette voiture, mais acompte pas encore reçu. Le premier qui paie l’acompte a la voiture.`;
+  } catch { /* non bloquant */ }
+
   // Notif Telegram à Kouider (toujours, même sans email client)
   const notif = await notifyTelegram(buildNotif({
     icon: '🚗', type: 'Nouvelle RÉSERVATION',
     name: client_name, phone: client_phone, email: client_email, lang,
-    lines: [car_name ? `🚘 ${car_name}` : '', cityLine, (start_date || end_date) ? `📅 Du ${niceDate(start_date, 'fr')} au ${niceDate(end_date, 'fr')}${start_date && end_date ? ` (${rentalDays(start_date, end_date)} jours)` : ''}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, ...extras, b ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
+    lines: [car_name ? `🚘 ${car_name}` : '', cityLine, (start_date || end_date) ? `📅 Du ${niceDate(start_date, 'fr')} au ${niceDate(end_date, 'fr')}${start_date && end_date ? ` (${rentalDays(start_date, end_date)} jours)` : ''}` : '', total ? `💰 ${total} ${currency === 'DZD' ? 'DA' : '€'}` : '', profitLine, rivalLine, ...extras, b ? `👉 Dis à Dzaryx : « accepte ${String(client_name).trim()} » (prix total possible) ou « refuse ${String(client_name).trim()} »` : ''],
     adminPath: booking_id ? `/admin/bookings?id=${encodeURIComponent(booking_id)}` : '/admin/bookings',
   }), booking_id ? [
     [{ text: '✅ Accepter', data: `bk:acc:${booking_id}` }, { text: '❌ Refuser', data: `bk:rej:${booking_id}` }],

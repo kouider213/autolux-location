@@ -2,6 +2,8 @@
 // Pas de compte/mot de passe → on ne renvoie JAMAIS passeport, date de naissance, email ni téléphone (20/12).
 import { supabaseAdmin } from '../../lib/supabase';
 import { paidOf } from '../../lib/paid';
+import { awaitsDeposit } from '../../lib/hold';
+import { getRules } from '../../lib/rules';
 import { listStays } from '../../lib/stayStore';
 import { digits, sameName, tooMany } from '../../lib/lookup';
 
@@ -18,12 +20,12 @@ export default async function handler(req, res) {
 
   const { data, error } = await admin
     .from('bookings')
-    .select('id, car_id, client_name, client_phone, client_email, start_date, end_date, status, final_price, paid_amount, payment_status, currency, cars(name, image_url)')
+    .select('id, car_id, client_name, client_phone, client_email, start_date, end_date, status, final_price, paid_amount, payment_status, rented_by, currency, cars(name, image_url)')
     .order('start_date', { ascending: false })
     .limit(800);
   if (error) { console.error('[my-bookings]', error.message); return res.status(500).json({ error: 'indisponible' }); }
 
-  const name = req.body?.name, mine = matchBookings(data || [], q, name);
+  const rules = await getRules(admin), name = req.body?.name, mine = matchBookings(data || [], q, name);
   const stays = matchBookings((await listStays(admin).catch(() => [])).filter((b) => b.status !== 'BLOCKED').map((b) => ({ ...b, client_phone: b.phone, client_email: b.email, client_name: b.name })), q, name).sort((a, b) => b.from.localeCompare(a.from));
   return res.status(200).json({
     ok: true,
@@ -31,7 +33,7 @@ export default async function handler(req, res) {
     bookings: mine.map(b => ({
       id: b.id, ref: String(b.id).slice(0, 8).toUpperCase(), client_name: b.client_name,
       car: b.cars?.name || '—', image: b.cars?.image_url || null, car_id: b.car_id,
-      start: b.start_date, end: b.end_date, status: b.status,
+      start: b.start_date, end: b.end_date, status: awaitsDeposit(b, rules) ? 'DEPOSIT' : b.status,   // acceptée, voiture pas encore bloquée
       total: b.final_price, paid: paidOf(b), currency: b.currency || 'EUR',
     })),
   });

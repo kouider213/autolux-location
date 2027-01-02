@@ -4,6 +4,7 @@ import { supabaseAdmin } from '../../lib/supabase';
 import { CAL, CONFIRMED, placesOf, spaceLink, ymd } from '../../lib/clientSpace';
 import { agencyFor } from '../../lib/agencies';
 import { getRules } from '../../lib/rules';
+import { awaitsDeposit } from '../../lib/hold';
 
 
 const esc = (s) => String(s).replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
@@ -21,9 +22,9 @@ export default async function handler(req, res) {
   if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) return res.status(404).end();
   const admin = supabaseAdmin();
   if (!admin) return res.status(500).end();
-  const { data, error } = await admin.from('bookings').select('id, car_id, start_date, end_date, status, notes, cars(name)').eq('id', id).maybeSingle();
+  const { data, error } = await admin.from('bookings').select('id, car_id, start_date, end_date, status, notes, final_price, paid_amount, payment_status, rented_by, cars(name)').eq('id', id).maybeSingle();
   if (error) return res.status(503).end();
-  if (!data || !CONFIRMED.includes(data.status) || !data.start_date || !data.end_date) return res.status(404).end();
+  if (!data || !CONFIRMED.includes(data.status) || !data.start_date || !data.end_date || awaitsDeposit(data, await getRules(admin))) return res.status(404).end();
   res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
   res.setHeader('Content-Disposition', 'inline; filename="reservation-fik.ics"');
   res.setHeader('Cache-Control', 'no-store');

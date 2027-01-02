@@ -19,17 +19,19 @@ const money = (n) => Number(n || 0).toLocaleString('fr-FR');
 
 const STEPS = [
   { key: 'PENDING',   labels: { fr: 'Demande reçue', ar: 'تم استلام الطلب', en: 'Request received' }, icon: Clock },
-  { key: 'ACCEPTED',  labels: { fr: 'Confirmée', ar: 'مؤكَّدة', en: 'Confirmed' }, icon: Check },
+  { key: 'DEPOSIT',   labels: { fr: 'Acceptée', ar: 'مقبول', en: 'Accepted' }, icon: Check },
+  { key: 'ACCEPTED',  labels: { fr: 'Voiture bloquée', ar: 'السيارة محجوزة', en: 'Car reserved' }, icon: ShieldCheck },
   { key: 'ACTIVE',    labels: { fr: 'En cours', ar: 'جارية', en: 'Ongoing' }, icon: Car },
   { key: 'COMPLETED', labels: { fr: 'Terminée', ar: 'منتهية', en: 'Completed' }, icon: Check },
 ];
 
 const STATUS_INFO = {
   PENDING:   { labels: { fr: 'En attente de confirmation', ar: 'في انتظار التأكيد', en: 'Awaiting confirmation' }, color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20', step: 0 },
-  ACCEPTED:  { labels: { fr: 'Réservation confirmée', ar: 'تم تأكيد الحجز', en: 'Booking confirmed' }, color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20', step: 1 },
-  CONFIRMED: { labels: { fr: 'Réservation confirmée', ar: 'تم تأكيد الحجز', en: 'Booking confirmed' }, color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20', step: 1 },
-  ACTIVE:    { labels: { fr: 'Location en cours', ar: 'الإيجار جارٍ', en: 'Rental in progress' }, color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20', step: 2 },
-  COMPLETED: { labels: { fr: 'Location terminée', ar: 'انتهى الإيجار', en: 'Rental completed' }, color: 'text-white/50', bg: 'bg-white/5 border-white/10', step: 3 },
+  DEPOSIT:   { labels: { fr: 'Acceptée, acompte attendu', ar: 'مقبول، في انتظار العربون', en: 'Accepted, deposit awaited' }, color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20', step: 1 },
+  ACCEPTED:  { labels: { fr: 'Réservation confirmée', ar: 'تم تأكيد الحجز', en: 'Booking confirmed' }, color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20', step: 2 },
+  CONFIRMED: { labels: { fr: 'Réservation confirmée', ar: 'تم تأكيد الحجز', en: 'Booking confirmed' }, color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20', step: 2 },
+  ACTIVE:    { labels: { fr: 'Location en cours', ar: 'الإيجار جارٍ', en: 'Rental in progress' }, color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20', step: 3 },
+  COMPLETED: { labels: { fr: 'Location terminée', ar: 'انتهى الإيجار', en: 'Rental completed' }, color: 'text-white/50', bg: 'bg-white/5 border-white/10', step: 4 },
   REJECTED:  { labels: { fr: 'Indisponible à ces dates', ar: 'غير متوفّر في هذه التواريخ', en: 'Unavailable on these dates' }, color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20', step: -1 },
   CANCELLED: { labels: { fr: 'Réservation annulée', ar: 'تم إلغاء الحجز', en: 'Booking cancelled' }, color: 'text-white/70', bg: 'bg-white/5 border-white/10', step: -1 },
 };
@@ -89,7 +91,8 @@ export default function SuiviPage() {
     </div>
   );
 
-  const status = STATUS_INFO[booking.status] || STATUS_INFO.PENDING;
+  const wait = !!booking.wait;   // acceptée, mais la voiture n'est bloquée qu'une fois l'acompte reçu
+  const status = (wait && STATUS_INFO.DEPOSIT) || STATUS_INFO[booking.status] || STATUS_INFO.PENDING;
   const currentStep = status.step;
   const isRejected = booking.status === 'REJECTED' || booking.status === 'CANCELLED';
 
@@ -104,7 +107,7 @@ export default function SuiviPage() {
   const waTo = (txt) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
   const ref = wref;
   const dmy = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString(ar ? 'ar-DZ' : en ? 'en-GB' : lang === 'es' ? 'es-ES' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : '—');
-  const confirmed = booking.status === 'ACCEPTED' || booking.status === 'CONFIRMED', active = booking.status === 'ACTIVE', completed = booking.status === 'COMPLETED';
+  const confirmed = !wait && (booking.status === 'ACCEPTED' || booking.status === 'CONFIRMED'), active = booking.status === 'ACTIVE', completed = booking.status === 'COMPLETED';
   const left = booking.start_date ? Math.round((Date.parse(`${String(booking.start_date).slice(0, 10)}T12:00:00Z`) - Date.parse(`${new Date().toLocaleDateString('en-CA')}T12:00:00Z`)) / 86400000) : -1;
   const airport = booking.pickup === 'airport', placeName = (k) => (k === 'airport' ? L('Aéroport', 'المطار', 'Airport') : L('Agence', 'الوكالة', 'Agency'));
   const mapHref = booking.city ? settings.maps_url : airport ? 'https://www.google.com/maps/search/?api=1&query=A%C3%A9roport+Oran+Ahmed+Ben+Bella' : settings.maps_url;
@@ -144,11 +147,21 @@ export default function SuiviPage() {
             {booking.status === 'PENDING' && (
               <p className="text-white/60 text-sm">{L('Notre équipe vous répond sur WhatsApp sous 1 h pour confirmer.', 'سيتواصل معك فريقنا عبر واتساب خلال ساعة للتأكيد.', 'Our team will reply on WhatsApp within 1 hour to confirm.')}</p>
             )}
-            {(booking.status === 'ACCEPTED' || booking.status === 'CONFIRMED') && (
+            {confirmed && (
               <p className="text-white/60 text-sm">{L('Votre réservation est validée. Bonne location !', 'تم تأكيد حجزك. رحلة سعيدة!', 'Your booking is confirmed. Enjoy!')}</p>
             )}
             {confirmed && left >= 0 && (
               <p className="text-emerald-300 text-sm font-semibold mt-2">{left === 0 ? L("Votre location commence aujourd'hui", 'كراؤك يبدأ اليوم', 'Your rental starts today') : left === 1 ? L('Votre location commence demain', 'كراؤك يبدأ غداً', 'Your rental starts tomorrow') : L(`Départ dans ${left} jours`, `الانطلاق بعد ${left} ${left <= 10 ? 'أيام' : 'يوماً'}`, `Pick-up in ${left} days`)}</p>
+            )}
+            {wait && (
+              <>
+                <p className="text-white/70 text-sm leading-relaxed">{L("Nous pouvons prendre votre réservation. Le véhicule sera bloqué à votre nom dès réception de l'acompte, déduit du total.", 'يمكننا قبول حجزك. ستُحجز السيارة باسمك فور استلام العربون، ويُخصم من المجموع.', 'We can take your booking. The vehicle will be reserved in your name as soon as we receive the deposit, deducted from the total.')}</p>
+                {booking.deposit > 0 && <p className="text-amber-300 text-xl font-bold mt-3">{L('Acompte', 'العربون', 'Deposit')} : {money(booking.deposit)} {curSym(booking.currency)}</p>}
+                <div className="mt-4 space-y-2">
+                  <a href={waTo(L(`Bonjour, réservation #${ref} : je souhaite verser l'acompte. Pouvez-vous m'envoyer vos coordonnées bancaires ?`, `السلام عليكم، الحجز #${ref}: أريد دفع العربون. هل يمكنكم إرسال معلوماتكم البنكية؟`, `Hello, booking #${ref}: I would like to pay the deposit. Could you send me your bank details?`))} target="_blank" rel="noopener noreferrer" className={goldCls}><Wallet size={17} />{L("Verser l'acompte", 'دفع العربون', 'Pay the deposit')}</a>
+                  <a href={waTo(L(`Bonjour, réservation #${ref} : j'ai envoyé l'acompte, voici la preuve du virement.`, `السلام عليكم، الحجز #${ref}: أرسلت العربون، هذا إثبات التحويل.`, `Hello, booking #${ref}: I have sent the deposit, here is the proof of transfer.`))} target="_blank" rel="noopener noreferrer" className={btnCls}><Check size={17} />{L("J'ai envoyé l'acompte", 'أرسلت العربون', 'I have sent the deposit')}</a>
+                </div>
+              </>
             )}
             {booking.status === 'CANCELLED' && (
               <p className="text-white/60 text-sm">{L('Une question ? Écrivez-nous sur WhatsApp.', 'لديك سؤال؟ راسلنا عبر واتساب.', 'Any question? Message us on WhatsApp.')}</p>
@@ -211,7 +224,7 @@ export default function SuiviPage() {
           </div>
 
           {/* ── À préparer + agenda (réservation confirmée, avant le départ) ── */}
-          {(booking.status === 'ACCEPTED' || booking.status === 'CONFIRMED') && (
+          {confirmed && (
             <div className="bg-[#141414] border border-gold-500/25 rounded-2xl p-5 mb-5">
               <div className="flex items-center gap-2 mb-4">
                 <ClipboardList size={15} className="text-gold-400" />

@@ -12,6 +12,7 @@ import { useLang } from '../lib/i18n';
 
 const STATUS_CLS = {
   PENDING:   'bg-amber-500/15 text-amber-400',
+  DEPOSIT:   'bg-amber-500/15 text-amber-400',
   ACCEPTED:  'bg-emerald-500/15 text-emerald-400',
   CONFIRMED: 'bg-emerald-500/15 text-emerald-400',
   ACTIVE:    'bg-blue-500/15 text-blue-400',
@@ -20,9 +21,9 @@ const STATUS_CLS = {
   CANCELLED: 'bg-white/10 text-white/60',
 };
 const STATUS_LABEL = {
-  fr: { PENDING: 'En attente', ACCEPTED: 'Confirmée', CONFIRMED: 'Confirmée', ACTIVE: 'En cours', COMPLETED: 'Terminée', REJECTED: 'Refusée', CANCELLED: 'Annulée' },
-  ar: { PENDING: 'قيد الانتظار', ACCEPTED: 'مؤكَّدة', CONFIRMED: 'مؤكَّدة', ACTIVE: 'جارية', COMPLETED: 'منتهية', REJECTED: 'مرفوضة', CANCELLED: 'ملغاة' },
-  en: { PENDING: 'Pending', ACCEPTED: 'Confirmed', CONFIRMED: 'Confirmed', ACTIVE: 'Ongoing', COMPLETED: 'Completed', REJECTED: 'Declined', CANCELLED: 'Cancelled' },
+  fr: { DEPOSIT: 'Acompte attendu', PENDING: 'En attente', ACCEPTED: 'Confirmée', CONFIRMED: 'Confirmée', ACTIVE: 'En cours', COMPLETED: 'Terminée', REJECTED: 'Refusée', CANCELLED: 'Annulée' },
+  ar: { DEPOSIT: 'في انتظار العربون', PENDING: 'قيد الانتظار', ACCEPTED: 'مؤكَّدة', CONFIRMED: 'مؤكَّدة', ACTIVE: 'جارية', COMPLETED: 'منتهية', REJECTED: 'مرفوضة', CANCELLED: 'ملغاة' },
+  en: { DEPOSIT: 'Deposit awaited', PENDING: 'Pending', ACCEPTED: 'Confirmed', CONFIRMED: 'Confirmed', ACTIVE: 'Ongoing', COMPLETED: 'Completed', REJECTED: 'Declined', CANCELLED: 'Cancelled' },
 };
 const sym = (c) => (c === 'DZD' || c === 'DA' ? 'DA' : '€');
 

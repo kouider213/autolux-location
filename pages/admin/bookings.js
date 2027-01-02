@@ -13,6 +13,7 @@ import { waDigits } from '../../lib/format';
 import { stageMsg } from '../../lib/bookingMsg';
 import { confirmFor } from '../../lib/confirmMsg';
 import { getRules } from '../../lib/rules';
+import { awaitsDeposit } from '../../lib/hold';
 import { niceRange } from '../../lib/date';
 import { rentalDays } from '../../lib/date';
 import { Search, MessageCircle, FileText, Check, X, ChevronRight, User, Car, Calendar, Phone, CreditCard, Tag, CalendarCheck, Wallet, FileSignature, Save, Plus, Minus, Copy, Loader2, Camera, Star } from 'lucide-react';
@@ -34,8 +35,9 @@ const LANG_BADGE = { fr: '🇫🇷 Français', ar: '🇩🇿 العربية', en
 
 const STATUS_LABELS = {
   PENDING:   { label: 'En attente',  cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+  DEPOSIT:   { label: 'Acompte attendu', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
   ACCEPTED:  { label: 'Acceptée',    cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
-  CONFIRMED: { label: 'Confirmée',   cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+  CONFIRMED: { label: 'Voiture bloquée', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
   ACTIVE:    { label: 'En cours',    cls: 'bg-blue-500/15 text-blue-400 border-blue-500/30' },
   COMPLETED: { label: 'Terminée',    cls: 'bg-white/10 text-white/50 border-white/10' },
   REJECTED:  { label: 'Refusée',     cls: 'bg-red-500/15 text-red-400 border-red-500/30' },
@@ -72,6 +74,8 @@ export default function BookingsPage() {
   }, [router.query.id, bookings]); // eslint-disable-line react-hooks/exhaustive-deps
   const [editPrice, setEditPrice]     = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+  const [rules, setRules]             = useState(undefined);
+  useEffect(() => { if (supabase) getRules(supabase).then(setRules).catch(() => {}); }, []);
   const [people, setPeople]           = useState([]);   // noms donnés par le serveur une fois connecté : jamais écrits dans le fichier public
 
   useEffect(() => {
@@ -110,7 +114,7 @@ export default function BookingsPage() {
     });
     const data = await res.json();
     if (!res.ok) { toast.error('Erreur : ' + (data.error || 'impossible')); await loadBookings(); setActionLoading(false); return; }
-    toast.success(`${status === 'CONFIRMED' ? 'Réservation acceptée' : 'Réservation refusée'}${data.emailed ? ', e-mail envoyé au client' : ''}`);
+    toast.success(`${status === 'CONFIRMED' ? (data.wait ? 'Acceptée. Voiture bloquée dès l’acompte noté' : 'Réservation acceptée') : 'Réservation refusée'}${data.emailed ? ', e-mail envoyé au client' : ''}`);
     if (data.emailed === false) toast.error('L’e-mail au client n’est pas parti. Prévenez-le sur WhatsApp.', { duration: 8000 });
 
     // Auto WhatsApp quand acceptée
@@ -242,7 +246,7 @@ export default function BookingsPage() {
     const newPaid = Math.max(0, Math.round(Number(value)));
     setBusy('pay');
     // Le total d'abord ; le mouvement n'est noté que si le total est bien enregistré (sinon il serait compté deux fois au 2e essai)
-    const pStatus = total > 0 && newPaid >= total ? 'PAID' : newPaid > 0 ? 'PARTIAL' : 'PENDING';
+    const pStatus = total > 0 && newPaid >= total ? 'PAID' : newPaid > 0 ? 'PARTIAL' : 'UNPAID';
     if (!(await patchBooking({ paid_amount: newPaid, payment_status: pStatus }))) return;
     // Trace le mouvement dans payments (non bloquant — l'essentiel = maj du paid_amount)
     if (traceAmount && supabase) {
@@ -292,7 +296,7 @@ export default function BookingsPage() {
     const lg = selected.client_lang === 'ar' ? 'ar' : selected.client_lang === 'en' ? 'en' : 'fr';
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://fikconciergerie.com';
     const link = `${origin}/suivi/${selected.id}`;
-    const sLabel = (WA_STATUS_L[selected.status] || {})[lg] || STATUS_FR[selected.status] || selected.status;
+    const sLabel = (awaitsDeposit(selected, rules) ? { fr: 'Acceptée, acompte attendu', ar: 'مقبول، في انتظار العربون', en: 'Accepted, deposit awaited' } : WA_STATUS_L[selected.status] || {})[lg] || STATUS_FR[selected.status] || selected.status;
     const car = selected.cars?.name || '';
     const msg = lg === 'ar'
       ? `مرحباً ${selected.client_name}،\n\nإليك تحديث حجزك ${car} لدى Fik Conciergerie.\n\n📌 الحالة: *${sLabel}*\n🔗 تابع حجزك مباشرة: ${link}\n\nنبقى رهن إشارتك لأي استفسار.\nمع تحياتنا، فريق Fik Conciergerie.`
@@ -397,7 +401,7 @@ export default function BookingsPage() {
 
                       {/* Status */}
                       <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-                        <StatusBadge status={b.status} />
+                        <StatusBadge status={awaitsDeposit(b, rules) ? 'DEPOSIT' : b.status} />
                         {b.rented_by && (
                           <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${b.rented_by === people[0] ? 'bg-gold-500/10 text-gold-500' : 'bg-blue-500/10 text-blue-400'}`}>
                             {b.rented_by}
@@ -462,7 +466,7 @@ export default function BookingsPage() {
               {/* Header */}
               <div className="sticky top-0 bg-[#141414] border-b border-white/[0.06] px-5 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <StatusBadge status={selected.status} />
+                  <StatusBadge status={awaitsDeposit(selected, rules) ? 'DEPOSIT' : selected.status} />
                   <span className="text-white/25 text-xs font-mono">#{selected.id?.substring(0,8).toUpperCase()}</span>
                 </div>
                 <button onClick={() => setSelected(null)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-white/50 hover:text-white transition-all">

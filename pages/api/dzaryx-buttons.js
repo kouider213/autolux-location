@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   if (!(await requireAdmin(req, res))) return;
   const { text, buttons, video } = req.body || {};
-  const btns = (Array.isArray(buttons) ? buttons : []).filter(b => b && typeof b.text === 'string' && /^dz:[a-z0-9]{1,16}:[1-5]$/.test(String(b.data))).slice(0, 5);
+  const btns = (Array.isArray(buttons) ? buttons : []).filter(b => b && typeof b.text === 'string' && /^(?:dz:[a-z0-9]{1,16}:[1-5]|bk:dep:[0-9a-f-]{36})$/.test(String(b.data))).slice(0, 5);
   // 26/11 : sans bouton = simple message (réponses du Dzaryx de secours)
   if (!text) return res.status(400).json({ ok: false, error: 'text requis' });
   // 01/12 : pub prête → la VIDÉO avec ses boutons dans le même message (avant : vidéo dans le chat Dzaryx, boutons ici)
